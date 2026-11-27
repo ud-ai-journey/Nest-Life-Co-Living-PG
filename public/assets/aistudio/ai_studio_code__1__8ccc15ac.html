@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestLife Co-Living Residences | Financial District & Gowlidoddi, Hyderabad</title>
+  <meta name="description" content="Elevated Men, Women & Co-Living Residences behind WaveRock (Financial District) & Gowlidoddi. Built for Hyderabad's IT professionals: AC suites, WFH Wi-Fi, 3 daily meals & 24/7 security." />
+  <link rel="icon" type="image/png" href="nestlife-logo.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Instrument Serif', 'serif'],
+          },
+          colors: {
+            alabaster: '#F9F8F5',
+            midnight: '#081B3A',
+            nest: {
+              navy: '#0B3B8C',
+              green: '#6EB425',
+              greenDark: '#57941A',
+              sky: '#009CE5',
+              red: '#D91E18',
+              gold: '#C69749',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-slate-800 antialiased pb-20 md:pb-0">
+
+  <!-- Refined Floating Top Header -->
+  <header class="sticky top-0 z-50 bg-alabaster/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3.5 group">
+        <img src="nestlife-logo.png" alt="NestLife Co-Living Logo"
+          class="w-12 h-12 rounded-full object-contain border border-slate-200 bg-white p-0.5 shadow-sm group-hover:scale-105 transition"
+          onerror="this.style.display='none'; document.getElementById('logo-fallback-svg').classList.remove('hidden');" />
+        <svg id="logo-fallback-svg" class="hidden w-12 h-12 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="30" fill="#FFFFFF" stroke="#0B3B8C" stroke-width="3"/>
+          <path d="M16 27L32 14L48 27" stroke="#009CE5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="21" y="27" width="9" height="9" rx="2" fill="#009CE5"/>
+          <rect x="34" y="27" width="9" height="9" rx="2" fill="#009CE5"/>
+          <rect x="21" y="39" width="9" height="9" rx="2" fill="#009CE5"/>
+          <rect x="34" y="39" width="9" height="9" rx="2" fill="#009CE5"/>
+          <circle cx="32" cy="24" r="3" fill="#D91E18"/>
+          <path d="M21 29C26 32 30 37 32 46C34 37 38 32 43 29C38 30 34 32 32 35C30 32 26 30 21 29Z" fill="#6EB425"/>
+        </svg>
+
+        <div>
+          <div class="font-display font-extrabold text-lg tracking-tight leading-none">
+            <span class="text-midnight">NESTLIFE</span>
+            <span class="text-nest-green"> CO-LIVING</span>
+          </div>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-nest-red">Men & Women</span>
+            <span class="text-slate-300">•</span>
+            <span class="text-[10px] font-medium tracking-wider uppercase text-slate-500">Hyderabad IT Corridor</span>
+          </div>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-8 text-[13px] font-semibold tracking-wide text-slate-600">
+        <a href="#rooms" class="hover:text-midnight transition">Suites & Tariffs</a>
+        <a href="#branches" class="hover:text-midnight transition">Locations</a>
+        <a href="#gallery" class="hover:text-midnight transition">Gallery (50)</a>
+        <a href="#wfh" class="hover:text-midnight transition">WFH & Amenities</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="tel:+918341905059" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-midnight hover:text-nest-navy px-3 py-2 rounded-xl border border-slate-200 bg-white transition">
+          <span>+91 83419 05059</span>
+        </a>
+        <a href="#book" class="px-5 py-2.5 rounded-xl bg-midnight hover:bg-nest-navy text-white text-xs sm:text-[13px] font-bold transition shadow-md">
+          Book Private Tour
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Architectural Hero (Premiumness Upfront) -->
+  <section class="relative pt-8 pb-14 lg:pt-12 lg:pb-20 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+      <!-- Left Editorial Copy -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-sm text-xs">
+          <span class="flex h-2 w-2 rounded-full bg-nest-green"></span>
+          <span class="font-semibold text-midnight">4.9 ★ Rated by 309+ Residents</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-slate-500 font-medium">Zero Brokerage</span>
+        </div>
+
+        <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[3.35rem] text-midnight leading-[1.06] tracking-[-0.03em]">
+          Designed for <span class="font-serif italic font-normal text-nest-navy text-[1.12em]">effortless</span> living near WaveRock & Q-City.
+        </h1>
+
+        <p class="text-slate-600 text-base sm:text-[17px] leading-relaxed">
+          Boutique co-living residences for software professionals and students in <strong class="text-midnight">Financial District</strong> & <strong class="text-midnight">Gowlidoddi</strong>. Walkable to top tech parks—with WFH-ready Wi-Fi, daily housekeeping, and 3 homely meals included.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3.5 pt-1">
+          <a href="#book" class="px-7 py-4 rounded-2xl bg-midnight hover:bg-nest-navy text-white font-bold text-sm transition shadow-xl shadow-midnight/15">
+            Reserve via WhatsApp →
+          </a>
+          <button type="button" onclick="openLightbox(0)" class="px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-midnight font-semibold text-sm transition shadow-sm flex items-center gap-2">
+            <span>▶</span>
+            <span>Virtual Photo Tour (50)</span>
+          </button>
+        </div>
+
+        <!-- Upfront Branch Selector Pill Bar -->
+        <div class="pt-4 border-t border-slate-200/80 grid grid-cols-2 gap-3">
+          <button type="button" onclick="selectBranch('financial-district', true)"
+            class="group text-left p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-midnight transition shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-nest-navy">Flagship</span>
+              <span class="text-[11px] font-bold text-emerald-700">₹8k – ₹26k</span>
+            </div>
+            <p class="font-display font-bold text-sm text-midnight mt-1 group-hover:underline">Financial District</p>
+            <p class="text-[11px] text-slate-500 truncate">Behind WaveRock SEZ</p>
+          </button>
+
+          <button type="button" onclick="selectBranch('gowlidoddi', true)"
+            class="group text-left p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-nest-green transition shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-nest-greenDark">Branch 02</span>
+              <span class="text-[11px] font-bold text-emerald-700">From ₹11k</span>
+            </div>
+            <p class="font-display font-bold text-sm text-midnight mt-1 group-hover:underline">Gowlidoddi</p>
+            <p class="text-[11px] text-slate-500 truncate">Near Q-City & Wipro Circle</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Architectural Photo Showcase -->
+      <div class="lg:col-span-7 relative">
+        <div class="grid grid-cols-12 gap-3.5 h-[420px] sm:h-[500px]">
+          <!-- Main Large Frame -->
+          <div class="col-span-8 rounded-3xl overflow-hidden shadow-2xl border border-white relative group cursor-zoom-in" onclick="openLightbox(0)">
+            <img referrerpolicy="no-referrer"
+              src="https://lh3.googleusercontent.com/grass-cs/AABkmLfZ9OYL8aJGlkV0EIgnAjXxhqyrHab44D8_HDRaO_iIAALcpNEM9ORz82rW7IDqgpGd0eQB44L8AJhA2ZmLTzCYO1gsJAlZc7EGcPIY_HzXlYqYPfEK18SSI6WslDjRtHOoQiaXk2K-_7O1=w1600"
+              alt="NestLife Co-Living Residences Exterior & Interiors"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-midnight/75 via-transparent to-transparent"></div>
+            <div class="absolute bottom-5 left-5 right-5 flex items-end justify-between text-white">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md">Verified Property</span>
+                <p class="font-display font-bold text-lg mt-1.5">Financial District Flagship</p>
+              </div>
+              <span class="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-sm">⤢</span>
+            </div>
+          </div>
+
+          <!-- Two Stacked Side Frames -->
+          <div class="col-span-4 grid grid-rows-2 gap-3.5">
+            <div class="rounded-3xl overflow-hidden shadow-xl border border-white relative group cursor-zoom-in" onclick="openLightbox(1)">
+              <img referrerpolicy="no-referrer"
+                src="https://lh3.googleusercontent.com/grass-cs/AABkmLcIuRod8WV4QxF_IaxV28ESvrS6F0L8Khj9o79IKhVNIKiyE4tWrZkEvFRfryiwpXkdhXYjyzW6Cs_hqVGiIxy3H4vmJD5MPSVOEay6ZlKitlw1h9JEKD06DRm9tnsxRnXrCWv6bBamthlw=w1600"
+                alt="NestLife Furnished Suite"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+            </div>
+            <div class="rounded-3xl overflow-hidden shadow-xl border border-white relative group cursor-pointer" onclick="document.getElementById('gallery').scrollIntoView({behavior:'smooth'})">
+              <img referrerpolicy="no-referrer"
+                src="https://lh3.googleusercontent.com/grass-cs/AABkmLe-iEekClKAY8F1ixlRt486nxMsbZmaLkKQhCFBtdaJX9wM_L-dYCnSn7NAlZGbEzld5z9xmj3zW8liCehiZcbolfbkV3W6LHc7MfeTY882PEqVBxOjsjIHe3cAfrZHmDG08ox7gD1uJED4=w1600"
+                alt="Explore 50 NestLife Photos"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+              <div class="absolute inset-0 bg-midnight/60 backdrop-blur-[2px] flex flex-col items-center justify-center text-white text-center p-3 group-hover:bg-midnight/45 transition">
+                <span class="font-display font-extrabold text-2xl">50+</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider mt-0.5">Real Photos ↗</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Glass Metric Pill -->
+        <div class="hidden sm:flex glass-card border border-white/80 shadow-xl rounded-2xl px-5 py-3.5 items-center gap-6 absolute -bottom-5 left-6">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Included Daily</p>
+            <p class="text-xs font-bold text-midnight">3 Meals + Self-Kitchen</p>
+          </div>
+          <div class="h-7 w-px bg-slate-200"></div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Work From Home</p>
+            <p class="text-xs font-bold text-midnight">High-Speed Wi-Fi & Backup</p>
+          </div>
+          <div class="h-7 w-px bg-slate-200"></div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Open To</p>
+            <p class="text-xs font-bold text-nest-greenDark">Men • Women • Couples</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tech Corridor Value Strip (Upfront Authority) -->
+  <section id="wfh" class="bg-midnight text-white py-12 border-y border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="reveal space-y-2">
+          <span class="text-xs font-bold uppercase tracking-widest text-nest-gold">01 • Commute Advantage</span>
+          <h3 class="font-display font-bold text-lg">Steps from WaveRock & Q-City</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">Positioned behind WaveRock SEZ (Financial District) and near Wipro Circle (Gowlidoddi)—built for zero-stress tech park commutes.</p>
+        </div>
+        <div class="reveal space-y-2">
+          <span class="text-xs font-bold uppercase tracking-widest text-nest-green">02 • WFH Infrastructure</span>
+          <h3 class="font-display font-bold text-lg">Fibre Wi-Fi & Power Backup</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">Reliable high-speed connectivity and generator/power backup so standups and deployments never drop.</p>
+        </div>
+        <div class="reveal space-y-2">
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-300">03 • Dining & Kitchen</span>
+          <h3 class="font-display font-bold text-lg">3 Meals + Self-Cook Access</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">Freshly prepared North & South Indian meals three times a day, plus a clean self-cooking kitchen whenever you crave home recipes.</p>
+        </div>
+        <div class="reveal space-y-2">
+          <span class="text-xs font-bold uppercase tracking-widest text-rose-300">04 • Zero Chores</span>
+          <h3 class="font-display font-bold text-lg">Daily Cleaning & 24×7 Security</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">Daily housekeeping, attached washrooms with geysers, washing machines, lift access, free parking, and round-the-clock CCTV.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Suites & Tariff Selector (Built for Instant Comparison) -->
+  <section id="rooms" class="py-16 md:py-22 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 reveal">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-nest-gold">Transparent Pricing</span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-midnight mt-1.5 tracking-tight">
+          Suites & Sharing Configurations
+        </h2>
+      </div>
+      <p class="text-sm text-slate-500 max-w-md">
+        All-inclusive monthly, weekly, and daily stays with 3 daily meals, Wi-Fi, and housekeeping included.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-7 reveal">
+      <!-- Triple -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-7 flex flex-col justify-between shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Smart Value</span>
+          <h3 class="font-display font-extrabold text-2xl text-midnight mt-1">Triple Sharing</h3>
+          <p class="text-xs text-slate-500 mt-1">Financial District • AC & Non-AC Options</p>
+          <div class="mt-5 pb-5 border-b border-slate-100">
+            <span class="font-display font-extrabold text-3xl text-midnight">₹8,000 – ₹10,000</span>
+            <span class="text-xs text-slate-500 font-medium"> / month</span>
+          </div>
+          <ul class="mt-5 space-y-2.5 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><span class="text-nest-green font-bold">✓</span> Individual bed, mattress & storage</li>
+            <li class="flex items-center gap-2"><span class="text-nest-green font-bold">✓</span> Attached washroom with geyser</li>
+            <li class="flex items-center gap-2"><span class="text-nest-green font-bold">✓</span> 3 daily meals + Wi-Fi + housekeeping</li>
+          </ul>
+        </div>
+        <button type="button" onclick="selectPlan('financial-district', 'Triple Sharing')"
+          class="mt-8 w-full py-3.5 rounded-xl border border-midnight text-midnight hover:bg-midnight hover:text-white font-bold text-xs uppercase tracking-wider transition">
+          Select Triple Sharing →
+        </button>
+      </div>
+
+      <!-- Double (Most Popular) -->
+      <div class="bg-midnight text-white rounded-3xl p-7 flex flex-col justify-between shadow-2xl ring-2 ring-nest-gold/60 relative hover:-translate-y-1 transition duration-300">
+        <span class="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full bg-nest-gold text-midnight text-[10px] font-extrabold uppercase tracking-wider shadow">
+          Most Popular for IT Pros
+        </span>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-nest-green">Executive Comfort</span>
+          <h3 class="font-display font-extrabold text-2xl mt-1">Double Sharing</h3>
+          <p class="text-xs text-slate-300 mt-1">Financial District & Gowlidoddi</p>
+          <div class="mt-5 pb-5 border-b border-white/15">
+            <span class="font-display font-extrabold text-3xl">₹14,000 – ₹16,000</span>
+            <span class="text-xs text-slate-300 font-medium"> / month</span>
+            <p class="text-[11px] text-sky-300 mt-1">Gowlidoddi shared options from ₹11,000/mo</p>
+          </div>
+          <ul class="mt-5 space-y-2.5 text-sm text-slate-200">
+            <li class="flex items-center gap-2"><span class="text-nest-green font-bold">✓</span> Spacious twin layout for WFH desks</li>
+            <li class="flex items-center gap-2"><span class="text-nest-green font-bold">✓</span> AC / Non-AC with attached bathroom</li>
+            <li class="flex items-center gap-2"><span class="text-nest-green font-bold">✓</span> 3 daily meals + self-kitchen + laundry</li>
+          </ul>
+        </div>
+        <button type="button" onclick="selectPlan('financial-district', 'Double Sharing')"
+          class="mt-8 w-full py-3.5 rounded-xl bg-nest-green hover:bg-nest-greenDark text-white font-bold text-xs uppercase tracking-wider transition shadow-lg">
+          Select Double Sharing →
+        </button>
+      </div>
+
+      <!-- Single -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-7 flex flex-col justify-between shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-nest-navy">Complete Privacy</span>
+          <h3 class="font-display font-extrabold text-2xl text-midnight mt-1">Private Single Suite</h3>
+          <p class="text-xs text-slate-500 mt-1">Ideal for Solo Leads & Couples</p>
+          <div class="mt-5 pb-5 border-b border-slate-100">
+            <span class="font-display font-extrabold text-3xl text-midnight">₹24,000 – ₹26,000</span>
+            <span class="text-xs text-slate-500 font-medium"> / month</span>
+          </div>
+          <ul class="mt-5 space-y-2.5 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><span class="text-nest-green font-bold">✓</span> Private furnished room + AC</li>
+            <li class="flex items-center gap-2"><span class="text-nest-green font-bold">✓</span> Quiet environment for late calls</li>
+            <li class="flex items-center gap-2"><span class="text-nest-green font-bold">✓</span> Daily cleaning, 3 meals & parking</li>
+          </ul>
+        </div>
+        <button type="button" onclick="selectPlan('financial-district', 'Single / Private Room')"
+          class="mt-8 w-full py-3.5 rounded-xl border border-midnight text-midnight hover:bg-midnight hover:text-white font-bold text-xs uppercase tracking-wider transition">
+          Select Private Suite →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Branch Differentiation Section -->
+  <section id="branches" class="py-16 bg-white border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-nest-sky">Two Distinct Properties</span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-midnight mt-1.5">
+          Financial District vs. Gowlidoddi
+        </h2>
+        <p class="text-slate-500 mt-2.5 text-sm">
+          Choose the residence closest to your campus. Same NestLife management and food quality at both.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 reveal" id="branch-comparison-cards"></div>
+    </div>
+  </section>
+
+  <!-- Editorial Bento Gallery (50 Photos) -->
+  <section id="gallery" class="py-16 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9 reveal">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-nest-greenDark">Real Property Gallery</span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-midnight mt-1">
+          Inside NestLife Residences
+        </h2>
+        <p class="text-sm text-slate-500 mt-1.5" id="gallery-count-label">
+          Click any photo to view in full screen
+        </p>
+      </div>
+
+      <div class="inline-flex p-1.5 rounded-2xl bg-white border border-slate-200 shadow-sm self-start">
+        <button type="button" id="tab-fd" onclick="selectBranch('financial-district')"
+          class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+          Financial District (50)
+        </button>
+        <button type="button" id="tab-gw" onclick="selectBranch('gowlidoddi')"
+          class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+          Gowlidoddi
+        </button>
+      </div>
+    </div>
+
+    <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+    <div class="mt-10 text-center hidden" id="gallery-toggle-wrap">
+      <button type="button" id="gallery-toggle-btn" onclick="toggleShowAllPhotos()"
+        class="px-8 py-4 rounded-2xl bg-midnight hover:bg-nest-navy text-white font-bold text-sm shadow-lg transition">
+        View All 50 Photos
+      </button>
+    </div>
+  </section>
+
+  <!-- Full-Screen Lightbox Modal -->
+  <div id="lightbox" class="fixed inset-0 z-[100] hidden bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <button onclick="closeLightbox()" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white text-2xl flex items-center justify-center transition">×</button>
+    <button onclick="stepLightbox(-1)" class="absolute left-3 sm:left-6 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white text-2xl flex items-center justify-center transition">‹</button>
+    <div class="max-w-5xl w-full text-center">
+      <img id="lightbox-img" referrerpolicy="no-referrer" src="" alt="" class="max-h-[80vh] mx-auto rounded-2xl object-contain shadow-2xl" />
+      <p id="lightbox-caption" class="text-slate-200 text-sm font-medium mt-4"></p>
+    </div>
+    <button onclick="stepLightbox(1)" class="absolute right-3 sm:right-6 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white text-2xl flex items-center justify-center transition">›</button>
+  </div>
+
+  <!-- Interactive Google Maps -->
+  <section id="locations" class="py-16 bg-white border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10 reveal">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-nest-sky">Interactive Maps</span>
+        <h2 class="font-display font-extrabold text-3xl text-midnight mt-1">Pinpoint Both Locations</h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8 reveal" id="maps-grid"></div>
+    </div>
+  </section>
+
+  <!-- Concierge WhatsApp Booking Form -->
+  <section id="book" class="py-16 md:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-[2rem] shadow-2xl border border-slate-200 overflow-hidden grid md:grid-cols-12 reveal">
+      <div class="md:col-span-5 bg-midnight text-white p-8 sm:p-10 flex flex-col justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-nest-gold">Concierge Desk</span>
+          <h2 class="font-display font-extrabold text-3xl mt-2 leading-tight">Book a Visit or Reserve Your Bed</h2>
+          <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+            No brokers, no delays. Fill out your preferences and chat directly with our branch manager on WhatsApp.
+          </p>
+        </div>
+
+        <div class="space-y-3 pt-8 text-sm">
+          <div class="p-4 rounded-2xl bg-white/10 border border-white/10">
+            <p class="text-[11px] uppercase tracking-wider text-sky-200">Selected Property</p>
+            <p class="font-bold mt-0.5" id="form-branch-preview">Financial District (Nanakramguda)</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/10 border border-white/10">
+            <p class="text-[11px] uppercase tracking-wider text-sky-200">24×7 Direct Helpline</p>
+            <p class="font-bold mt-0.5">+91 83419 05059 / +91 79894 05059</p>
+          </div>
+        </div>
+      </div>
+
+      <form id="whatsapp-booking-form" class="md:col-span-7 p-7 sm:p-10 space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Property Branch *</label>
+            <select id="branch" required onchange="syncFormPreview()"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-midnight outline-none">
+              <option value="financial-district">Financial District (WaveRock)</option>
+              <option value="gowlidoddi">Gowlidoddi Branch</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">WhatsApp Desk</label>
+            <select id="whatsapp-target"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-midnight outline-none">
+              <option value="918341905059">+91 83419 05059 (Primary)</option>
+              <option value="917989405059">+91 79894 05059 (Alternate)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Full Name *</label>
+            <input type="text" id="name" required placeholder="e.g., Rohan Kulkarni"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-midnight outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Mobile Number *</label>
+            <input type="tel" id="phone" required placeholder="10-digit mobile number"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-midnight outline-none" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Resident Type *</label>
+            <select id="gender" required
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-midnight outline-none">
+              <option value="Men">Men</option>
+              <option value="Women">Women</option>
+              <option value="Couple / Co-living">Couple / Co-living</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Suite / Sharing *</label>
+            <select id="sharing" required
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-midnight outline-none">
+              <option value="Single / Private Room">Single / Private Room</option>
+              <option value="Double Sharing" selected>Double Sharing</option>
+              <option value="Triple Sharing">Triple Sharing</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Cooling</label>
+            <select id="cooling"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-midnight outline-none">
+              <option value="AC Room">AC Room</option>
+              <option value="Non-AC Room">Non-AC Room</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Stay Plan</label>
+            <select id="duration"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-midnight outline-none">
+              <option value="Monthly">Monthly</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Daily">Daily</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Move-in Date *</label>
+            <input type="date" id="moveInDate" required
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-midnight outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Company / Visit Time (Optional)</label>
+          <textarea id="notes" rows="2" placeholder="e.g., Visiting today at 6:30 PM after work"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-midnight outline-none"></textarea>
+        </div>
+
+        <button type="submit"
+          class="w-full py-4 rounded-2xl bg-nest-green hover:bg-nest-greenDark text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg">
+          <span>Continue to WhatsApp Concierge →</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-midnight text-slate-400 py-10 text-sm border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <img src="nestlife-logo.png" alt="NestLife Logo" class="w-9 h-9 rounded-full bg-white p-0.5" onerror="this.style.display='none'" />
+        <span>© <span id="year"></span> NestLife Co-Living Men & Women Residences — Hyderabad</span>
+      </div>
+      <div class="flex gap-6 font-semibold text-slate-200">
+        <a href="tel:+918341905059" class="hover:text-nest-green transition">+91 83419 05059</a>
+        <a href="tel:+917989405059" class="hover:text-nest-green transition">+91 79894 05059</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Mobile Bottom Action Bar -->
+  <div class="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 flex gap-3 shadow-2xl">
+    <a href="tel:+918341905059" class="flex-1 py-3 rounded-xl border border-midnight text-midnight font-bold text-xs text-center">
+      Call Now
+    </a>
+    <a href="#book" class="flex-1 py-3 rounded-xl bg-nest-green text-white font-bold text-xs text-center shadow-md">
+      WhatsApp Tour →
+    </a>
+  </div>
+
+  <script>
+    const GOOGLE_MAPS_PHOTOS_50 = [
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLfZ9OYL8aJGlkV0EIgnAjXxhqyrHab44D8_HDRaO_iIAALcpNEM9ORz82rW7IDqgpGd0eQB44L8AJhA2ZmLTzCYO1gsJAlZc7EGcPIY_HzXlYqYPfEK18SSI6WslDjRtHOoQiaXk2K-_7O1=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLcIuRod8WV4QxF_IaxV28ESvrS6F0L8Khj9o79IKhVNIKiyE4tWrZkEvFRfryiwpXkdhXYjyzW6Cs_hqVGiIxy3H4vmJD5MPSVOEay6ZlKitlw1h9JEKD06DRm9tnsxRnXrCWv6bBamthlw=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLe-iEekClKAY8F1ixlRt486nxMsbZmaLkKQhCFBtdaJX9wM_L-dYCnSn7NAlZGbEzld5z9xmj3zW8liCehiZcbolfbkV3W6LHc7MfeTY882PEqVBxOjsjIHe3cAfrZHmDG08ox7gD1uJED4=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLcGSV7uq-5HaLkebpI9EHPc_w104t4oMOxsUp7uXn4T8crKn-9VlXSgQfqnzEZ5L3aVq8yg2xaN8-XfM-_MLV6t3njdzOPHHK6iphFzPs-RaR1KasatksrTTJTf-CV8EW6SKn2NiS9QNNAB=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLdRFQEwXplZbgbTh5J2w1XW3OKrp-XtjpIWMhf6h0qLSg8boJ5aTRw1PX83rDOiUhzs-uvYvA-odkvApgBmtt1R3iiU8ZhWeWGsITqMJjmhYIUQh-kK69aGll_UaCWo_UbkTnP1Sc4iMcoU=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLdpEV9SIVXgCTFnAZTP0sn4rj1o68D8bB40JPnkYN6Xd_pFAHHoKlEHtPJpCUm7B6JDicqmj7ibhauVdvtGUTW1SoA7aMnDT5WeGxVnYoCePP7i4VK9FX4lcgOuYu_rCkrNPQiyAGZsnyJV=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLcgIAzJh0LlNMFfNREIjD1PpeTksvslx7clz3ZJBYqvC8VtxBGSTs9OXBdqT20iIWblPPYbArw5WzBx3y8ZGbjLYqFH7ONZDpozAWZplPcDvBDWDxjjKxkgPGEac7YTXI6uvWOeSu1qwHHl=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLfG7GfSnU3ZxFJaI5GuNn-u7xQlYoqxWkTWVurMBhM1kaJmFXsDxQF6B5S4yGQBJRQq8jmhffJH23pmXzkOr0dcmeGK9H2rIzrqS8BUuUQLYA0CengFrwMJui5nPa4GHGaBowfjpWL0WaxF=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLda5D6hQAj7FvXr_9AV3M_ui6XbMJSf0heraqp0K_I_YGqNritvjqkdXmnboVPIRdQqT1lQL8PwrN84s9O1Y_tsCYxMWujaQPPbRU8q7JQ9XAkPHhFCdDFRd4UbncjgtOvdmbbHFAiy_iHT=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLc3mTZQE2_-WPknIuJ3lcorzSl8jcJFCMGcaOJqUswSZX1mGD1yytg_UxP2ZFmjKp6lqjhDjAXNz4UfeIQh-sNI1Az8J-1amWwbnuU_3suBqClxZkoodv8Q7nQdYNAa1nzIxwTs1J1oCP3s=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLectEafiP7tJZpu-dKV_FxKJq95EJ9e70p73UbpJMUr64z0bhk7kFp8YJg_7AWc4soqYzewp6ynGbq2tm3_UfzwO9hrPy5pBwdCvAGzJZzadCgBPJpw7SQRYfxSsr731j_NScmiwiD4R79j=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLccQe-78JF7bgqe2LoBzyr30Leiuzw7DhvW64k02jFd5RrA9LkGXLi7Je4aN9vk-tyifO7q78UrfLw-_sT6ON1aAjovJzaTvlY29pRg6cuXIwIariN_7y-6OPJeu0C4oZ39N13psCko0VbN=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLda7drgOT4xpwgkERv4Cjf892uAOEYXGDuxRG3vfY0HWEA26j2RfdAWx81KsRAKjNFbJaTQv_0T278-kjrilAhdomZdRqHDJyO6qOEi4_x3576i-M9LHvJfDeXUXMK9u6_ozZhWqKaclWpZ=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLfw3HoDhn_iwS6snuutpS-oPkco3TqH0JCeCjenJtAb17VXyTEvMA9_006r1wW6pWE6F-3LXVdMtpbLwkz5UO1F6sxrreB7bwlAckdDA_XvUS6de4phz1jsKc-8v8zow1GS8KEFUO_c3pA=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLeX0b2tnqW2V5iaWwA4_VU_GuXsqK96Lj5UBfam6o7o4nv9DnhtciwhFhauRLIAhvKC1MYeYnzACU69DD_e_YYYAJAJfKk-gAAhoeh1lN99y5FzPTslcXL1PyE3NqWzM8L_E6xgpJAU-PfH=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLfVWjZgu9AB38mYrPFfYbJsALapes2LGgHIB0cc0qA2j8IHIgbzYQeFj9ALsTGM-BwBr_JAlzWtTghBRi4tzOFfTgAscbaFVSEvW0I5QleFH8QNNRt--hy-gRhgz4ZR9kGligSBN3y7YLZJ=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLdQC0HeyNtrDyyaRtoUY2cm6NqC3_scyRzM3UMTAoUFnwPHp308HBcgEvy0c0mFCwARQ3pQT-g3eoR4rwBU3ais1-GWNCEg27EE5B6soJYASVLtLvTZkyiX-mbnpwcic3osOFtO_xWeZc_Q=w1600",
+      "https://lh3.googleusercontent.com/grass-cs/AABkmLfFI1QAudWhuW78vLyKTUrLsL8V2CTxgj5TcIW-2OyALYSbBO1t6TxIjHFpUwWtqHg7zIPa4mVAyCHfuDZwTyNngH7wieq_DwqvP9c0IXVildEvgmlxeZON15auY9WCq-MWIAt50-JMSMk=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QYeQgmisB0NUrb0pOWudHLMEYfxPrbobjnJwxERRj0-oVboCHQPS_YWD3HXUw9c2lSibwe5R-RgvI5-opTJIieyA5BOyGVZW27bwaOHAhnq17X84R-HFbW61qHpfBm5IAmoJExhqoQZDUd=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9S8PLj4jzLVavo7msI-WCGP1QcRxqncbD51Xilw3oSP0P-MsYjgapv7IJVH2_ECSQZ5Ah3vOytxkZxXKdXUvpMMHE9rzSTLL4z3MqyrzzLnKHdXMv8cgHYDQBR3Vz0i0hx6vmS-gAgEjVQ=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9StsqU7LsNvovhf6nBjMKctfJPP2hGL5P6_GtwOiQK7CNtGH2houKn-wxLDfpF8REMMNEY5fPyhfEUOqkoorZY4OvINQ0HPJ4Yq9IEWJGyqCKRV7VrXH_aPpMgaEKRLW7ZE6hEHTUAIkfYb=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QF9CftOqX4mduLLcB2eng0KvpQ_rKkRar0LNlg3AyEh7CD8HdjbCG-K74xI3SmSwyiByxaCZDsr-j3CkRpDgSjsdoFO8H4tdTlBRgKLlEC7EF97ko7OsHdr0ibVeeZyRqCH0800u18x0sT=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Qfp5xSSeGQAcsUU8MuBBjLbUNiWsTxVf3FjYnIZg3iGm-6dvVZuzupBLbBxDixkmnfu_kNxk_kzPw7DAZigBFXiA1dceAFr0M_QsYEMlbZCEHHUPSvu5gSCn_4hYlfdXO8TrYGlsAGs3tV=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Txff_kRBJYMHOTGNMfdimlB9QU6v-YWamA8-MNAGP65E8a_pFw3SGVVTW9aiDwW31-q7ygQ-CWTsb-BrMbHCagHYEaUqKYRSnkvJfzHr_27A4OFU8EymZjyn6Btt6T6cXrHR0iGwqjjV3M=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Q1zIAC-QZ6pl5oGDBBzMmfJRvX8rTQ7bgjU6yIiTO6kIZSG6y1CxR2Z-uYzXHJA3w1tLN_OabKu02edRxhTOu6hAfz0EXrfXUnxFCDWIJIZ-rbr_8GPTVuWFalNMXFh7dnJCzjAzOWTCBX=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Ri7cIh5C5lGipmPn2w3kNKvJBBAQp7KlMoyDwLODSdjkiWoNSCcPCIO8wiNyqK_trv3PAdJqt_YsDOR4Un4vGlskJL3FWO6_FISj6vqXiixz5GQ2bdW8-tddqfIX9bY9-v0cre-Y8GYXgL=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9T8CqDK_K3Me0C48SA1biK0voSr8embuhcszOxbTrtEr7U0_yU3OXf3rVgAtKQSpyMm0BSF9U2ISdxbH1A2_4cPZwCr_Apor-L6MEfzeF5Fg4wEyeVCz0G3k4u3ZRyf_gmzklMoALdbHLO1=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9R570rfDCDeYECi3bbBj8j_7QmCsLpB_cdqewX_Q9SVhwSM0LBN_RkJeRqvwCepvVgtpJDfzYUNR8SMO3pFqMFIYPgjz_VJbVvtnq_FNdQ8ljlKhKBKHHejBs_8CVyzdnjHyXNDQ3McGtDB=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QQpy5wbg5jhQZQahPJ_DnNg2XGmmhfTUTZj4A6g3fG4wFph2LAGkMDjlqA50GhnLJQMW-ENst8w24Wg2LSSQYiJ3rVSjFUIAywJhzdSY4d368F2s05_rqsY6SRiyVIaJ0NAJmeEIHwrUwW=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SepFAxcKAa_XDHj-PH4HTns1MJrl24VgFzacIkFvKf_vLp_Ts5lLYnsVw_C8MrqkARAQ4i4yYGVfkSLjA60WSLHTHaVtMk_kdsSrWinQGJBlNfw0kMdtkY_xBSOuVBjtLHi4yvZMYz6D87=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SqG3LJqC5eopnwDtY-ash8oB1HieG21sHp5WOip7e2NVE8HYzV9JF9oYFQlcwf8Yw_99XPxGf9kOw_eiGaT-mlDkeRBqYZ0tVDtTn4Rua5XYCAw5hHtaGNNoiMztV-xY7uc7d0gMsQeteP=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QUVIUKQ6XZdTK6q66rAKcBJG_KIpuhS1OMpTdrZEeM3dZoVan6Z00bL54dcuG4VU2QM0Vi-JTfOaFxmTgLXuhVM6UZjWQzkOyG4tbs9NFvDiYw0pRag85U1h0JKqzh6IOSAFc2XvX2HoAv=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SwzliPsCH77QVLLChv-5VM_xmMtB3PLZOXynt0w7aoOmvonaYkhGUAEqUGbAaqF1Bl25S1LSnKCEDs2tBnmjRVTfJEstq55qXspXiVuyu1QZwmfJ1-Kqa-T1UM35_9SYuzRECAXQ9dU5vp=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RWtrwq4YDGSvqNdoL0qPQi20-ORDFflRul45gNFYw86xfLjXEGucC_Z3CWVRbWV5HUtc3Tv8PwFzx_LUQMZXZMg96wicc7N8J79hEB2xGzvhCCv8FGVHYuPyNs0gRszCR1qDxaoQrEMBU1=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TzOtpFB61B2bPjHAkYKUO2pYteAOVHf-75oLjYfghgQ_ItW2gS379eupmT76cs--_xJ3EZY_zEWM3QarADUVNuX6B8DKv62PdbnB21kdqinZdTL0eOpNC3r_arIIoAavA6bUs8bZYgR91j=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TqXls1wqnNlXGHGdfdprfCUGroqumSzQ1dwRS6r9XH3TrqyM2mYILCik1XU5gEGTeCn_zJW1kxTZlXVmY23XXCnsZA-KcUjSU2BcZAyWcRric99xf0rAM8P_VanOOoouxBEQxGByvtlYb9=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SHeh6IUm9lHEO31_pLfH9jl8QFHsIdiEos3D1DvqqM78uXYIQM6FLLsooeMOGR2jlVHawpmGHFwISVAjUAAXLTQSziyiZumLw6fJE_ls0k2WFNunoSXQkSt98_oWJq3mUV93k9rAFj5KH2=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Q8R4pY2LU91PHu2SyqzbFt-knkk8pk0pDZeJUt1Mo5_Wt91MBmnQ5Bb2KKVm1sHjGBrJ9kP7IcTiPCqrmN_wd62bhhWgKU1i457MUBiOwKnzLavDvULZYRIKudhn6mo28N3IHCCVc6Ygy-=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QVKuXOmeasKmuHQJojaOSYd-nfEOpA0_slLluOxhHOgVNDe3wNiXQbPLM3ddaHJpq0IvMoozyFV8pIVWFOInIl7GvPL2PHT-3va1toY98UOeugatUknl0qwdeaG2KetpHias3dgub-HLs=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RpYGf_YBzMXZ7X0qVWtit1dbtbVC-MrKhfNtTIdtnHoMU8uSbzsgZlxsP81VrSmJdTf3F19YOm8Vz8F5XZvDM7iMOAg729rIWvRF730_M4PfYAg8OokbsQTQm2lZXU1ahuZK2KazhyOkUk=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RjcF5kIAtA3xrVvaQOpwQxzU7kITuZ5PyUB4IEUEg6_14m4PoJMAlCWBc43QNtXrujA1XHjlYDTxAgGXZEcqC0f2117A82KRI_33imO0hWEmCz-Pw6ajo1S2TE-CpLlzWnN7UwKogbpkA=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QknsZ6B4e3JbuzIGvqPdoi3YKH9xCACf0ROCeyvIPCWS3x9eLI_hpkngf8CVOAm-WjYhThr1fKOdKp4JsKVd3m1n9mHlBhdf2h1sW5B-Q3enulLOfnL2tUxHXiq-ecYHbF65eVDLZbLGqK=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Sudtm3MW3K9MTlMr8EqVDkk0SZmeJUGPnsoQzaVTjPVOIKcUBVo6-9nZsyEmQPVqRpZp8ekQV5d8GKlEwTzYaqIq7oQ32ZIZzqV87zDl5gUDfCQCtjUXNPA4j7QSxRecjlWWLeJbybamJB=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Ti43YiMO74LkJVo_NbtXgDAqehqLOGCkELbtENkQXMyU16eWBa5g-VKKlnCy6D_giN7m0plA7s9fIwYVkaPt80OD7R7rlK39zMyHBm2P1xqmqff9VMaMmiji0M0ns-0CmD7aQOGdU-JLCH=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9ROs9u70urcGKCRtfXWCKXMEvv3dyZNsIgyQuqkMTOMu6H5HhwuFnhNVg9JRIdVnIz7nNLtJsk8TIBGrEUimJAIiFdWlkXLsUeU3folMSApZo_2NNZ1LfNoQElsEcPt6EptLmydtXqNShwT=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9S9Y_FsxNuO1qWCaCi7n41k475af5z3jOVI30_-k1bNvT2cBlCwUEVvSrhBcsHMgpQhaHWBmNi8M7PT1R3ChvEJNvtbivudBknrHUoYSk0sHJ5ahl5pE9kfiWPnzuAtYwH_L8IzmXGAfAIK=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9S43dvoNVQG8v7YV2YS8NoVgi399XtxUa0bI9s_a5nLA-C9TgI3hOi_DVz9yaMXXH3JoJcetzyPVLw14fPXWSb9k37OTZZ4B0ictclT69gRQky89ugr38HTIsYnARX_TleiT5hkLdQ_guo7=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SzAOgZ8lHrY2mymLfIq4dRWrvLPc1_biNtc0mUILoG5EDvhTtjLP8anNigLptBFTKX8AyZ1aOxafMFO_6Fzy8K9jl8RZDsfHObgQ_Qj96-4dmmSFxJhqEq0VOvBObKFWNwEDQIz_QQ3P4=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TvVNZ9wNSOenD2NrNH6rt3KZ_9GjrvJ2wzrVDfSzQWjnFpvnqi3pAXgVwNw2WiPA3bd8Kq36G01Ktur3qJdfCMzqGyVHPNupDMrQFvAaDpGw80ux63gRiEXrErPzXC5_-6a0o-3_2VBRA=w1600",
+      "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Tax-D4gn6b1-jkGWYwMmv74PlibVBfMqlqRPA-BkKX9AlP-nAjHvU2y-MBhXVNjs_nJC7n2AmrpDE0VeAH1NHXk1PUGQM2WDKREIKRvdYN4tHXyKFXyP8fH8k3Gi1zs6pkeRzn2kL65-4=w1600"
+    ].map((url, idx) => ({
+      url,
+      caption: `NestLife Residence View ${idx + 1}`
+    }));
+
+    const BRANCHES = {
+      'financial-district': {
+        id: 'financial-district',
+        badge: 'Branch 01 • Flagship Residence',
+        name: 'NestLife Co-Living — Financial District',
+        shortName: 'Financial District (Nanakramguda)',
+        address: 'Plot No. 22, Road No. 2A, Sai Signature Lane, behind WaveRock Building, Financial District, Nanakramguda, Hyderabad 500032',
+        defaultWhatsapp: '917989405059',
+        rating: '4.9 ★ (309 Reviews)',
+        highlights: [
+          'Behind WaveRock Building & near The Shri Ram Universal School',
+          'Minutes from Amazon, Microsoft, Infosys, Wipro & ICICI Towers',
+          'Single (₹24k–₹26k), Double (₹14k–₹16k) & Triple (₹8k–₹10k)'
+        ],
+        pricingSummary: '₹8,000 – ₹26,000 / mo',
+        mapsLink: 'https://www.google.com/maps/search/?api=1&query=NestLife+Co-living+PG+Men+%26+Women+Plot+no+22+Sai+Signature+Lane+Nanakramguda+Hyderabad',
+        mapsEmbed: 'https://maps.google.com/maps?q=Plot%20no%2022%2C%20Sai%20Signature%20Lane%2C%20behind%20waverock%20building%2C%20Financial%20District%2C%20Nanakramguda%2C%20Hyderabad&t=&z=15&ie=UTF8&iwloc=&output=embed',
+        images: GOOGLE_MAPS_PHOTOS_50
+      },
+      'gowlidoddi': {
+        id: 'gowlidoddi',
+        badge: 'Branch 02 • Gowlidoddi Hub',
+        name: 'NestLife Co-Living — Gowlidoddi',
+        shortName: 'Gowlidoddi Residence',
+        address: 'Gowlidoddi, Near Q-City & Wipro Circle Road, Financial District Corridor, Hyderabad 500032',
+        defaultWhatsapp: '918341905059',
+        rating: 'Co-Living • Men & Women',
+        highlights: [
+          'Rapid access to Q-City, Wipro Circle, Gachibowli & Outer Ring Road',
+          'Walkable to supermarkets, cafés & transit along Gowlidoddi Road',
+          'Shared residences with all 3 daily meals included (from ~₹11,000/mo)'
+        ],
+        pricingSummary: 'From ₹11,000 / mo (All Meals)',
+        mapsLink: 'https://www.google.com/maps/search/?api=1&query=NestLife+Coliving+Gowlidoddi+Hyderabad',
+        mapsEmbed: 'https://maps.google.com/maps?q=Gowlidoddy%2C%20Hyderabad%2C%20Telangana&t=&z=15&ie=UTF8&iwloc=&output=embed',
+        images: [
+          { url: '', caption: 'Gowlidoddi — Paste Gowlidoddi Google Maps photos here' },
+          { url: '', caption: 'Gowlidoddi — Furnished Rooms' },
+          { url: '', caption: 'Gowlidoddi — Dining & Lounge' }
+        ]
+      }
+    };
+
+    let activeBranch = 'financial-district';
+    let showAllPhotos = false;
+    let lightboxIndex = 0;
+
+    function renderComparisonCards() {
+      const container = document.getElementById('branch-comparison-cards');
+      container.innerHTML = Object.values(BRANCHES).map(b => `
+        <div class="bg-alabaster rounded-3xl border border-slate-200 p-7 sm:p-8 flex flex-col justify-between hover:border-midnight/40 hover:shadow-xl transition duration-300">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full ${b.id === 'financial-district' ? 'bg-midnight text-white' : 'bg-nest-green text-white'}">
+                ${b.badge}
+              </span>
+              <span class="text-xs font-bold text-slate-700">${b.rating}</span>
+            </div>
+            <h3 class="font-display font-extrabold text-2xl text-midnight">${b.name}</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">${b.address}</p>
+
+            <ul class="mt-6 space-y-3 text-sm text-slate-700">
+              ${b.highlights.map(h => `<li class="flex items-start gap-2.5"><span class="text-nest-green font-bold">✓</span><span>${h}</span></li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Monthly Tariff</p>
+              <p class="font-display font-extrabold text-lg text-midnight">${b.pricingSummary}</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="selectBranch('${b.id}', true)"
+                class="px-5 py-2.5 rounded-xl bg-midnight hover:bg-nest-navy text-white text-xs font-bold transition shadow-sm">
+                Book This Branch
+              </button>
+              <a href="${b.mapsLink}" target="_blank" rel="noopener noreferrer"
+                class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-midnight text-xs font-bold transition">
+                Maps ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleShowAllPhotos() {
+      showAllPhotos = !showAllPhotos;
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const branch = BRANCHES[activeBranch];
+      const grid = document.getElementById('gallery-grid');
+      const toggleWrap = document.getElementById('gallery-toggle-wrap');
+      const toggleBtn = document.getElementById('gallery-toggle-btn');
+
+      document.getElementById('tab-fd').className = `px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${activeBranch === 'financial-district' ? 'bg-midnight text-white shadow-sm' : 'text-slate-600 hover:text-midnight'}`;
+      document.getElementById('tab-gw').className = `px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${activeBranch === 'gowlidoddi' ? 'bg-midnight text-white shadow-sm' : 'text-slate-600 hover:text-midnight'}`;
+
+      const total = branch.images.length;
+      const visible = showAllPhotos ? branch.images : branch.images.slice(0, 9);
+
+      document.getElementById('gallery-count-label').textContent =
+        `Showing ${visible.length} of ${total} verified photos for ${branch.shortName} • Click any photo to enlarge`;
+
+      if (total > 9) {
+        toggleWrap.classList.remove('hidden');
+        toggleBtn.textContent = showAllPhotos ? 'Show Fewer Photos' : `View All ${total} Photos`;
+      } else {
+        toggleWrap.classList.add('hidden');
+      }
+
+      grid.innerHTML = visible.map((img, idx) => `
+        <div onclick="${img.url ? `openLightbox(${idx})` : ''}"
+          class="group rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-sm hover:shadow-2xl transition duration-300 ${idx === 0 && visible.length >= 3 ? 'sm:col-span-2 lg:col-span-2 lg:row-span-2' : ''} ${img.url ? 'cursor-zoom-in' : ''}">
+          <div class="relative w-full h-full ${idx === 0 && visible.length >= 3 ? 'min-h-[300px] lg:min-h-[430px]' : 'aspect-[4/3]'} overflow-hidden bg-slate-200">
+            ${img.url ? `
+              <img referrerpolicy="no-referrer" src="${img.url}" alt="${img.caption}" loading="lazy"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-700"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="hidden absolute inset-0 flex-col items-center justify-center p-4 text-center text-slate-500">
+                <span class="text-xs font-medium">${img.caption}</span>
+              </div>
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-midnight/80 via-midnight/20 to-transparent p-4 flex items-end justify-between opacity-0 group-hover:opacity-100 transition duration-300">
+                <p class="text-white text-xs font-semibold">${img.caption}</p>
+                <span class="text-white text-xs bg-white/20 backdrop-blur px-2.5 py-1 rounded-lg">⤢</span>
+              </div>
+            ` : `
+              <div class="flex flex-col items-center justify-center h-full p-6 text-center text-slate-500">
+                <span class="text-3xl mb-2">📸</span>
+                <span class="text-xs font-medium">${img.caption}</span>
+              </div>
+            `}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openLightbox(idx) {
+      const images = BRANCHES[activeBranch].images;
+      if (!images[idx] || !images[idx].url) return;
+      lightboxIndex = idx;
+      updateLightbox();
+      document.getElementById('lightbox').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateLightbox() {
+      const images = BRANCHES[activeBranch].images;
+      const item = images[lightboxIndex];
+      document.getElementById('lightbox-img').src = item.url;
+      document.getElementById('lightbox-caption').textContent = `${item.caption} (${lightboxIndex + 1} / ${images.length})`;
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function stepLightbox(dir) {
+      const images = BRANCHES[activeBranch].images;
+      lightboxIndex = (lightboxIndex + dir + images.length) % images.length;
+      if (!images[lightboxIndex].url) return;
+      updateLightbox();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('lightbox').classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') stepLightbox(1);
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+    });
+
+    function renderMaps() {
+      const container = document.getElementById('maps-grid');
+      container.innerHTML = Object.values(BRANCHES).map(b => `
+        <div class="bg-alabaster rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="aspect-[16/10] w-full bg-slate-200">
+            <iframe src="${b.mapsEmbed}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${b.name} Map"></iframe>
+          </div>
+          <div class="p-6 flex items-start justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-lg text-midnight">${b.shortName}</h3>
+              <p class="text-xs text-slate-500 mt-1">${b.address}</p>
+            </div>
+            <a href="${b.mapsLink}" target="_blank" rel="noopener noreferrer"
+              class="shrink-0 px-4 py-2.5 rounded-xl bg-midnight hover:bg-nest-navy text-white text-xs font-bold transition">
+              Directions ↗
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectBranch(branchId, scrollToForm = false) {
+      activeBranch = branchId;
+      showAllPhotos = false;
+      document.getElementById('branch').value = branchId;
+      document.getElementById('whatsapp-target').value = BRANCHES[branchId].defaultWhatsapp;
+      renderGallery();
+      syncFormPreview();
+      if (scrollToForm) {
+        document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function selectPlan(branchId, sharingOption) {
+      selectBranch(branchId, true);
+      document.getElementById('sharing').value = sharingOption;
+    }
+
+    function syncFormPreview() {
+      const selected = BRANCHES[document.getElementById('branch').value];
+      document.getElementById('form-branch-preview').textContent = selected.shortName;
+    }
+
+    document.getElementById('whatsapp-booking-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const branch = BRANCHES[document.getElementById('branch').value];
+      const waTarget = document.getElementById('whatsapp-target').value;
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const gender = document.getElementById('gender').value;
+      const sharing = document.getElementById('sharing').value;
+      const cooling = document.getElementById('cooling').value;
+      const duration = document.getElementById('duration').value;
+      const moveInDate = document.getElementById('moveInDate').value;
+      const notes = document.getElementById('notes').value.trim();
+
+      const message = [
+        `Hello NestLife Co-Living Team! I would like to inquire / book a tour.`,
+        ``,
+        `*Branch:* ${branch.name}`,
+        `*Name:* ${name}`,
+        `*Phone:* ${phone}`,
+        `*Category:* ${gender}`,
+        `*Suite / Sharing:* ${sharing} (${cooling})`,
+        `*Stay Plan:* ${duration}`,
+        `*Expected Move-in:* ${moveInDate}`,
+        notes ? `*Notes:* ${notes}` : ''
+      ].filter(Boolean).join('\n');
+
+      window.open(`https://wa.me/${waTarget}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    });
+
+    // Subtle Scroll Reveal Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('moveInDate').min = new Date().toISOString().split('T')[0];
+    renderComparisonCards();
+    renderGallery();
+    renderMaps();
+    syncFormPreview();
+  </script>
+</body>
+</html>

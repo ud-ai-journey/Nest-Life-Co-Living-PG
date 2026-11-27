@@ -1,0 +1,6 @@
+{
+  "name": "NestLife Co-Living Residences",
+  "description": "Elevated Men, Women & Co-Living Residences behind WaveRock (Financial District) & Gowlidoddi, Hyderabad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
