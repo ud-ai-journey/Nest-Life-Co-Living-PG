@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   BedDouble,
   CalendarCheck,
   Check,
   ChevronRight,
+  Compass,
   Expand,
   Images,
   MapPin,
@@ -26,19 +27,28 @@ import { ConciergeBookingForm } from './components/ConciergeBookingForm';
 import { NestLifeLogo } from './components/NestLifeLogo';
 import { Reveal } from './components/Reveal';
 
-const GALLERY_FILTERS: { id: GalleryCategory; label: string }[] = [
-  { id: 'all', label: 'All Curated (6)' },
-  { id: 'suites', label: 'Double & Private' },
-  { id: 'triple', label: 'Triple Suites' },
-  { id: 'architecture', label: 'Corridors' },
+const GALLERY_FILTERS: { id: GalleryCategory; label: string; mobileLabel: string }[] = [
+  { id: 'all', label: 'All Curated (6)', mobileLabel: 'All (6)' },
+  { id: 'suites', label: 'Double & Private', mobileLabel: 'Double' },
+  { id: 'triple', label: 'Triple Suites', mobileLabel: 'Triple' },
+  { id: 'architecture', label: 'Corridors', mobileLabel: 'Corridors' },
 ];
 
-const HERO_PREVIEW_IDS = ['double-wfh', 'triple-desk', 'corridor-led'] as const;
+const HERO_PREVIEW_ITEMS: { id: string; tabLabel: string }[] = [
+  { id: 'double-wfh', tabLabel: 'Double Suite' },
+  { id: 'triple-desk', tabLabel: 'Study Desk' },
+  { id: 'corridor-led', tabLabel: 'LED Corridor' },
+];
+
+type MobileDockSection = 'rooms' | 'gallery' | 'reviews' | 'book';
 
 export default function App() {
   const [selectedBranch, setSelectedBranch] = useState<BranchId>('financial-district');
   const [mobileBranchTab, setMobileBranchTab] = useState<BranchId>('financial-district');
   const [mobilePlanIdx, setMobilePlanIdx] = useState<number>(1);
+  const [mobileHeroIdx, setMobileHeroIdx] = useState<number>(0);
+  const [isMobileMapInteractive, setIsMobileMapInteractive] = useState<boolean>(false);
+  const [activeDockSection, setActiveDockSection] = useState<MobileDockSection>('rooms');
   const [galleryFilter, setGalleryFilter] = useState<GalleryCategory>('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -55,13 +65,39 @@ export default function App() {
     return CURATED_PHOTOS.filter((photo) => photo.category === galleryFilter);
   }, [galleryFilter]);
 
-  const heroPreviewPhotos = useMemo(
+  const heroPreviewFrames = useMemo(
     () =>
-      HERO_PREVIEW_IDS.map((id) => CURATED_PHOTOS.find((p) => p.id === id)).filter(
-        (p): p is NonNullable<typeof p> => Boolean(p)
-      ),
+      HERO_PREVIEW_ITEMS.map((item) => {
+        const photo = CURATED_PHOTOS.find((p) => p.id === item.id);
+        return photo ? { ...photo, tabLabel: item.tabLabel } : null;
+      }).filter((p): p is NonNullable<typeof p> => Boolean(p)),
     []
   );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+    const sectionIds: MobileDockSection[] = ['rooms', 'gallery', 'reviews', 'book'];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id as MobileDockSection;
+            if (sectionIds.includes(id)) {
+              setActiveDockSection(id);
+            }
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -45% 0px', threshold: 0.05 }
+    );
+
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, []);
 
   const handleBranchSelect = (branchId: BranchId, scrollToBooking = false) => {
     setSelectedBranch(branchId);
@@ -99,9 +135,10 @@ export default function App() {
 
   const activeMobilePlan = TARIFF_PLANS[mobilePlanIdx] ?? TARIFF_PLANS[1];
   const activeMobileBranch = BRANCHES[mobileBranchTab];
+  const activeHeroPhoto = heroPreviewFrames[mobileHeroIdx] ?? heroPreviewFrames[0];
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-alabaster text-slate-800 pb-14 md:pb-0">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-alabaster text-slate-800 pb-[52px] md:pb-0">
       {/* Top Bar Contract: compact 52px on mobile, 64px on desktop */}
       <header className="sticky top-0 z-50 bg-alabaster/95 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[52px] sm:h-16 flex items-center justify-between gap-2 sm:gap-8">
@@ -165,58 +202,86 @@ export default function App() {
       </header>
 
       {/* Hero Section */}
-      <section className="pt-5 pb-10 sm:pt-8 sm:pb-14 lg:pt-12 lg:pb-16 overflow-x-clip">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-7 lg:gap-12 items-stretch">
+      <section className="pt-4 pb-8 sm:pt-8 sm:pb-14 lg:pt-12 lg:pb-16 overflow-x-clip">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-6 lg:gap-12 items-stretch">
           <div className="lg:col-span-5 min-w-0 flex flex-col justify-center space-y-4 sm:space-y-6">
+            {/* Mobile-First Visual Showcase at top of mobile hero for immediate immersion */}
+            {activeHeroPhoto && (
+              <div className="lg:hidden space-y-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenGalleryLightbox(activeHeroPhoto.id)}
+                  className="w-full rounded-2xl overflow-hidden border border-slate-200 relative text-left aspect-[16/10] bg-slate-100 block"
+                >
+                  <ResilientImage
+                    key={activeHeroPhoto.id}
+                    src={activeHeroPhoto.src}
+                    alt={activeHeroPhoto.title}
+                    loading="eager"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 text-white">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] text-slate-200 tabular-nums">
+                        0{mobileHeroIdx + 1} / 0{heroPreviewFrames.length} · Verified Interior
+                      </p>
+                      <p className="font-display font-bold text-sm mt-0.5 truncate">
+                        {activeHeroPhoto.title}
+                      </p>
+                    </div>
+                    <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center shrink-0">
+                      <Expand className="w-3.5 h-3.5 text-white" aria-hidden="true" />
+                    </span>
+                  </div>
+                </button>
+
+                <div
+                  className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/70"
+                  role="tablist"
+                  aria-label="Preview residence spaces"
+                >
+                  {heroPreviewFrames.map((frame, idx) => {
+                    const isSelected = mobileHeroIdx === idx;
+                    return (
+                      <button
+                        key={frame.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => setMobileHeroIdx(idx)}
+                        className={`min-h-[36px] px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap truncate ${
+                          isSelected
+                            ? 'bg-white text-midnight shadow-sm'
+                            : 'text-slate-600 hover:text-midnight'
+                        }`}
+                      >
+                        {frame.tabLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <p className="text-[11px] sm:text-xs font-medium text-slate-500 tracking-wide">
               <span className="font-semibold text-midnight tabular-nums">4.9 ★</span> ·{' '}
               <span className="tabular-nums">309+</span> residents · Zero brokerage
             </p>
 
-            <h1 className="font-display font-extrabold text-[clamp(1.85rem,4vw,3.35rem)] text-midnight leading-[1.08] tracking-tight text-balance">
+            <h1 className="font-display font-extrabold text-[clamp(1.78rem,4vw,3.35rem)] text-midnight leading-[1.08] tracking-tight text-balance">
               A city for your ambition.{' '}
               <span className="text-nest-navy">A home for your heart.</span>
             </h1>
 
-            <p className="text-slate-600 text-[15px] sm:text-base leading-relaxed max-w-prose">
-              Leave cramped hostels and lonely commutes behind. Wake up steps from WaveRock &amp;
-              Q-City in <strong className="font-semibold text-midnight">Financial District</strong>{' '}
-              and <strong className="font-semibold text-midnight">Gowlidoddi</strong> to fresh
-              homely meals, sunlit desks, and people who feel like family.
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-prose">
+              Walk to WaveRock &amp; Q-City from{' '}
+              <strong className="font-semibold text-midnight">Financial District</strong> &amp;{' '}
+              <strong className="font-semibold text-midnight">Gowlidoddi</strong>—with 3 homely
+              meals, sunlit work desks, and zero brokerage.
             </p>
 
-            {/* Mobile-First Visual Showcase contained strictly inside viewport */}
-            <div className="lg:hidden w-full min-w-0 pt-1">
-              <div className="flex gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar pb-1">
-                {heroPreviewPhotos.map((photo, idx) => (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    onClick={() => handleOpenGalleryLightbox(photo.id)}
-                    className="w-[82%] max-w-[310px] shrink-0 snap-start rounded-2xl overflow-hidden border border-slate-200 relative text-left aspect-[16/10] bg-slate-100"
-                  >
-                    <ResilientImage
-                      src={photo.src}
-                      alt={photo.title}
-                      loading="eager"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                    <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-2 text-white">
-                      <div className="min-w-0">
-                        <p className="font-mono text-[10px] text-slate-200 tabular-nums">
-                          0{idx + 1} / 0{heroPreviewPhotos.length} · Verified Interior
-                        </p>
-                        <p className="font-display font-bold text-sm mt-0.5 truncate">{photo.title}</p>
-                      </div>
-                      <Expand className="w-4 h-4 shrink-0 text-white/85" aria-hidden="true" />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-0.5">
               <a
                 href="#book"
                 className="min-h-[48px] px-6 py-3.5 rounded-xl bg-midnight hover:bg-nest-navy text-white font-semibold text-sm inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0"
@@ -364,27 +429,25 @@ export default function App() {
         </div>
       </section>
 
-      {/* Full-Width Infrastructure Strip: hairline-divided list on mobile, 4-column grid on desktop */}
-      <section id="amenities" className="bg-midnight text-white py-6 sm:py-12 border-y border-white/10">
+      {/* Full-Width Infrastructure Strip: crisp 2x2 architectural spec grid on mobile, 4-col on desktop */}
+      <section id="amenities" className="bg-midnight text-white py-7 sm:py-12 border-y border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="divide-y divide-white/10 sm:divide-y-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-5 sm:gap-8">
             {AMENITIES.map((item, idx) => (
               <Reveal
                 key={item.index}
                 delayMs={idx * 70}
-                className="py-4 sm:py-0 flex sm:block items-start gap-3.5 sm:space-y-2"
+                className="min-w-0 space-y-1.5 sm:space-y-2"
               >
-                <p className="font-mono text-xs font-semibold text-nest-gold tabular-nums pt-0.5 sm:pt-0 shrink-0">
+                <p className="font-mono text-[11px] sm:text-xs font-semibold text-nest-gold tabular-nums">
                   {item.index}.
                 </p>
-                <div className="space-y-1 min-w-0">
-                  <h2 className="font-display font-bold text-sm sm:text-base text-white tracking-wide">
-                    {item.title}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
+                <h2 className="font-display font-bold text-[13px] sm:text-base text-white tracking-wide leading-snug">
+                  {item.title}
+                </h2>
+                <p className="text-[11.5px] sm:text-sm text-slate-300 leading-relaxed">
+                  {item.description}
+                </p>
               </Reveal>
             ))}
           </div>
@@ -604,14 +667,14 @@ export default function App() {
         </div>
       </section>
 
-      {/* Curated Architectural Gallery: Contained Horizontal Strip on Mobile, Grid on Desktop */}
+      {/* Curated Architectural Gallery: 2-Column Mosaic on Mobile, 3-Column Grid on Desktop */}
       <section
         ref={gallerySectionRef}
         id="gallery"
-        className="py-12 sm:py-16 lg:py-20 bg-white border-y border-slate-200 overflow-x-clip"
+        className="py-10 sm:py-16 lg:py-20 bg-white border-y border-slate-200 overflow-x-clip"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-10">
+          <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 mb-5 sm:mb-10">
             <div>
               <p className="text-xs font-semibold text-nest-green-dark tracking-wide">
                 Curated Property Photography
@@ -619,13 +682,13 @@ export default function App() {
               <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-midnight mt-1 tracking-tight">
                 Inside NestLife Residences
               </h2>
-              <p className="text-sm text-slate-600 mt-1.5">
-                Hand-verified, full-resolution interior views. Tap any photo to inspect full screen.
+              <p className="text-xs sm:text-sm text-slate-600 mt-1.5">
+                Hand-verified interior views. Tap any photo to inspect full screen.
               </p>
             </div>
 
             <div
-              className="flex flex-wrap sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 self-start max-w-full"
+              className="grid grid-cols-4 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 w-full sm:w-auto self-start"
               role="group"
               aria-label="Filter gallery by space category"
             >
@@ -636,33 +699,30 @@ export default function App() {
                     key={filter.id}
                     type="button"
                     onClick={() => setGalleryFilter(filter.id)}
-                    className={`min-h-[38px] px-3 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    className={`min-h-[38px] px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
                       isActive
                         ? 'bg-white text-midnight shadow-sm'
                         : 'text-slate-600 hover:text-midnight'
                     }`}
                   >
-                    {filter.label}
+                    <span className="sm:hidden">{filter.mobileLabel}</span>
+                    <span className="hidden sm:inline">{filter.label}</span>
                   </button>
                 );
               })}
             </div>
           </Reveal>
 
-          <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 overflow-x-auto overscroll-x-contain sm:overflow-visible snap-x snap-mandatory no-scrollbar gap-3.5 sm:gap-6 pb-1 sm:pb-0">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
             {filteredPhotos.map((photo, idx) => (
-              <Reveal
-                key={photo.id}
-                delayMs={Math.min(idx * 70, 280)}
-                className="w-[82%] max-w-[300px] sm:w-auto sm:max-w-none shrink-0 snap-start flex"
-              >
+              <Reveal key={photo.id} delayMs={Math.min(idx * 60, 240)} className="flex min-w-0">
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
-                  className="w-full group text-left rounded-2xl overflow-hidden border border-slate-200 bg-alabaster transition-transform duration-200 hover:-translate-y-0.5 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-midnight flex flex-col"
+                  className="w-full group text-left rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 bg-alabaster transition-transform duration-200 hover:-translate-y-0.5 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-midnight flex flex-col relative"
                 >
                   <div
-                    className={`w-full overflow-hidden bg-slate-100 aspect-[4/3] ${
+                    className={`w-full overflow-hidden bg-slate-100 aspect-[4/5] ${
                       photo.orientation === 'landscape' ? 'sm:aspect-[4/3]' : 'sm:aspect-[3/4]'
                     }`}
                   >
@@ -672,9 +732,21 @@ export default function App() {
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                     />
                   </div>
-                  <div className="p-4 sm:p-5 border-t border-slate-200/80 bg-white flex-1 w-full min-w-0">
+
+                  {/* Mobile Compact Scrim Overlay */}
+                  <div className="sm:hidden absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent text-white">
+                    <div className="flex items-end justify-between gap-1.5">
+                      <h3 className="font-display font-bold text-xs leading-snug line-clamp-2">
+                        {photo.title}
+                      </h3>
+                      <Expand className="w-3.5 h-3.5 text-white/80 shrink-0" aria-hidden="true" />
+                    </div>
+                  </div>
+
+                  {/* Desktop Caption Block */}
+                  <div className="hidden sm:block p-5 border-t border-slate-200/80 bg-white flex-1 w-full min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-display font-bold text-sm sm:text-base text-midnight truncate">
+                      <h3 className="font-display font-bold text-base text-midnight truncate">
                         {photo.title}
                       </h3>
                       <Expand
@@ -723,7 +795,10 @@ export default function App() {
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => setMobileBranchTab(b.id)}
+                  onClick={() => {
+                    setMobileBranchTab(b.id);
+                    setIsMobileMapInteractive(false);
+                  }}
                   className={`min-h-[42px] px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                     isSelected
                       ? 'bg-white text-midnight shadow-sm'
@@ -737,15 +812,25 @@ export default function App() {
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <div className="aspect-[16/10] w-full bg-slate-100 border-b border-slate-200">
+            <div className="relative aspect-[16/10] w-full bg-slate-100 border-b border-slate-200">
               <iframe
                 key={activeMobileBranch.id}
                 src={activeMobileBranch.mapsEmbed}
-                className="w-full h-full border-0"
+                className={`w-full h-full border-0 ${
+                  isMobileMapInteractive ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 title={`${activeMobileBranch.name} Location Map`}
               />
+              <button
+                type="button"
+                onClick={() => setIsMobileMapInteractive((prev) => !prev)}
+                className="absolute bottom-2.5 right-2.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-midnight/90 backdrop-blur-sm text-white text-[11px] font-semibold inline-flex items-center gap-1.5 shadow-sm"
+              >
+                <Compass className="w-3.5 h-3.5 text-nest-gold" aria-hidden="true" />
+                <span>{isMobileMapInteractive ? 'Lock Scroll' : 'Explore Map'}</span>
+              </button>
             </div>
 
             <div className="p-5">
@@ -919,38 +1004,48 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Mobile Bottom Thumb Navigation Dock (48px, total sticky height 100px < 15% cap) */}
+      {/* Mobile Bottom Thumb Navigation Dock (52px, total sticky height 104px < 15% cap) */}
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 h-12 px-2 grid grid-cols-4 items-center"
+        className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 h-[52px] px-2 grid grid-cols-4 items-center"
       >
         <a
           href="#rooms"
-          className="flex flex-col items-center justify-center h-full text-slate-600 hover:text-midnight transition-colors"
+          className={`flex flex-col items-center justify-center h-full transition-colors ${
+            activeDockSection === 'rooms' ? 'text-midnight font-bold' : 'text-slate-500'
+          }`}
         >
           <BedDouble className="w-[18px] h-[18px]" aria-hidden="true" />
-          <span className="text-[10px] font-semibold mt-0.5 tracking-tight">Suites</span>
+          <span className="text-[10px] mt-0.5 tracking-tight">Suites</span>
         </a>
         <a
           href="#gallery"
-          className="flex flex-col items-center justify-center h-full text-slate-600 hover:text-midnight transition-colors"
+          className={`flex flex-col items-center justify-center h-full transition-colors ${
+            activeDockSection === 'gallery' ? 'text-midnight font-bold' : 'text-slate-500'
+          }`}
         >
           <Images className="w-[18px] h-[18px]" aria-hidden="true" />
-          <span className="text-[10px] font-semibold mt-0.5 tracking-tight">Gallery</span>
+          <span className="text-[10px] mt-0.5 tracking-tight">Gallery</span>
         </a>
         <a
           href="#reviews"
-          className="flex flex-col items-center justify-center h-full text-slate-600 hover:text-midnight transition-colors"
+          className={`flex flex-col items-center justify-center h-full transition-colors ${
+            activeDockSection === 'reviews' ? 'text-midnight font-bold' : 'text-slate-500'
+          }`}
         >
           <Star className="w-[18px] h-[18px]" aria-hidden="true" />
-          <span className="text-[10px] font-semibold mt-0.5 tracking-tight">Reviews</span>
+          <span className="text-[10px] mt-0.5 tracking-tight">Reviews</span>
         </a>
         <a
           href="#book"
-          className="flex flex-col items-center justify-center h-full text-nest-green-dark font-bold"
+          className={`flex flex-col items-center justify-center h-full transition-colors ${
+            activeDockSection === 'book'
+              ? 'text-nest-green-dark font-bold'
+              : 'text-nest-green-dark/85 font-semibold'
+          }`}
         >
           <CalendarCheck className="w-[18px] h-[18px]" aria-hidden="true" />
-          <span className="text-[10px] font-bold mt-0.5 tracking-tight">Reserve</span>
+          <span className="text-[10px] mt-0.5 tracking-tight">Reserve</span>
         </a>
       </nav>
 

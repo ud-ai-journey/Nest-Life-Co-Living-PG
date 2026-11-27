@@ -5,24 +5,24 @@ import { Reveal } from './Reveal';
 
 type ReviewFilter = 'all' | BranchId;
 
-const FILTER_OPTIONS: { id: ReviewFilter; label: string }[] = [
-  { id: 'all', label: 'All Residences' },
-  { id: 'financial-district', label: 'Financial District' },
-  { id: 'gowlidoddi', label: 'Gowlidoddi' },
+const FILTER_OPTIONS: { id: ReviewFilter; label: string; mobileLabel: string }[] = [
+  { id: 'all', label: 'All Residences', mobileLabel: 'All' },
+  { id: 'financial-district', label: 'Financial District', mobileLabel: 'Fin. District' },
+  { id: 'gowlidoddi', label: 'Gowlidoddi', mobileLabel: 'Gowlidoddi' },
 ];
 
 function ReviewCard({ review }: { review: ResidentReview }) {
   return (
-    <article className="w-[min(82vw,320px)] sm:w-[400px] lg:w-[430px] shrink-0 bg-alabaster rounded-2xl border border-slate-200 p-5 sm:p-7 flex flex-col justify-between">
+    <article className="w-[min(84vw,310px)] sm:w-[400px] lg:w-[430px] shrink-0 bg-alabaster rounded-2xl border border-slate-200 p-4 sm:p-7 flex flex-col justify-between">
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/80">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 sm:pb-4 border-b border-slate-200/80">
           <div
             className="flex items-center gap-1.5"
             aria-label={`Rated ${review.rating} out of 5 stars`}
           >
             <div className="flex items-center gap-0.5 text-nest-gold">
               {Array.from({ length: review.rating }).map((_, idx) => (
-                <Star key={idx} className="w-4 h-4 fill-current" aria-hidden="true" />
+                <Star key={idx} className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" aria-hidden="true" />
               ))}
             </div>
             <span className="font-mono text-xs font-semibold text-midnight tabular-nums ml-1">
@@ -30,7 +30,7 @@ function ReviewCard({ review }: { review: ResidentReview }) {
             </span>
           </div>
 
-          <p className="text-xs text-slate-500">
+          <p className="text-[11px] sm:text-xs text-slate-500">
             {review.branchLabel}
             <span className="mx-1.5 text-slate-300" aria-hidden="true">
               ·
@@ -39,16 +39,16 @@ function ReviewCard({ review }: { review: ResidentReview }) {
           </p>
         </div>
 
-        <blockquote className="mt-4 text-slate-700 text-sm sm:text-[15px] leading-relaxed">
+        <blockquote className="mt-3.5 sm:mt-4 text-slate-700 text-[13.5px] sm:text-[15px] leading-relaxed">
           &ldquo;{review.quote}&rdquo;
         </blockquote>
       </div>
 
-      <footer className="mt-5 sm:mt-6 pt-4 border-t border-slate-200/80">
-        <p className="font-display font-bold text-sm sm:text-base text-midnight">
+      <footer className="mt-4 sm:mt-6 pt-3.5 sm:pt-4 border-t border-slate-200/80 min-w-0">
+        <p className="font-display font-bold text-sm sm:text-base text-midnight truncate">
           {review.name}
         </p>
-        <p className="text-xs text-slate-500 mt-1 truncate">
+        <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 truncate">
           {review.role} · {review.company} · {review.suiteType}
         </p>
       </footer>
@@ -79,10 +79,10 @@ export function ResidentTestimonials() {
     <section
       id="reviews"
       aria-labelledby="resident-testimonials-heading"
-      className="py-14 sm:py-16 lg:py-20 bg-white border-y border-slate-200 overflow-hidden"
+      className="py-12 sm:py-16 lg:py-20 bg-white border-y border-slate-200 overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 sm:mb-10">
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-7 sm:mb-10">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold text-nest-navy tracking-wide">
               Verified Resident Reviews
@@ -93,19 +93,19 @@ export function ResidentTestimonials() {
             >
               Trusted by 309+ IT professionals across both campuses
             </h2>
-            <p className="text-sm text-slate-600 mt-2">
+            <p className="text-xs sm:text-sm text-slate-600 mt-2">
               <span className="font-mono font-semibold text-midnight tabular-nums">4.9 / 5.0</span>{' '}
               average rating
               <span className="mx-2 text-slate-300" aria-hidden="true">
                 ·
               </span>
-              Hover or tap pause to read closely
+              Tap pause anytime to read closely
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3">
+          <div className="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-3 w-full lg:w-auto">
             <div
-              className="flex flex-wrap sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 max-w-full"
+              className="flex-1 sm:flex-initial grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100"
               role="group"
               aria-label="Filter reviews by residence"
             >
@@ -116,13 +116,14 @@ export function ResidentTestimonials() {
                     key={option.id}
                     type="button"
                     onClick={() => setFilter(option.id)}
-                    className={`min-h-[38px] px-3 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    className={`min-h-[40px] px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap text-center ${
                       isActive
                         ? 'bg-white text-midnight shadow-sm'
                         : 'text-slate-600 hover:text-midnight'
                     }`}
                   >
-                    {option.label}
+                    <span className="sm:hidden">{option.mobileLabel}</span>
+                    <span className="hidden sm:inline">{option.label}</span>
                   </button>
                 );
               })}
@@ -160,12 +161,12 @@ export function ResidentTestimonials() {
               animationPlayState: isPaused ? 'paused' : undefined,
             }}
           >
-            <div className="flex items-stretch gap-4 sm:gap-6 pr-4 sm:pr-6">
+            <div className="flex items-stretch gap-3.5 sm:gap-6 pr-3.5 sm:pr-6">
               {baseTrack.map((review, idx) => (
                 <ReviewCard key={`a-${review.id}-${idx}`} review={review} />
               ))}
             </div>
-            <div className="flex items-stretch gap-4 sm:gap-6 pr-4 sm:pr-6" aria-hidden="true">
+            <div className="flex items-stretch gap-3.5 sm:gap-6 pr-3.5 sm:pr-6" aria-hidden="true">
               {baseTrack.map((review, idx) => (
                 <ReviewCard key={`b-${review.id}-${idx}`} review={review} />
               ))}
