@@ -13,7 +13,7 @@ const FILTER_OPTIONS: { id: ReviewFilter; label: string }[] = [
 
 function ReviewCard({ review }: { review: ResidentReview }) {
   return (
-    <article className="w-[82vw] max-w-[330px] sm:w-[400px] sm:max-w-none lg:w-[430px] shrink-0 bg-alabaster rounded-2xl border border-slate-200 p-5 sm:p-7 flex flex-col justify-between">
+    <article className="w-[min(82vw,320px)] sm:w-[400px] lg:w-[430px] shrink-0 bg-alabaster rounded-2xl border border-slate-200 p-5 sm:p-7 flex flex-col justify-between">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/80">
           <div
@@ -103,9 +103,9 @@ export function ResidentTestimonials() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3">
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3">
             <div
-              className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 overflow-x-auto no-scrollbar max-w-full"
+              className="flex flex-wrap sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 max-w-full"
               role="group"
               aria-label="Filter reviews by residence"
             >
@@ -146,9 +146,9 @@ export function ResidentTestimonials() {
       </div>
 
       {/* Continuous Seamless Marquee Track */}
-      <Reveal delayMs={100}>
+      <Reveal delayMs={100} className="w-full overflow-hidden">
         <div
-          className="group relative max-w-[1600px] mx-auto marquee-mask overflow-hidden"
+          className="group relative w-full max-w-[1600px] mx-auto marquee-mask overflow-hidden"
           role="region"
           aria-label="Continuously scrolling resident reviews"
         >

@@ -101,16 +101,16 @@ export default function App() {
   const activeMobileBranch = BRANCHES[mobileBranchTab];
 
   return (
-    <div className="min-h-screen bg-alabaster text-slate-800 pb-16 md:pb-0">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-alabaster text-slate-800 pb-14 md:pb-0">
       {/* Top Bar Contract: compact 52px on mobile, 64px on desktop */}
       <header className="sticky top-0 z-50 bg-alabaster/95 backdrop-blur-md border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[52px] sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[52px] sm:h-16 flex items-center justify-between gap-2 sm:gap-8">
           <a
             href="#"
-            className="inline-flex items-center gap-2 sm:gap-2.5 font-display font-extrabold text-[15px] sm:text-lg tracking-tight text-midnight whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 sm:gap-2.5 font-display font-extrabold text-[15px] sm:text-lg tracking-tight text-midnight whitespace-nowrap min-w-0"
           >
             <NestLifeLogo className="w-7 h-7 sm:w-9 sm:h-9 shrink-0" />
-            <span>NestLife Co-Living</span>
+            <span className="truncate">NestLife Co-Living</span>
           </a>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
@@ -165,15 +165,15 @@ export default function App() {
       </header>
 
       {/* Hero Section */}
-      <section className="pt-5 pb-10 sm:pt-8 sm:pb-14 lg:pt-12 lg:pb-16">
+      <section className="pt-5 pb-10 sm:pt-8 sm:pb-14 lg:pt-12 lg:pb-16 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-7 lg:gap-12 items-stretch">
-          <div className="lg:col-span-5 flex flex-col justify-center space-y-4 sm:space-y-6">
+          <div className="lg:col-span-5 min-w-0 flex flex-col justify-center space-y-4 sm:space-y-6">
             <p className="text-[11px] sm:text-xs font-medium text-slate-500 tracking-wide">
               <span className="font-semibold text-midnight tabular-nums">4.9 ★</span> ·{' '}
               <span className="tabular-nums">309+</span> residents · Zero brokerage
             </p>
 
-            <h1 className="font-display font-extrabold text-[clamp(1.95rem,4vw,3.35rem)] text-midnight leading-[1.08] tracking-tight text-balance">
+            <h1 className="font-display font-extrabold text-[clamp(1.85rem,4vw,3.35rem)] text-midnight leading-[1.08] tracking-tight text-balance">
               A city for your ambition.{' '}
               <span className="text-nest-navy">A home for your heart.</span>
             </h1>
@@ -185,15 +185,15 @@ export default function App() {
               homely meals, sunlit desks, and people who feel like family.
             </p>
 
-            {/* Mobile-First Visual Showcase placed inside initial viewport */}
-            <div className="lg:hidden -mx-4 px-4 pt-1">
-              <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-pl-4 no-scrollbar pb-1">
+            {/* Mobile-First Visual Showcase contained strictly inside viewport */}
+            <div className="lg:hidden w-full min-w-0 pt-1">
+              <div className="flex gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory no-scrollbar pb-1">
                 {heroPreviewPhotos.map((photo, idx) => (
                   <button
                     key={photo.id}
                     type="button"
                     onClick={() => handleOpenGalleryLightbox(photo.id)}
-                    className="w-[82vw] max-w-[320px] shrink-0 snap-start rounded-2xl overflow-hidden border border-slate-200 relative text-left aspect-[16/11] bg-slate-100"
+                    className="w-[82%] max-w-[310px] shrink-0 snap-start rounded-2xl overflow-hidden border border-slate-200 relative text-left aspect-[16/10] bg-slate-100"
                   >
                     <ResilientImage
                       src={photo.src}
@@ -203,11 +203,11 @@ export default function App() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                     <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-2 text-white">
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-mono text-[10px] text-slate-200 tabular-nums">
                           0{idx + 1} / 0{heroPreviewPhotos.length} · Verified Interior
                         </p>
-                        <p className="font-display font-bold text-sm mt-0.5">{photo.title}</p>
+                        <p className="font-display font-bold text-sm mt-0.5 truncate">{photo.title}</p>
                       </div>
                       <Expand className="w-4 h-4 shrink-0 text-white/85" aria-hidden="true" />
                     </div>
@@ -299,7 +299,7 @@ export default function App() {
           </div>
 
           {/* Desktop Architectural 3-Frame Showcase */}
-          <div className="hidden lg:grid lg:col-span-7 grid-cols-12 gap-4 min-h-[520px]">
+          <div className="hidden lg:grid lg:col-span-7 min-w-0 grid-cols-12 gap-4 min-h-[520px]">
             <button
               type="button"
               onClick={() => handleOpenGalleryLightbox('double-wfh')}
@@ -377,7 +377,7 @@ export default function App() {
                 <p className="font-mono text-xs font-semibold text-nest-gold tabular-nums pt-0.5 sm:pt-0 shrink-0">
                   {item.index}.
                 </p>
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0">
                   <h2 className="font-display font-bold text-sm sm:text-base text-white tracking-wide">
                     {item.title}
                   </h2>
@@ -604,11 +604,11 @@ export default function App() {
         </div>
       </section>
 
-      {/* Curated Architectural Gallery: Unified Lookbook Strip on Mobile, Grid on Desktop */}
+      {/* Curated Architectural Gallery: Contained Horizontal Strip on Mobile, Grid on Desktop */}
       <section
         ref={gallerySectionRef}
         id="gallery"
-        className="py-12 sm:py-16 lg:py-20 bg-white border-y border-slate-200"
+        className="py-12 sm:py-16 lg:py-20 bg-white border-y border-slate-200 overflow-x-clip"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-10">
@@ -625,7 +625,7 @@ export default function App() {
             </div>
 
             <div
-              className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 self-start overflow-x-auto no-scrollbar max-w-full"
+              className="flex flex-wrap sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 self-start max-w-full"
               role="group"
               aria-label="Filter gallery by space category"
             >
@@ -649,12 +649,12 @@ export default function App() {
             </div>
           </Reveal>
 
-          <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory scroll-pl-4 no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 gap-3.5 sm:gap-6 pb-1 sm:pb-0">
+          <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 overflow-x-auto overscroll-x-contain sm:overflow-visible snap-x snap-mandatory no-scrollbar gap-3.5 sm:gap-6 pb-1 sm:pb-0">
             {filteredPhotos.map((photo, idx) => (
               <Reveal
                 key={photo.id}
                 delayMs={Math.min(idx * 70, 280)}
-                className="w-[78vw] max-w-[300px] sm:w-auto sm:max-w-none shrink-0 snap-start flex"
+                className="w-[82%] max-w-[300px] sm:w-auto sm:max-w-none shrink-0 snap-start flex"
               >
                 <button
                   type="button"
@@ -672,7 +672,7 @@ export default function App() {
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                     />
                   </div>
-                  <div className="p-4 sm:p-5 border-t border-slate-200/80 bg-white flex-1 w-full">
+                  <div className="p-4 sm:p-5 border-t border-slate-200/80 bg-white flex-1 w-full min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-display font-bold text-sm sm:text-base text-midnight truncate">
                         {photo.title}
@@ -775,14 +775,14 @@ export default function App() {
               </ul>
             </div>
 
-            <div className="px-5 py-4 border-t border-slate-100 flex items-center justify-between gap-3">
-              <div>
+            <div className="px-4 sm:px-5 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
                 <p className="text-[11px] font-medium text-slate-500">Monthly Tariff</p>
                 <p className="font-mono font-semibold text-sm text-midnight tabular-nums mt-0.5">
                   {activeMobileBranch.pricingSummary}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleBranchSelect(activeMobileBranch.id, true)}
@@ -908,7 +908,7 @@ export default function App() {
               Financial District &amp; Gowlidoddi, Hyderabad · © {new Date().getFullYear()}
             </p>
           </div>
-          <div className="flex items-center gap-6 font-mono text-xs text-slate-200 tabular-nums">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-xs text-slate-200 tabular-nums">
             <a href="tel:+918341905059" className="py-1 hover:text-white transition-colors">
               +91 83419 05059
             </a>
@@ -919,10 +919,10 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Mobile Bottom Thumb Navigation Dock (56px, total sticky height 108px < 15% cap) */}
+      {/* Mobile Bottom Thumb Navigation Dock (48px, total sticky height 100px < 15% cap) */}
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 h-14 px-2 grid grid-cols-4 items-center"
+        className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 h-12 px-2 grid grid-cols-4 items-center"
       >
         <a
           href="#rooms"

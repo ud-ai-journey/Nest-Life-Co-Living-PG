@@ -130,7 +130,7 @@ export function ConciergeBookingForm({
       <Reveal>
         <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 overflow-hidden grid lg:grid-cols-12 shadow-sm">
           {/* Blue Concierge Panel: compact visual header on mobile, full summary folio on desktop */}
-          <div className="lg:col-span-5 bg-midnight text-white flex flex-col justify-between">
+          <div className="lg:col-span-5 min-w-0 bg-midnight text-white flex flex-col justify-between">
             <div>
               {/* Live Selected Property Photo */}
               <div className="relative aspect-[16/9] lg:aspect-[16/10] w-full overflow-hidden bg-slate-900">
@@ -228,10 +228,10 @@ export function ConciergeBookingForm({
           </div>
 
           {/* Right Interactive Reservation Form */}
-          <form onSubmit={handleSubmit} className="lg:col-span-7 p-5 sm:p-8 lg:p-10 space-y-6">
+          <form onSubmit={handleSubmit} className="lg:col-span-7 min-w-0 p-4 sm:p-8 lg:p-10 space-y-6">
             {/* Step 01: Residence & Suite */}
             <div className="space-y-3.5">
-              <div className="flex items-baseline justify-between border-b border-slate-100 pb-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 pb-2">
                 <h3 className="font-display font-bold text-sm text-midnight">
                   01. Residence &amp; Suite Selection
                 </h3>
@@ -249,7 +249,7 @@ export function ConciergeBookingForm({
                         onBranchChange(branch.id);
                         clearConfirmation();
                       }}
-                      className={`text-left min-h-[56px] p-3 sm:p-4 rounded-xl border transition-colors ${
+                      className={`min-w-0 text-left min-h-[56px] p-3 sm:p-4 rounded-xl border transition-colors ${
                         isSelected
                           ? 'border-midnight bg-slate-50 ring-1 ring-midnight'
                           : 'border-slate-200 bg-white hover:border-slate-300'
@@ -323,7 +323,7 @@ export function ConciergeBookingForm({
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
-                <div>
+                <div className="min-w-0">
                   <span className="block text-xs font-semibold text-slate-600 mb-1.5">
                     Resident Category
                   </span>
@@ -352,8 +352,8 @@ export function ConciergeBookingForm({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
+                <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-3 min-w-0">
+                  <div className="min-w-0">
                     <span className="block text-xs font-semibold text-slate-600 mb-1.5">
                       Climate
                     </span>
@@ -382,7 +382,7 @@ export function ConciergeBookingForm({
                     </div>
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <span className="block text-xs font-semibold text-slate-600 mb-1.5">
                       Stay Plan
                     </span>
@@ -416,14 +416,14 @@ export function ConciergeBookingForm({
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="moveInDate"
                     className="block text-xs font-semibold text-slate-600 mb-1.5"
                   >
                     Expected Move-in Date *
                   </label>
-                  <div className="relative">
+                  <div className="relative min-w-0">
                     <Calendar
                       className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                       aria-hidden="true"
@@ -438,12 +438,12 @@ export function ConciergeBookingForm({
                         setMoveInDate(e.target.value);
                         clearConfirmation();
                       }}
-                      className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-alabaster/60 focus:bg-white pl-10 pr-3.5 py-2.5 text-base sm:text-sm font-mono tabular-nums focus:border-midnight focus:ring-1 focus:ring-midnight outline-none transition-colors"
+                      className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl border border-slate-300 bg-alabaster/60 focus:bg-white pl-10 pr-3.5 py-2.5 text-base sm:text-sm font-mono tabular-nums focus:border-midnight focus:ring-1 focus:ring-midnight outline-none transition-colors"
                     />
                   </div>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="whatsapp-target"
                     className="block text-xs font-semibold text-slate-600 mb-1.5"
@@ -457,7 +457,7 @@ export function ConciergeBookingForm({
                       onWhatsappTargetChange(e.target.value);
                       clearConfirmation();
                     }}
-                    className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-alabaster/60 focus:bg-white px-3.5 py-2.5 text-base sm:text-sm font-medium focus:border-midnight focus:ring-1 focus:ring-midnight outline-none transition-colors"
+                    className="w-full min-w-0 max-w-full min-h-[44px] rounded-xl border border-slate-300 bg-alabaster/60 focus:bg-white px-3.5 py-2.5 text-base sm:text-sm font-medium focus:border-midnight focus:ring-1 focus:ring-midnight outline-none transition-colors"
                   >
                     <option value="918341905059">+91 83419 05059 (Primary Desk)</option>
                     <option value="917989405059">+91 79894 05059 (Branch Desk)</option>
@@ -475,7 +475,7 @@ export function ConciergeBookingForm({
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="name"
                     className="block text-xs font-semibold text-slate-600 mb-1.5"
@@ -492,11 +492,11 @@ export function ConciergeBookingForm({
                       clearConfirmation();
                     }}
                     placeholder="Rohan Kulkarni"
-                    className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-alabaster/60 focus:bg-white px-3.5 py-2.5 text-base sm:text-sm focus:border-midnight focus:ring-1 focus:ring-midnight outline-none transition-colors"
+                    className="w-full min-w-0 min-h-[44px] rounded-xl border border-slate-300 bg-alabaster/60 focus:bg-white px-3.5 py-2.5 text-base sm:text-sm focus:border-midnight focus:ring-1 focus:ring-midnight outline-none transition-colors"
                   />
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="phone"
                     className="block text-xs font-semibold text-slate-600 mb-1.5"
@@ -562,9 +562,9 @@ export function ConciergeBookingForm({
             {!submittedWhatsappUrl ? (
               <button
                 type="submit"
-                className="w-full min-h-[48px] py-3.5 px-5 rounded-xl bg-midnight hover:bg-nest-navy text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[48px] py-3.5 px-4 sm:px-5 rounded-xl bg-midnight hover:bg-nest-navy text-white font-semibold text-sm flex items-center justify-center gap-2 text-center transition-colors"
               >
-                <MessageSquare className="w-4 h-4" aria-hidden="true" />
+                <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Generate Direct WhatsApp Reservation</span>
               </button>
             ) : (
