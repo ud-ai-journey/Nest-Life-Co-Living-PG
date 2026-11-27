@@ -4,13 +4,11 @@ import {
   BedDouble,
   CalendarCheck,
   Check,
-  ChevronRight,
   Compass,
   Expand,
   Images,
   MapPin,
   Phone,
-  Star,
 } from 'lucide-react';
 import {
   AMENITIES,
@@ -24,6 +22,7 @@ import { ResilientImage } from './components/ResilientImage';
 import { Lightbox } from './components/Lightbox';
 import { ResidentTestimonials } from './components/ResidentTestimonials';
 import { ConciergeBookingForm } from './components/ConciergeBookingForm';
+import { MobileBookingSheet } from './components/MobileBookingSheet';
 import { NestLifeLogo } from './components/NestLifeLogo';
 import { Reveal } from './components/Reveal';
 
@@ -34,20 +33,13 @@ const GALLERY_FILTERS: { id: GalleryCategory; label: string; mobileLabel: string
   { id: 'architecture', label: 'Corridors', mobileLabel: 'Corridors' },
 ];
 
-const HERO_PREVIEW_ITEMS: { id: string; tabLabel: string }[] = [
-  { id: 'double-wfh', tabLabel: 'Double Suite' },
-  { id: 'triple-desk', tabLabel: 'Study Desk' },
-  { id: 'corridor-led', tabLabel: 'LED Corridor' },
-];
-
-type MobileDockSection = 'rooms' | 'gallery' | 'reviews' | 'book';
+type MobileDockSection = 'rooms' | 'gallery' | 'branches' | 'book';
 
 export default function App() {
   const [selectedBranch, setSelectedBranch] = useState<BranchId>('financial-district');
-  const [mobileBranchTab, setMobileBranchTab] = useState<BranchId>('financial-district');
   const [mobilePlanIdx, setMobilePlanIdx] = useState<number>(1);
-  const [mobileHeroIdx, setMobileHeroIdx] = useState<number>(0);
   const [isMobileMapInteractive, setIsMobileMapInteractive] = useState<boolean>(false);
+  const [isMobileSheetOpen, setIsMobileSheetOpen] = useState<boolean>(false);
   const [activeDockSection, setActiveDockSection] = useState<MobileDockSection>('rooms');
   const [galleryFilter, setGalleryFilter] = useState<GalleryCategory>('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -65,18 +57,9 @@ export default function App() {
     return CURATED_PHOTOS.filter((photo) => photo.category === galleryFilter);
   }, [galleryFilter]);
 
-  const heroPreviewFrames = useMemo(
-    () =>
-      HERO_PREVIEW_ITEMS.map((item) => {
-        const photo = CURATED_PHOTOS.find((p) => p.id === item.id);
-        return photo ? { ...photo, tabLabel: item.tabLabel } : null;
-      }).filter((p): p is NonNullable<typeof p> => Boolean(p)),
-    []
-  );
-
   useEffect(() => {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
-    const sectionIds: MobileDockSection[] = ['rooms', 'gallery', 'reviews', 'book'];
+    const sectionIds: MobileDockSection[] = ['rooms', 'gallery', 'branches', 'book'];
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -101,11 +84,22 @@ export default function App() {
 
   const handleBranchSelect = (branchId: BranchId, scrollToBooking = false) => {
     setSelectedBranch(branchId);
-    setMobileBranchTab(branchId);
+    setIsMobileMapInteractive(false);
     setWhatsappTarget(BRANCHES[branchId].defaultWhatsapp);
     if (scrollToBooking) {
       bookSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const handleOpenMobileSheet = (branchId?: BranchId, sharingOption?: string) => {
+    if (branchId) {
+      setSelectedBranch(branchId);
+      setWhatsappTarget(BRANCHES[branchId].defaultWhatsapp);
+    }
+    if (sharingOption) {
+      setSharing(sharingOption);
+    }
+    setIsMobileSheetOpen(true);
   };
 
   const handlePlanSelect = (branchId: BranchId, sharingOption: string) => {
@@ -134,8 +128,15 @@ export default function App() {
   };
 
   const activeMobilePlan = TARIFF_PLANS[mobilePlanIdx] ?? TARIFF_PLANS[1];
-  const activeMobileBranch = BRANCHES[mobileBranchTab];
-  const activeHeroPhoto = heroPreviewFrames[mobileHeroIdx] ?? heroPreviewFrames[0];
+  const activeMobileBranch = BRANCHES[selectedBranch];
+  const activeMobilePlanPrice =
+    selectedBranch === 'gowlidoddi' && activeMobilePlan.gowlidoddiPriceRange
+      ? activeMobilePlan.gowlidoddiPriceRange
+      : activeMobilePlan.priceRange;
+  const activeMobilePlanPhoto =
+    selectedBranch === 'gowlidoddi' && activeMobilePlan.id !== 'single'
+      ? '/images/residence-collage.png'
+      : activeMobilePlan.image;
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-alabaster text-slate-800 pb-[52px] md:pb-0">
@@ -202,86 +203,113 @@ export default function App() {
       </header>
 
       {/* Hero Section */}
-      <section className="pt-4 pb-8 sm:pt-8 sm:pb-14 lg:pt-12 lg:pb-16 overflow-x-clip">
+      <section className="pt-3 pb-7 sm:pt-8 sm:pb-14 lg:pt-12 lg:pb-16 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-6 lg:gap-12 items-stretch">
-          <div className="lg:col-span-5 min-w-0 flex flex-col justify-center space-y-4 sm:space-y-6">
-            {/* Mobile-First Visual Showcase at top of mobile hero for immediate immersion */}
-            {activeHeroPhoto && (
-              <div className="lg:hidden space-y-2">
-                <button
-                  type="button"
-                  onClick={() => handleOpenGalleryLightbox(activeHeroPhoto.id)}
-                  className="w-full rounded-2xl overflow-hidden border border-slate-200 relative text-left aspect-[16/10] bg-slate-100 block"
-                >
-                  <ResilientImage
-                    key={activeHeroPhoto.id}
-                    src={activeHeroPhoto.src}
-                    alt={activeHeroPhoto.title}
-                    loading="eager"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 text-white">
-                    <div className="min-w-0">
-                      <p className="font-mono text-[10px] text-slate-200 tabular-nums">
-                        0{mobileHeroIdx + 1} / 0{heroPreviewFrames.length} · Verified Interior
-                      </p>
-                      <p className="font-display font-bold text-sm mt-0.5 truncate">
-                        {activeHeroPhoto.title}
-                      </p>
-                    </div>
-                    <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center shrink-0">
-                      <Expand className="w-3.5 h-3.5 text-white" aria-hidden="true" />
-                    </span>
-                  </div>
-                </button>
+          <div className="lg:col-span-5 min-w-0 flex flex-col justify-center space-y-3.5 sm:space-y-6">
+            {/* Mobile-First Visual Hero Card (synced to active campus) */}
+            <div className="lg:hidden space-y-2.5">
+              <button
+                type="button"
+                onClick={() =>
+                  handleOpenGalleryLightbox(
+                    selectedBranch === 'gowlidoddi' ? 'residence-collage' : 'double-wfh'
+                  )
+                }
+                className="w-full rounded-2xl overflow-hidden border border-slate-200 relative text-left aspect-[4/3] bg-slate-900 block shadow-sm"
+              >
+                <ResilientImage
+                  key={activeMobileBranch.id}
+                  src={activeMobileBranch.previewImage}
+                  alt={activeMobileBranch.previewCaption}
+                  loading="eager"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15" />
 
-                <div
-                  className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/70"
-                  role="tablist"
-                  aria-label="Preview residence spaces"
-                >
-                  {heroPreviewFrames.map((frame, idx) => {
-                    const isSelected = mobileHeroIdx === idx;
-                    return (
-                      <button
-                        key={frame.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isSelected}
-                        onClick={() => setMobileHeroIdx(idx)}
-                        className={`min-h-[36px] px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap truncate ${
-                          isSelected
-                            ? 'bg-white text-midnight shadow-sm'
-                            : 'text-slate-600 hover:text-midnight'
-                        }`}
-                      >
-                        {frame.tabLabel}
-                      </button>
-                    );
-                  })}
+                <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/35 backdrop-blur-md flex items-center justify-center text-white">
+                  <Expand className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+
+                <div className="absolute bottom-3.5 left-4 right-4 text-white space-y-1.5">
+                  <p className="text-[11px] font-medium text-slate-200 tracking-wide">
+                    <span className="font-semibold text-white tabular-nums">4.9 ★</span> ·{' '}
+                    <span className="tabular-nums">309+</span> residents · Zero brokerage
+                  </p>
+                  <h1 className="font-display font-extrabold text-[1.55rem] leading-[1.1] tracking-tight text-balance">
+                    A city for your ambition. A home for your heart.
+                  </h1>
+                  <p className="font-mono text-[11px] font-semibold text-nest-gold tabular-nums">
+                    {activeMobileBranch.commuteHighlight} · {activeMobileBranch.pricingSummary}
+                  </p>
                 </div>
-              </div>
-            )}
+              </button>
 
-            <p className="text-[11px] sm:text-xs font-medium text-slate-500 tracking-wide">
+              {/* Global Mobile Campus Switcher */}
+              <div
+                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/75"
+                role="tablist"
+                aria-label="Choose Hyderabad campus"
+              >
+                {Object.values(BRANCHES).map((branch) => {
+                  const isSelected = selectedBranch === branch.id;
+                  return (
+                    <button
+                      key={branch.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => handleBranchSelect(branch.id, false)}
+                      className={`min-h-[46px] px-3 py-1.5 rounded-lg text-left transition-colors ${
+                        isSelected
+                          ? 'bg-white text-midnight shadow-sm'
+                          : 'text-slate-600 hover:text-midnight'
+                      }`}
+                    >
+                      <span className="block font-display font-bold text-xs truncate">
+                        {branch.id === 'financial-district' ? 'Financial District' : 'Gowlidoddi'}
+                      </span>
+                      <span className="block text-[10.5px] text-slate-500 truncate mt-0.5">
+                        {branch.id === 'financial-district'
+                          ? '6 min to WaveRock'
+                          : '5 min to Q-City'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="text-slate-600 text-[13.5px] leading-relaxed">
+                Three daily homely meals, sunlit work desks, fibre Wi-Fi &amp; full power backup.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => handleOpenMobileSheet(selectedBranch, sharing)}
+                className="w-full min-h-[48px] px-5 py-3.5 rounded-xl bg-midnight hover:bg-nest-navy text-white font-semibold text-sm flex items-center justify-center transition-colors"
+              >
+                Check Availability on WhatsApp
+              </button>
+            </div>
+
+            {/* Desktop Hero Content */}
+            <p className="hidden lg:block text-xs font-medium text-slate-500 tracking-wide">
               <span className="font-semibold text-midnight tabular-nums">4.9 ★</span> ·{' '}
               <span className="tabular-nums">309+</span> residents · Zero brokerage
             </p>
 
-            <h1 className="font-display font-extrabold text-[clamp(1.78rem,4vw,3.35rem)] text-midnight leading-[1.08] tracking-tight text-balance">
+            <h1 className="hidden lg:block font-display font-extrabold text-[clamp(1.85rem,4vw,3.35rem)] text-midnight leading-[1.08] tracking-tight text-balance">
               A city for your ambition.{' '}
               <span className="text-nest-navy">A home for your heart.</span>
             </h1>
 
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-prose">
-              Walk to WaveRock &amp; Q-City from{' '}
+            <p className="hidden lg:block text-slate-600 text-base leading-relaxed max-w-prose">
+              Leave cramped hostels and lonely commutes behind. Walk to WaveRock &amp; Q-City from{' '}
               <strong className="font-semibold text-midnight">Financial District</strong> &amp;{' '}
-              <strong className="font-semibold text-midnight">Gowlidoddi</strong>—with 3 homely
-              meals, sunlit work desks, and zero brokerage.
+              <strong className="font-semibold text-midnight">Gowlidoddi</strong> to fresh homely
+              meals, sunlit desks, and people who feel like family.
             </p>
 
-            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-0.5">
+            <div className="hidden lg:flex flex-wrap items-center gap-4 pt-0.5">
               <a
                 href="#book"
                 className="min-h-[48px] px-6 py-3.5 rounded-xl bg-midnight hover:bg-nest-navy text-white font-semibold text-sm inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0"
@@ -291,39 +319,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => gallerySectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                className="hidden sm:inline-flex min-h-[48px] px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-midnight font-semibold text-sm items-center justify-center transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[48px] px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-midnight font-semibold text-sm items-center justify-center transition-colors whitespace-nowrap shrink-0"
               >
                 Explore Curated Gallery
               </button>
-            </div>
-
-            {/* Mobile: clean single-container list rows; Desktop: 2-column quick cards */}
-            <div className="sm:hidden rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100 overflow-hidden">
-              {Object.values(BRANCHES).map((branch) => (
-                <button
-                  key={branch.id}
-                  type="button"
-                  onClick={() => handleBranchSelect(branch.id, true)}
-                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left active:bg-slate-50 transition-colors"
-                >
-                  <div className="min-w-0">
-                    <p className="font-display font-bold text-sm text-midnight truncate">
-                      {branch.id === 'financial-district' ? 'Financial District' : 'Gowlidoddi'}
-                    </p>
-                    <p className="text-xs text-slate-500 truncate mt-0.5">
-                      {branch.id === 'financial-district'
-                        ? 'Behind WaveRock SEZ'
-                        : 'Near Q-City & Wipro Circle'}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="font-mono text-xs font-semibold text-nest-green-dark tabular-nums">
-                      {branch.id === 'financial-district' ? '₹8k–₹26k' : 'From ₹11k'}
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
-                  </div>
-                </button>
-              ))}
             </div>
 
             <div className="hidden sm:grid pt-5 border-t border-slate-200 grid-cols-2 gap-4">
@@ -471,10 +470,10 @@ export default function App() {
           </p>
         </Reveal>
 
-        {/* Mobile Segmented Tier Switcher + Single Focused Card */}
-        <div className="md:hidden space-y-4">
+        {/* Mobile Photo-Backed Segmented Tier Switcher + Single Focused Card */}
+        <div className="md:hidden space-y-3.5">
           <div
-            className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/70"
+            className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/75"
             role="tablist"
             aria-label="Choose suite tier"
           >
@@ -482,6 +481,14 @@ export default function App() {
               const isSelected = mobilePlanIdx === idx;
               const shortLabel =
                 plan.id === 'triple' ? 'Triple' : plan.id === 'double' ? 'Double' : 'Private';
+              const tabPrice =
+                selectedBranch === 'gowlidoddi' && plan.id !== 'single'
+                  ? 'From ₹11k'
+                  : plan.id === 'triple'
+                    ? '₹8k–10k'
+                    : plan.id === 'double'
+                      ? '₹14k–16k'
+                      : '₹24k–26k';
               return (
                 <button
                   key={plan.id}
@@ -489,65 +496,74 @@ export default function App() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setMobilePlanIdx(idx)}
-                  className={`min-h-[42px] px-2 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`min-h-[46px] px-2 py-1.5 rounded-lg text-center transition-colors ${
                     isSelected
                       ? 'bg-white text-midnight shadow-sm'
                       : 'text-slate-600 hover:text-midnight'
                   }`}
                 >
-                  {shortLabel}
+                  <span className="block font-display font-bold text-xs">{shortLabel}</span>
+                  <span className="block font-mono text-[10px] font-semibold text-nest-green-dark tabular-nums mt-0.5">
+                    {tabPrice}
+                  </span>
                 </button>
               );
             })}
           </div>
 
           <div
-            className={`rounded-2xl p-6 flex flex-col justify-between ${
+            className={`rounded-2xl overflow-hidden flex flex-col justify-between ${
               activeMobilePlan.featured
                 ? 'bg-midnight text-white border border-midnight shadow-lg'
                 : 'bg-white text-slate-800 border border-slate-200'
             }`}
           >
-            <div>
-              <p
-                className={`text-xs font-semibold ${
-                  activeMobilePlan.featured ? 'text-nest-gold' : 'text-slate-500'
-                }`}
-              >
-                {activeMobilePlan.kicker}
-              </p>
-              <h3 className="font-display font-bold text-xl mt-1">{activeMobilePlan.title}</h3>
+            {/* Actual Room Photo Embedded at Top of Mobile Card */}
+            <div className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden">
+              <ResilientImage
+                key={`${selectedBranch}-${activeMobilePlan.id}`}
+                src={activeMobilePlanPhoto}
+                alt={activeMobilePlan.imageAlt}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+              <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2 text-white">
+                <span className="text-[11px] font-semibold text-nest-gold">
+                  {activeMobilePlan.kicker}
+                </span>
+                <span className="font-mono text-[10px] text-slate-200 tabular-nums">
+                  {selectedBranch === 'financial-district' ? 'Financial District' : 'Gowlidoddi'}
+                </span>
+              </div>
+            </div>
+
+            <div className="p-5">
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="font-display font-bold text-xl">{activeMobilePlan.title}</h3>
+                <p className="font-mono font-semibold text-lg tabular-nums shrink-0">
+                  {activeMobilePlanPrice}
+                  <span
+                    className={`text-[11px] font-sans font-normal ml-1 ${
+                      activeMobilePlan.featured ? 'text-slate-300' : 'text-slate-500'
+                    }`}
+                  >
+                    /mo
+                  </span>
+                </p>
+              </div>
               <p
                 className={`text-xs mt-1 ${
                   activeMobilePlan.featured ? 'text-slate-300' : 'text-slate-500'
                 }`}
               >
-                {activeMobilePlan.subtitle}
+                {activeMobileBranch.commuteHighlight} · {activeMobileBranch.landmarkLine}
               </p>
 
-              <div
-                className={`mt-4 pb-4 border-b ${
-                  activeMobilePlan.featured ? 'border-white/15' : 'border-slate-100'
-                }`}
-              >
-                <span className="font-mono font-semibold text-2xl tabular-nums">
-                  {activeMobilePlan.priceRange}
-                </span>
-                <span
-                  className={`text-xs font-medium ml-1.5 ${
-                    activeMobilePlan.featured ? 'text-slate-300' : 'text-slate-500'
-                  }`}
-                >
-                  / month
-                </span>
-                {activeMobilePlan.subNote && (
-                  <p className="text-xs text-slate-300 mt-1">{activeMobilePlan.subNote}</p>
-                )}
-              </div>
-
               <ul
-                className={`mt-4 space-y-2.5 text-sm ${
-                  activeMobilePlan.featured ? 'text-slate-200' : 'text-slate-600'
+                className={`mt-4 pt-4 border-t space-y-2 text-[13.5px] ${
+                  activeMobilePlan.featured
+                    ? 'border-white/15 text-slate-200'
+                    : 'border-slate-100 text-slate-600'
                 }`}
               >
                 {activeMobilePlan.features.map((feat) => (
@@ -562,21 +578,39 @@ export default function App() {
                   </li>
                 ))}
               </ul>
-            </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                handlePlanSelect(activeMobilePlan.defaultBranch, activeMobilePlan.sharingValue)
-              }
-              className={`mt-6 w-full min-h-[46px] py-3 px-4 rounded-xl font-semibold text-sm transition-colors ${
-                activeMobilePlan.featured
-                  ? 'bg-nest-green hover:bg-nest-green-dark text-white'
-                  : 'bg-midnight hover:bg-nest-navy text-white'
-              }`}
-            >
-              Reserve {activeMobilePlan.title}
-            </button>
+              {/* Claim-to-Proof Micro Quote Adjacent to Booking CTA */}
+              <div
+                className={`mt-4 rounded-xl p-3 text-xs leading-relaxed ${
+                  activeMobilePlan.featured
+                    ? 'bg-white/10 text-slate-200'
+                    : 'bg-alabaster text-slate-600 border border-slate-200/70'
+                }`}
+              >
+                &ldquo;{activeMobileBranch.microQuote.text}&rdquo;
+                <span
+                  className={`block font-semibold mt-1 ${
+                    activeMobilePlan.featured ? 'text-nest-gold' : 'text-midnight'
+                  }`}
+                >
+                  — {activeMobileBranch.microQuote.author}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  handleOpenMobileSheet(selectedBranch, activeMobilePlan.sharingValue)
+                }
+                className={`mt-4 w-full min-h-[48px] py-3 px-4 rounded-xl font-semibold text-sm transition-colors ${
+                  activeMobilePlan.featured
+                    ? 'bg-nest-green hover:bg-nest-green-dark text-white'
+                    : 'bg-midnight hover:bg-nest-navy text-white'
+                }`}
+              >
+                Book {activeMobilePlan.title}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -788,17 +822,14 @@ export default function App() {
             aria-label="Choose residence location"
           >
             {Object.values(BRANCHES).map((b) => {
-              const isSelected = mobileBranchTab === b.id;
+              const isSelected = selectedBranch === b.id;
               return (
                 <button
                   key={b.id}
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => {
-                    setMobileBranchTab(b.id);
-                    setIsMobileMapInteractive(false);
-                  }}
+                  onClick={() => handleBranchSelect(b.id, false)}
                   className={`min-h-[42px] px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                     isSelected
                       ? 'bg-white text-midnight shadow-sm'
@@ -870,7 +901,7 @@ export default function App() {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => handleBranchSelect(activeMobileBranch.id, true)}
+                  onClick={() => handleOpenMobileSheet(activeMobileBranch.id, sharing)}
                   className="min-h-[42px] px-4 py-2 rounded-xl bg-midnight text-white text-xs font-semibold whitespace-nowrap"
                 >
                   Book Branch
@@ -1028,26 +1059,35 @@ export default function App() {
           <span className="text-[10px] mt-0.5 tracking-tight">Gallery</span>
         </a>
         <a
-          href="#reviews"
+          href="#branches"
           className={`flex flex-col items-center justify-center h-full transition-colors ${
-            activeDockSection === 'reviews' ? 'text-midnight font-bold' : 'text-slate-500'
+            activeDockSection === 'branches' ? 'text-midnight font-bold' : 'text-slate-500'
           }`}
         >
-          <Star className="w-[18px] h-[18px]" aria-hidden="true" />
-          <span className="text-[10px] mt-0.5 tracking-tight">Reviews</span>
+          <MapPin className="w-[18px] h-[18px]" aria-hidden="true" />
+          <span className="text-[10px] mt-0.5 tracking-tight">Map</span>
         </a>
-        <a
-          href="#book"
-          className={`flex flex-col items-center justify-center h-full transition-colors ${
-            activeDockSection === 'book'
-              ? 'text-nest-green-dark font-bold'
-              : 'text-nest-green-dark/85 font-semibold'
-          }`}
+        <button
+          type="button"
+          onClick={() => handleOpenMobileSheet(selectedBranch, sharing)}
+          className="flex flex-col items-center justify-center h-full text-nest-green-dark font-bold"
         >
           <CalendarCheck className="w-[18px] h-[18px]" aria-hidden="true" />
-          <span className="text-[10px] mt-0.5 tracking-tight">Reserve</span>
-        </a>
+          <span className="text-[10px] mt-0.5 tracking-tight">Book</span>
+        </button>
       </nav>
+
+      {/* Mobile Native 2-Step Slide-Up Booking Sheet */}
+      <MobileBookingSheet
+        isOpen={isMobileSheetOpen}
+        onClose={() => setIsMobileSheetOpen(false)}
+        selectedBranch={selectedBranch}
+        onBranchChange={(branchId) => handleBranchSelect(branchId, false)}
+        sharing={sharing}
+        onSharingChange={setSharing}
+        whatsappTarget={whatsappTarget}
+        onWhatsappTargetChange={setWhatsappTarget}
+      />
 
       {/* Lightbox Modal */}
       <Lightbox

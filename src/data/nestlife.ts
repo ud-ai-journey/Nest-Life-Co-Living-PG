@@ -27,6 +27,8 @@ export interface BranchInfo {
   previewImage: string;
   previewCaption: string;
   landmarkLine: string;
+  commuteHighlight: string;
+  microQuote: { text: string; author: string };
 }
 
 export interface TariffPlan {
@@ -35,7 +37,10 @@ export interface TariffPlan {
   title: string;
   subtitle: string;
   priceRange: string;
+  gowlidoddiPriceRange?: string;
   subNote?: string;
+  image: string;
+  imageAlt: string;
   features: string[];
   featured?: boolean;
   sharingValue: string;
@@ -122,6 +127,11 @@ export const BRANCHES: Record<BranchId, BranchInfo> = {
     previewImage: '/images/suite-double-wfh.jpg',
     previewCaption: 'Financial District Flagship · Sunlit WFH Suites & Marble Corridors',
     landmarkLine: 'Behind WaveRock SEZ · Nanakramguda',
+    commuteHighlight: '6 min walk to WaveRock SEZ',
+    microQuote: {
+      text: 'Walk to WaveRock in 6 mins, room cleaned every morning & zero Wi-Fi drops.',
+      author: 'Ananya D. · Amazon SDE II',
+    },
   },
   gowlidoddi: {
     id: 'gowlidoddi',
@@ -145,6 +155,11 @@ export const BRANCHES: Record<BranchId, BranchInfo> = {
     previewImage: '/images/residence-collage.png',
     previewCaption: 'Gowlidoddi Residence · Private Suites & Balcony Promenade',
     landmarkLine: 'Plot 62, Padmasree Gardens · Near Q-City',
+    commuteHighlight: '5 min to Q-City & Wipro Circle',
+    microQuote: {
+      text: 'Transparent pricing, home-style meals, and a self-kitchen near Q-City.',
+      author: 'Sneha & Vivek · Infosys & Capgemini',
+    },
   },
 };
 
@@ -155,6 +170,9 @@ export const TARIFF_PLANS: TariffPlan[] = [
     title: 'Triple Sharing',
     subtitle: 'Financial District · AC & Non-AC Options',
     priceRange: '₹8,000 – ₹10,000',
+    gowlidoddiPriceRange: 'From ₹11,000',
+    image: '/images/suite-triple-desk.jpg',
+    imageAlt: 'Triple-sharing suite with folding study desk and blackout curtains',
     features: [
       'Individual hardwood bed, mattress & personal storage',
       'Attached washroom with geyser & daily sanitization',
@@ -169,7 +187,10 @@ export const TARIFF_PLANS: TariffPlan[] = [
     title: 'Double Sharing',
     subtitle: 'Financial District & Gowlidoddi',
     priceRange: '₹14,000 – ₹16,000',
+    gowlidoddiPriceRange: 'From ₹11,000',
     subNote: 'Gowlidoddi shared options from ₹11,000/mo',
+    image: '/images/suite-double-wfh.jpg',
+    imageAlt: 'Sunlit double-sharing suite with WFH workstation and garden view',
     features: [
       'Spacious twin layout with wall-mounted WFH study desk',
       'AC or Non-AC configuration with attached bathroom',
@@ -185,6 +206,9 @@ export const TARIFF_PLANS: TariffPlan[] = [
     title: 'Private Single Suite',
     subtitle: 'Ideal for Tech Leads & Couples',
     priceRange: '₹24,000 – ₹26,000',
+    gowlidoddiPriceRange: '₹24,000 – ₹26,000',
+    image: '/images/corridor-led.jpg',
+    imageAlt: 'Private suite wing with recessed LED lighting and solid timber doors',
     features: [
       'Private furnished room with split air-conditioning',
       'Quiet acoustic privacy for late US/EU standups',
