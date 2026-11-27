@@ -8,7 +8,9 @@ import {
   Expand,
   Images,
   MapPin,
+  Moon,
   Phone,
+  Sun,
 } from 'lucide-react';
 import {
   AMENITIES,
@@ -43,6 +45,27 @@ export default function App() {
   const [activeDockSection, setActiveDockSection] = useState<MobileDockSection>('rooms');
   const [galleryFilter, setGalleryFilter] = useState<GalleryCategory>('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof document === 'undefined') return true;
+    return document.documentElement.classList.contains('dark');
+  });
+
+  const toggleTheme = () => {
+    const nextDark = !isDark;
+    setIsDark(nextDark);
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', nextDark);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', nextDark ? '#070D19' : '#FAFBFD');
+      }
+    }
+    try {
+      localStorage.setItem('nestlife-theme', nextDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage access errors in restricted iframes
+    }
+  };
 
   const [whatsappTarget, setWhatsappTarget] = useState<string>(
     BRANCHES['financial-district'].defaultWhatsapp
@@ -139,62 +162,78 @@ export default function App() {
       : activeMobilePlan.image;
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-alabaster text-slate-800 pb-[52px] md:pb-0">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-alabaster dark:bg-[#070D19] text-slate-800 dark:text-slate-100 pb-[52px] md:pb-0 transition-colors duration-200">
       {/* Top Bar Contract: compact 52px on mobile, 64px on desktop */}
-      <header className="sticky top-0 z-50 bg-alabaster/95 backdrop-blur-md border-b border-slate-200/80">
+      <header className="sticky top-0 z-50 bg-alabaster/95 dark:bg-[#070D19]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[52px] sm:h-16 flex items-center justify-between gap-2 sm:gap-8">
           <a
             href="#"
-            className="inline-flex items-center gap-2 sm:gap-2.5 font-display font-extrabold text-[15px] sm:text-lg tracking-tight text-midnight whitespace-nowrap min-w-0"
+            className="inline-flex items-center gap-2 sm:gap-2.5 font-display font-extrabold text-[15px] sm:text-lg tracking-tight text-midnight dark:text-slate-50 whitespace-nowrap min-w-0"
           >
             <NestLifeLogo className="w-7 h-7 sm:w-9 sm:h-9 shrink-0" />
             <span className="truncate">NestLife Co-Living</span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300">
             <a
               href="#rooms"
-              className="hover:text-midnight hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-midnight dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Suites &amp; Tariffs
             </a>
             <a
               href="#branches"
-              className="hover:text-midnight hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-midnight dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Locations
             </a>
             <a
               href="#gallery"
-              className="hover:text-midnight hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-midnight dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Gallery
             </a>
             <a
               href="#reviews"
-              className="hover:text-midnight hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-midnight dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Reviews
             </a>
             <a
               href="#amenities"
-              className="hover:text-midnight hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-midnight dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Amenities
             </a>
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={isDark ? 'Light mode' : 'Dark mode'}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F192D] hover:bg-slate-50 dark:hover:bg-[#142544] text-midnight dark:text-amber-300 inline-flex items-center justify-center transition-colors shrink-0"
+            >
+              {isDark ? (
+                <Sun className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Moon className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
             <a
               href="tel:+918341905059"
-              className="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-midnight text-xs font-semibold whitespace-nowrap shrink-0"
+              className="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F192D] text-midnight dark:text-slate-100 text-xs font-semibold whitespace-nowrap shrink-0"
             >
-              <Phone className="w-3.5 h-3.5 text-nest-green-dark" aria-hidden="true" />
+              <Phone
+                className="w-3.5 h-3.5 text-nest-green-dark dark:text-lime-400"
+                aria-hidden="true"
+              />
               <span>Call Desk</span>
             </a>
             <a
               href="#book"
-              className="hidden md:inline-flex px-4 py-2 rounded-lg bg-midnight hover:bg-nest-navy text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex px-4 py-2 rounded-lg bg-midnight hover:bg-nest-navy dark:bg-nest-green dark:hover:bg-nest-green-dark text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
             >
               Book Private Tour
             </a>
@@ -215,7 +254,7 @@ export default function App() {
                     selectedBranch === 'gowlidoddi' ? 'residence-collage' : 'double-wfh'
                   )
                 }
-                className="w-full rounded-2xl overflow-hidden border border-slate-200 relative text-left aspect-[4/3] bg-slate-900 block shadow-sm"
+                className="w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 relative text-left aspect-[4/3] bg-slate-900 block shadow-sm"
               >
                 <ResilientImage
                   key={activeMobileBranch.id}
@@ -246,7 +285,7 @@ export default function App() {
 
               {/* Global Mobile Campus Switcher */}
               <div
-                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/75"
+                className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-[#14223B]"
                 role="tablist"
                 aria-label="Choose Hyderabad campus"
               >
@@ -261,14 +300,14 @@ export default function App() {
                       onClick={() => handleBranchSelect(branch.id, false)}
                       className={`min-h-[46px] px-3 py-1.5 rounded-lg text-left transition-colors ${
                         isSelected
-                          ? 'bg-white text-midnight shadow-sm'
-                          : 'text-slate-600 hover:text-midnight'
+                          ? 'bg-white dark:bg-[#0B1323] text-midnight dark:text-white shadow-sm'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-midnight dark:hover:text-slate-200'
                       }`}
                     >
                       <span className="block font-display font-bold text-xs truncate">
                         {branch.id === 'financial-district' ? 'Financial District' : 'Gowlidoddi'}
                       </span>
-                      <span className="block text-[10.5px] text-slate-500 truncate mt-0.5">
+                      <span className="block text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                         {branch.id === 'financial-district'
                           ? '6 min to WaveRock'
                           : '5 min to Q-City'}
@@ -278,86 +317,97 @@ export default function App() {
                 })}
               </div>
 
-              <p className="text-slate-600 text-[13.5px] leading-relaxed">
+              <p className="text-slate-600 dark:text-slate-300 text-[13.5px] leading-relaxed">
                 Three daily homely meals, sunlit work desks, fibre Wi-Fi &amp; full power backup.
               </p>
 
               <button
                 type="button"
                 onClick={() => handleOpenMobileSheet(selectedBranch, sharing)}
-                className="w-full min-h-[48px] px-5 py-3.5 rounded-xl bg-midnight hover:bg-nest-navy text-white font-semibold text-sm flex items-center justify-center transition-colors"
+                className="w-full min-h-[48px] px-5 py-3.5 rounded-xl bg-midnight hover:bg-nest-navy dark:bg-nest-green dark:hover:bg-nest-green-dark text-white font-semibold text-sm flex items-center justify-center transition-colors"
               >
                 Check Availability on WhatsApp
               </button>
             </div>
 
             {/* Desktop Hero Content */}
-            <p className="hidden lg:block text-xs font-medium text-slate-500 tracking-wide">
-              <span className="font-semibold text-midnight tabular-nums">4.9 ★</span> ·{' '}
-              <span className="tabular-nums">309+</span> residents · Zero brokerage
+            <p className="hidden lg:block text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">
+              <span className="font-semibold text-midnight dark:text-slate-100 tabular-nums">
+                4.9 ★
+              </span>{' '}
+              · <span className="tabular-nums">309+</span> residents · Zero brokerage
             </p>
 
-            <h1 className="hidden lg:block font-display font-extrabold text-[clamp(1.85rem,4vw,3.35rem)] text-midnight leading-[1.08] tracking-tight text-balance">
+            <h1 className="hidden lg:block font-display font-extrabold text-[clamp(1.85rem,4vw,3.35rem)] text-midnight dark:text-slate-50 leading-[1.08] tracking-tight text-balance">
               A city for your ambition.{' '}
-              <span className="text-nest-navy">A home for your heart.</span>
+              <span className="text-nest-navy dark:text-sky-400">A home for your heart.</span>
             </h1>
 
-            <p className="hidden lg:block text-slate-600 text-base leading-relaxed max-w-prose">
+            <p className="hidden lg:block text-slate-600 dark:text-slate-300 text-base leading-relaxed max-w-prose">
               Leave cramped hostels and lonely commutes behind. Walk to WaveRock &amp; Q-City from{' '}
-              <strong className="font-semibold text-midnight">Financial District</strong> &amp;{' '}
-              <strong className="font-semibold text-midnight">Gowlidoddi</strong> to fresh homely
-              meals, sunlit desks, and people who feel like family.
+              <strong className="font-semibold text-midnight dark:text-white">
+                Financial District
+              </strong>{' '}
+              &amp;{' '}
+              <strong className="font-semibold text-midnight dark:text-white">Gowlidoddi</strong> to
+              fresh homely meals, sunlit desks, and people who feel like family.
             </p>
 
             <div className="hidden lg:flex flex-wrap items-center gap-4 pt-0.5">
               <a
                 href="#book"
-                className="min-h-[48px] px-6 py-3.5 rounded-xl bg-midnight hover:bg-nest-navy text-white font-semibold text-sm inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[48px] px-6 py-3.5 rounded-xl bg-midnight hover:bg-nest-navy dark:bg-nest-green dark:hover:bg-nest-green-dark text-white font-semibold text-sm inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0"
               >
                 Reserve Your Suite on WhatsApp
               </a>
               <button
                 type="button"
                 onClick={() => gallerySectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                className="inline-flex min-h-[48px] px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-midnight font-semibold text-sm items-center justify-center transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[48px] px-5 py-3.5 rounded-xl bg-white dark:bg-[#0F192D] hover:bg-slate-50 dark:hover:bg-[#142544] border border-slate-200 dark:border-slate-700 text-midnight dark:text-slate-100 font-semibold text-sm items-center justify-center transition-colors whitespace-nowrap shrink-0"
               >
                 Explore Curated Gallery
               </button>
             </div>
 
-            <div className="hidden sm:grid pt-5 border-t border-slate-200 grid-cols-2 gap-4">
+            <div className="hidden sm:grid pt-5 border-t border-slate-200 dark:border-slate-800 grid-cols-2 gap-4">
               <button
                 type="button"
                 onClick={() => handleBranchSelect('financial-district', true)}
-                className="group text-left min-h-[76px] p-4 rounded-2xl bg-white border border-slate-200 hover:border-midnight transition-colors"
+                className="group text-left min-h-[76px] p-4 rounded-2xl bg-white dark:bg-[#0F192D] border border-slate-200 dark:border-slate-800 hover:border-midnight dark:hover:border-sky-400 transition-colors"
               >
                 <div className="flex items-center justify-between gap-1.5 text-xs">
-                  <span className="font-semibold text-nest-navy">Flagship</span>
-                  <span className="font-mono font-semibold text-nest-green-dark tabular-nums">
+                  <span className="font-semibold text-nest-navy dark:text-sky-400">Flagship</span>
+                  <span className="font-mono font-semibold text-nest-green-dark dark:text-lime-400 tabular-nums">
                     ₹8k–₹26k
                   </span>
                 </div>
-                <p className="font-display font-bold text-sm text-midnight mt-1.5 group-hover:underline">
+                <p className="font-display font-bold text-sm text-midnight dark:text-slate-50 mt-1.5 group-hover:underline">
                   Financial District
                 </p>
-                <p className="text-xs text-slate-500 truncate mt-0.5">Behind WaveRock SEZ</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  Behind WaveRock SEZ
+                </p>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleBranchSelect('gowlidoddi', true)}
-                className="group text-left min-h-[76px] p-4 rounded-2xl bg-white border border-slate-200 hover:border-midnight transition-colors"
+                className="group text-left min-h-[76px] p-4 rounded-2xl bg-white dark:bg-[#0F192D] border border-slate-200 dark:border-slate-800 hover:border-midnight dark:hover:border-sky-400 transition-colors"
               >
                 <div className="flex items-center justify-between gap-1.5 text-xs">
-                  <span className="font-semibold text-nest-green-dark">Branch 02</span>
-                  <span className="font-mono font-semibold text-nest-green-dark tabular-nums">
+                  <span className="font-semibold text-nest-green-dark dark:text-lime-400">
+                    Branch 02
+                  </span>
+                  <span className="font-mono font-semibold text-nest-green-dark dark:text-lime-400 tabular-nums">
                     From ₹11k
                   </span>
                 </div>
-                <p className="font-display font-bold text-sm text-midnight mt-1.5 group-hover:underline">
+                <p className="font-display font-bold text-sm text-midnight dark:text-slate-50 mt-1.5 group-hover:underline">
                   Gowlidoddi
                 </p>
-                <p className="text-xs text-slate-500 truncate mt-0.5">Near Q-City &amp; Wipro</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  Near Q-City &amp; Wipro
+                </p>
               </button>
             </div>
           </div>
@@ -367,7 +417,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleOpenGalleryLightbox('double-wfh')}
-              className="col-span-8 rounded-2xl overflow-hidden border border-slate-200 relative group text-left h-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-midnight"
+              className="col-span-8 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 relative group text-left h-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-midnight dark:focus-visible:outline-sky-400"
             >
               <ResilientImage
                 src="/images/suite-double-wfh.jpg"
@@ -395,7 +445,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleOpenGalleryLightbox('triple-desk')}
-                className="rounded-2xl overflow-hidden border border-slate-200 relative group cursor-zoom-in focus-visible:outline-2 focus-visible:outline-midnight"
+                className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 relative group cursor-zoom-in focus-visible:outline-2 focus-visible:outline-midnight dark:focus-visible:outline-sky-400"
               >
                 <ResilientImage
                   src="/images/suite-triple-desk.jpg"
@@ -411,7 +461,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleOpenGalleryLightbox('corridor-led')}
-                className="rounded-2xl overflow-hidden border border-slate-200 relative group cursor-zoom-in focus-visible:outline-2 focus-visible:outline-midnight"
+                className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 relative group cursor-zoom-in focus-visible:outline-2 focus-visible:outline-midnight dark:focus-visible:outline-sky-400"
               >
                 <ResilientImage
                   src="/images/corridor-led.jpg"
@@ -429,7 +479,10 @@ export default function App() {
       </section>
 
       {/* Full-Width Infrastructure Strip: crisp 2x2 architectural spec grid on mobile, 4-col on desktop */}
-      <section id="amenities" className="bg-midnight text-white py-7 sm:py-12 border-y border-white/10">
+      <section
+        id="amenities"
+        className="bg-midnight dark:bg-[#0B162C] text-white py-7 sm:py-12 border-y border-white/10 dark:border-slate-800"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-5 sm:gap-8">
             {AMENITIES.map((item, idx) => (
@@ -457,14 +510,14 @@ export default function App() {
       <section id="rooms" className="py-12 sm:py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-10">
           <div>
-            <p className="text-xs font-semibold text-nest-navy tracking-wide">
+            <p className="text-xs font-semibold text-nest-navy dark:text-sky-400 tracking-wide">
               Transparent Monthly Tariffs
             </p>
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-midnight mt-1 tracking-tight text-balance">
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-midnight dark:text-slate-50 mt-1 tracking-tight text-balance">
               Suites &amp; Sharing Configurations
             </h2>
           </div>
-          <p className="text-sm text-slate-600 max-w-md">
+          <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md">
             All-inclusive monthly, weekly, and daily stays with three daily meals, fibre Wi-Fi,
             and housekeeping included.
           </p>
@@ -473,7 +526,7 @@ export default function App() {
         {/* Mobile Photo-Backed Segmented Tier Switcher + Single Focused Card */}
         <div className="md:hidden space-y-3.5">
           <div
-            className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/75"
+            className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-[#14223B]"
             role="tablist"
             aria-label="Choose suite tier"
           >
@@ -498,12 +551,12 @@ export default function App() {
                   onClick={() => setMobilePlanIdx(idx)}
                   className={`min-h-[46px] px-2 py-1.5 rounded-lg text-center transition-colors ${
                     isSelected
-                      ? 'bg-white text-midnight shadow-sm'
-                      : 'text-slate-600 hover:text-midnight'
+                      ? 'bg-white dark:bg-[#0B1323] text-midnight dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-midnight dark:hover:text-slate-200'
                   }`}
                 >
                   <span className="block font-display font-bold text-xs">{shortLabel}</span>
-                  <span className="block font-mono text-[10px] font-semibold text-nest-green-dark tabular-nums mt-0.5">
+                  <span className="block font-mono text-[10px] font-semibold text-nest-green-dark dark:text-lime-400 tabular-nums mt-0.5">
                     {tabPrice}
                   </span>
                 </button>
@@ -514,8 +567,8 @@ export default function App() {
           <div
             className={`rounded-2xl overflow-hidden flex flex-col justify-between ${
               activeMobilePlan.featured
-                ? 'bg-midnight text-white border border-midnight shadow-lg'
-                : 'bg-white text-slate-800 border border-slate-200'
+                ? 'bg-midnight dark:bg-[#102447] text-white border border-midnight dark:border-sky-500/35 shadow-lg'
+                : 'bg-white dark:bg-[#0F192D] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800'
             }`}
           >
             {/* Actual Room Photo Embedded at Top of Mobile Card */}
@@ -544,7 +597,9 @@ export default function App() {
                   {activeMobilePlanPrice}
                   <span
                     className={`text-[11px] font-sans font-normal ml-1 ${
-                      activeMobilePlan.featured ? 'text-slate-300' : 'text-slate-500'
+                      activeMobilePlan.featured
+                        ? 'text-slate-300'
+                        : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     /mo
@@ -553,7 +608,9 @@ export default function App() {
               </div>
               <p
                 className={`text-xs mt-1 ${
-                  activeMobilePlan.featured ? 'text-slate-300' : 'text-slate-500'
+                  activeMobilePlan.featured
+                    ? 'text-slate-300'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 {activeMobileBranch.commuteHighlight} · {activeMobileBranch.landmarkLine}
@@ -563,14 +620,16 @@ export default function App() {
                 className={`mt-4 pt-4 border-t space-y-2 text-[13.5px] ${
                   activeMobilePlan.featured
                     ? 'border-white/15 text-slate-200'
-                    : 'border-slate-100 text-slate-600'
+                    : 'border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {activeMobilePlan.features.map((feat) => (
                   <li key={feat} className="flex items-start gap-2.5">
                     <Check
                       className={`w-4 h-4 mt-0.5 shrink-0 ${
-                        activeMobilePlan.featured ? 'text-nest-gold' : 'text-nest-green'
+                        activeMobilePlan.featured
+                          ? 'text-nest-gold'
+                          : 'text-nest-green dark:text-lime-400'
                       }`}
                       aria-hidden="true"
                     />
@@ -584,13 +643,15 @@ export default function App() {
                 className={`mt-4 rounded-xl p-3 text-xs leading-relaxed ${
                   activeMobilePlan.featured
                     ? 'bg-white/10 text-slate-200'
-                    : 'bg-alabaster text-slate-600 border border-slate-200/70'
+                    : 'bg-alabaster dark:bg-[#091120] text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-800'
                 }`}
               >
                 &ldquo;{activeMobileBranch.microQuote.text}&rdquo;
                 <span
                   className={`block font-semibold mt-1 ${
-                    activeMobilePlan.featured ? 'text-nest-gold' : 'text-midnight'
+                    activeMobilePlan.featured
+                      ? 'text-nest-gold'
+                      : 'text-midnight dark:text-sky-300'
                   }`}
                 >
                   — {activeMobileBranch.microQuote.author}
@@ -605,7 +666,7 @@ export default function App() {
                 className={`mt-4 w-full min-h-[48px] py-3 px-4 rounded-xl font-semibold text-sm transition-colors ${
                   activeMobilePlan.featured
                     ? 'bg-nest-green hover:bg-nest-green-dark text-white'
-                    : 'bg-midnight hover:bg-nest-navy text-white'
+                    : 'bg-midnight hover:bg-nest-navy dark:bg-nest-green dark:hover:bg-nest-green-dark text-white'
                 }`}
               >
                 Book {activeMobilePlan.title}
@@ -623,14 +684,14 @@ export default function App() {
                 <div
                   className={`w-full rounded-2xl p-7 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5 ${
                     isFeatured
-                      ? 'bg-midnight text-white border border-midnight shadow-lg'
-                      : 'bg-white text-slate-800 border border-slate-200'
+                      ? 'bg-midnight dark:bg-[#102447] text-white border border-midnight dark:border-sky-500/35 shadow-lg'
+                      : 'bg-white dark:bg-[#0F192D] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800'
                   }`}
                 >
                   <div>
                     <p
                       className={`text-xs font-semibold ${
-                        isFeatured ? 'text-nest-gold' : 'text-slate-500'
+                        isFeatured ? 'text-nest-gold' : 'text-slate-500 dark:text-slate-400'
                       }`}
                     >
                       {plan.kicker}
@@ -638,7 +699,7 @@ export default function App() {
                     <h3 className="font-display font-bold text-2xl mt-1.5">{plan.title}</h3>
                     <p
                       className={`text-xs mt-1 ${
-                        isFeatured ? 'text-slate-300' : 'text-slate-500'
+                        isFeatured ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'
                       }`}
                     >
                       {plan.subtitle}
@@ -646,7 +707,7 @@ export default function App() {
 
                     <div
                       className={`mt-5 pb-5 border-b ${
-                        isFeatured ? 'border-white/15' : 'border-slate-100'
+                        isFeatured ? 'border-white/15' : 'border-slate-100 dark:border-slate-800'
                       }`}
                     >
                       <span className="font-mono font-semibold text-3xl tabular-nums">
@@ -654,7 +715,7 @@ export default function App() {
                       </span>
                       <span
                         className={`text-xs font-medium ml-1.5 ${
-                          isFeatured ? 'text-slate-300' : 'text-slate-500'
+                          isFeatured ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
                         / month
@@ -666,14 +727,16 @@ export default function App() {
 
                     <ul
                       className={`mt-5 space-y-3 text-sm ${
-                        isFeatured ? 'text-slate-200' : 'text-slate-600'
+                        isFeatured ? 'text-slate-200' : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       {plan.features.map((feat) => (
                         <li key={feat} className="flex items-start gap-2.5">
                           <Check
                             className={`w-4 h-4 mt-0.5 shrink-0 ${
-                              isFeatured ? 'text-nest-gold' : 'text-nest-green'
+                              isFeatured
+                                ? 'text-nest-gold'
+                                : 'text-nest-green dark:text-lime-400'
                             }`}
                             aria-hidden="true"
                           />
@@ -689,7 +752,7 @@ export default function App() {
                     className={`mt-8 w-full min-h-[44px] py-3 px-4 rounded-xl font-semibold text-sm transition-colors whitespace-nowrap shrink-0 ${
                       isFeatured
                         ? 'bg-nest-green hover:bg-nest-green-dark text-white'
-                        : 'border border-midnight text-midnight hover:bg-midnight hover:text-white'
+                        : 'border border-midnight dark:border-sky-400 text-midnight dark:text-sky-300 hover:bg-midnight dark:hover:bg-sky-500 hover:text-white dark:hover:text-slate-950'
                     }`}
                   >
                     Select {plan.title}
@@ -705,24 +768,24 @@ export default function App() {
       <section
         ref={gallerySectionRef}
         id="gallery"
-        className="py-10 sm:py-16 lg:py-20 bg-white border-y border-slate-200 overflow-x-clip"
+        className="py-10 sm:py-16 lg:py-20 bg-white dark:bg-[#0B1323] border-y border-slate-200 dark:border-slate-800 overflow-x-clip"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 mb-5 sm:mb-10">
             <div>
-              <p className="text-xs font-semibold text-nest-green-dark tracking-wide">
+              <p className="text-xs font-semibold text-nest-green-dark dark:text-lime-400 tracking-wide">
                 Curated Property Photography
               </p>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-midnight mt-1 tracking-tight">
+              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-midnight dark:text-slate-50 mt-1 tracking-tight">
                 Inside NestLife Residences
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1.5">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5">
                 Hand-verified interior views. Tap any photo to inspect full screen.
               </p>
             </div>
 
             <div
-              className="grid grid-cols-4 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 w-full sm:w-auto self-start"
+              className="grid grid-cols-4 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#14223B] w-full sm:w-auto self-start"
               role="group"
               aria-label="Filter gallery by space category"
             >
@@ -735,8 +798,8 @@ export default function App() {
                     onClick={() => setGalleryFilter(filter.id)}
                     className={`min-h-[38px] px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
                       isActive
-                        ? 'bg-white text-midnight shadow-sm'
-                        : 'text-slate-600 hover:text-midnight'
+                        ? 'bg-white dark:bg-[#0B1323] text-midnight dark:text-white shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-midnight dark:hover:text-slate-200'
                     }`}
                   >
                     <span className="sm:hidden">{filter.mobileLabel}</span>
@@ -753,10 +816,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
-                  className="w-full group text-left rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 bg-alabaster transition-transform duration-200 hover:-translate-y-0.5 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-midnight flex flex-col relative"
+                  className="w-full group text-left rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-alabaster dark:bg-[#0F192D] transition-transform duration-200 hover:-translate-y-0.5 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-midnight dark:focus-visible:outline-sky-400 flex flex-col relative"
                 >
                   <div
-                    className={`w-full overflow-hidden bg-slate-100 aspect-[4/5] ${
+                    className={`w-full overflow-hidden bg-slate-100 dark:bg-slate-900 aspect-[4/5] ${
                       photo.orientation === 'landscape' ? 'sm:aspect-[4/3]' : 'sm:aspect-[3/4]'
                     }`}
                   >
@@ -778,17 +841,17 @@ export default function App() {
                   </div>
 
                   {/* Desktop Caption Block */}
-                  <div className="hidden sm:block p-5 border-t border-slate-200/80 bg-white flex-1 w-full min-w-0">
+                  <div className="hidden sm:block p-5 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0F192D] flex-1 w-full min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-display font-bold text-base text-midnight truncate">
+                      <h3 className="font-display font-bold text-base text-midnight dark:text-slate-100 truncate">
                         {photo.title}
                       </h3>
                       <Expand
-                        className="w-4 h-4 text-slate-400 group-hover:text-midnight shrink-0 transition-colors"
+                        className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-midnight dark:group-hover:text-white shrink-0 transition-colors"
                         aria-hidden="true"
                       />
                     </div>
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
                       {photo.subtitle}
                     </p>
                   </div>
@@ -802,13 +865,13 @@ export default function App() {
       {/* Branch Differentiation & Live Maps: Tabbed on Mobile, Dual Side-by-Side on Desktop */}
       <section id="branches" className="py-12 sm:py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-2xl mb-6 sm:mb-10">
-          <p className="text-xs font-semibold text-nest-navy tracking-wide">
+          <p className="text-xs font-semibold text-nest-navy dark:text-sky-400 tracking-wide">
             Two Strategic Hyderabad Addresses
           </p>
-          <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-midnight mt-1 tracking-tight text-balance">
+          <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-midnight dark:text-slate-50 mt-1 tracking-tight text-balance">
             Financial District &amp; Gowlidoddi
           </h2>
-          <p className="text-sm text-slate-600 mt-2">
+          <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
             Both residences share the same NestLife housekeeping standards, high-speed internet,
             and daily dining program.
           </p>
@@ -817,7 +880,7 @@ export default function App() {
         {/* Mobile Branch Tabbed Map Card */}
         <div className="md:hidden space-y-4">
           <div
-            className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/70"
+            className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-[#14223B]"
             role="tablist"
             aria-label="Choose residence location"
           >
@@ -832,8 +895,8 @@ export default function App() {
                   onClick={() => handleBranchSelect(b.id, false)}
                   className={`min-h-[42px] px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                     isSelected
-                      ? 'bg-white text-midnight shadow-sm'
-                      : 'text-slate-600 hover:text-midnight'
+                      ? 'bg-white dark:bg-[#0B1323] text-midnight dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-midnight dark:hover:text-slate-200'
                   }`}
                 >
                   {b.id === 'financial-district' ? 'Financial District' : 'Gowlidoddi'}
@@ -842,12 +905,12 @@ export default function App() {
             })}
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <div className="relative aspect-[16/10] w-full bg-slate-100 border-b border-slate-200">
+          <div className="bg-white dark:bg-[#0F192D] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="relative aspect-[16/10] w-full bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
               <iframe
                 key={activeMobileBranch.id}
                 src={activeMobileBranch.mapsEmbed}
-                className={`w-full h-full border-0 ${
+                className={`w-full h-full border-0 dark:invert-[0.9] dark:hue-rotate-180 dark:contrast-[0.92] ${
                   isMobileMapInteractive ? 'pointer-events-auto' : 'pointer-events-none'
                 }`}
                 loading="lazy"
@@ -857,7 +920,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setIsMobileMapInteractive((prev) => !prev)}
-                className="absolute bottom-2.5 right-2.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-midnight/90 backdrop-blur-sm text-white text-[11px] font-semibold inline-flex items-center gap-1.5 shadow-sm"
+                className="absolute bottom-2.5 right-2.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-midnight/90 backdrop-blur-sm text-white text-[11px] font-semibold inline-flex items-center gap-1.5 shadow-sm border border-white/10"
               >
                 <Compass className="w-3.5 h-3.5 text-nest-gold" aria-hidden="true" />
                 <span>{isMobileMapInteractive ? 'Lock Scroll' : 'Explore Map'}</span>
@@ -866,23 +929,30 @@ export default function App() {
 
             <div className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-nest-navy">{activeMobileBranch.kicker}</span>
-                <span className="font-medium text-slate-500">{activeMobileBranch.ratingText}</span>
+                <span className="font-semibold text-nest-navy dark:text-sky-400">
+                  {activeMobileBranch.kicker}
+                </span>
+                <span className="font-medium text-slate-500 dark:text-slate-400">
+                  {activeMobileBranch.ratingText}
+                </span>
               </div>
 
-              <h3 className="font-display font-bold text-lg text-midnight mt-2">
+              <h3 className="font-display font-bold text-lg text-midnight dark:text-slate-50 mt-2">
                 {activeMobileBranch.name}
               </h3>
-              <p className="text-xs text-slate-500 mt-1.5 flex items-start gap-1.5 leading-relaxed">
-                <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" aria-hidden="true" />
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 flex items-start gap-1.5 leading-relaxed">
+                <MapPin
+                  className="w-4 h-4 shrink-0 mt-0.5 text-slate-400 dark:text-slate-500"
+                  aria-hidden="true"
+                />
                 <span>{activeMobileBranch.address}</span>
               </p>
 
-              <ul className="mt-4 space-y-2 text-sm text-slate-700">
+              <ul className="mt-4 space-y-2 text-sm text-slate-700 dark:text-slate-200">
                 {activeMobileBranch.highlights.map((highlight) => (
                   <li key={highlight} className="flex items-start gap-2.5">
                     <Check
-                      className="w-4 h-4 text-nest-green mt-0.5 shrink-0"
+                      className="w-4 h-4 text-nest-green dark:text-lime-400 mt-0.5 shrink-0"
                       aria-hidden="true"
                     />
                     <span>{highlight}</span>
@@ -891,10 +961,12 @@ export default function App() {
               </ul>
             </div>
 
-            <div className="px-4 sm:px-5 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 sm:px-5 py-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-medium text-slate-500">Monthly Tariff</p>
-                <p className="font-mono font-semibold text-sm text-midnight tabular-nums mt-0.5">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Monthly Tariff
+                </p>
+                <p className="font-mono font-semibold text-sm text-midnight dark:text-slate-50 tabular-nums mt-0.5">
                   {activeMobileBranch.pricingSummary}
                 </p>
               </div>
@@ -902,7 +974,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleOpenMobileSheet(activeMobileBranch.id, sharing)}
-                  className="min-h-[42px] px-4 py-2 rounded-xl bg-midnight text-white text-xs font-semibold whitespace-nowrap"
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-midnight hover:bg-nest-navy dark:bg-nest-green dark:hover:bg-nest-green-dark text-white text-xs font-semibold whitespace-nowrap transition-colors"
                 >
                   Book Branch
                 </button>
@@ -910,7 +982,7 @@ export default function App() {
                   href={activeMobileBranch.mapsLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 text-midnight text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-midnight dark:text-slate-100 text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                 >
                   <span>Map</span>
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -924,12 +996,12 @@ export default function App() {
         <div className="hidden md:grid md:grid-cols-2 gap-8">
           {Object.values(BRANCHES).map((branch, idx) => (
             <Reveal key={branch.id} delayMs={idx * 100} className="flex">
-              <div className="w-full bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between">
+              <div className="w-full bg-white dark:bg-[#0F192D] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between">
                 <div>
-                  <div className="aspect-[16/9] w-full bg-slate-100 border-b border-slate-200">
+                  <div className="aspect-[16/9] w-full bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
                     <iframe
                       src={branch.mapsEmbed}
-                      className="w-full h-full border-0"
+                      className="w-full h-full border-0 dark:invert-[0.9] dark:hue-rotate-180 dark:contrast-[0.92]"
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
                       title={`${branch.name} Location Map`}
@@ -938,26 +1010,30 @@ export default function App() {
 
                   <div className="p-7">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold text-nest-navy">{branch.kicker}</span>
-                      <span className="font-medium text-slate-500">{branch.ratingText}</span>
+                      <span className="font-semibold text-nest-navy dark:text-sky-400">
+                        {branch.kicker}
+                      </span>
+                      <span className="font-medium text-slate-500 dark:text-slate-400">
+                        {branch.ratingText}
+                      </span>
                     </div>
 
-                    <h3 className="font-display font-bold text-xl text-midnight mt-2">
+                    <h3 className="font-display font-bold text-xl text-midnight dark:text-slate-50 mt-2">
                       {branch.name}
                     </h3>
-                    <p className="text-sm text-slate-500 mt-1.5 flex items-start gap-1.5 leading-relaxed">
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 flex items-start gap-1.5 leading-relaxed">
                       <MapPin
-                        className="w-4 h-4 shrink-0 mt-0.5 text-slate-400"
+                        className="w-4 h-4 shrink-0 mt-0.5 text-slate-400 dark:text-slate-500"
                         aria-hidden="true"
                       />
                       <span>{branch.address}</span>
                     </p>
 
-                    <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
+                    <ul className="mt-5 space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
                       {branch.highlights.map((highlight) => (
                         <li key={highlight} className="flex items-start gap-2.5">
                           <Check
-                            className="w-4 h-4 text-nest-green mt-0.5 shrink-0"
+                            className="w-4 h-4 text-nest-green dark:text-lime-400 mt-0.5 shrink-0"
                             aria-hidden="true"
                           />
                           <span>{highlight}</span>
@@ -967,10 +1043,12 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="px-7 py-5 border-t border-slate-100 flex items-center justify-between gap-4">
+                <div className="px-7 py-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-medium text-slate-500">Monthly Tariff</p>
-                    <p className="font-mono font-semibold text-base text-midnight tabular-nums mt-0.5">
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Monthly Tariff
+                    </p>
+                    <p className="font-mono font-semibold text-base text-midnight dark:text-slate-50 tabular-nums mt-0.5">
                       {branch.pricingSummary}
                     </p>
                   </div>
@@ -979,7 +1057,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleBranchSelect(branch.id, true)}
-                      className="min-h-[44px] px-4 py-2.5 rounded-xl bg-midnight hover:bg-nest-navy text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                      className="min-h-[44px] px-4 py-2.5 rounded-xl bg-midnight hover:bg-nest-navy dark:bg-nest-green dark:hover:bg-nest-green-dark text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                     >
                       Book Branch
                     </button>
@@ -987,7 +1065,7 @@ export default function App() {
                       href={branch.mapsLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-midnight text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap shrink-0"
+                      className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-[#142544] text-midnight dark:text-slate-100 text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap shrink-0"
                     >
                       <span>Directions</span>
                       <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1015,7 +1093,7 @@ export default function App() {
       />
 
       {/* Quiet Footer */}
-      <footer className="bg-midnight text-slate-400 py-10 text-sm border-t border-white/10">
+      <footer className="bg-midnight dark:bg-[#060B16] text-slate-400 py-10 text-sm border-t border-white/10 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-3 text-center sm:text-left">
             <NestLifeLogo className="w-8 h-8 shrink-0" />
@@ -1038,12 +1116,14 @@ export default function App() {
       {/* Mobile Bottom Thumb Navigation Dock (52px, total sticky height 104px < 15% cap) */}
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 h-[52px] px-2 grid grid-cols-4 items-center"
+        className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 dark:bg-[#0B1323]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 h-[52px] px-2 grid grid-cols-4 items-center transition-colors duration-200"
       >
         <a
           href="#rooms"
           className={`flex flex-col items-center justify-center h-full transition-colors ${
-            activeDockSection === 'rooms' ? 'text-midnight font-bold' : 'text-slate-500'
+            activeDockSection === 'rooms'
+              ? 'text-midnight dark:text-white font-bold'
+              : 'text-slate-500 dark:text-slate-400'
           }`}
         >
           <BedDouble className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -1052,7 +1132,9 @@ export default function App() {
         <a
           href="#gallery"
           className={`flex flex-col items-center justify-center h-full transition-colors ${
-            activeDockSection === 'gallery' ? 'text-midnight font-bold' : 'text-slate-500'
+            activeDockSection === 'gallery'
+              ? 'text-midnight dark:text-white font-bold'
+              : 'text-slate-500 dark:text-slate-400'
           }`}
         >
           <Images className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -1061,7 +1143,9 @@ export default function App() {
         <a
           href="#branches"
           className={`flex flex-col items-center justify-center h-full transition-colors ${
-            activeDockSection === 'branches' ? 'text-midnight font-bold' : 'text-slate-500'
+            activeDockSection === 'branches'
+              ? 'text-midnight dark:text-white font-bold'
+              : 'text-slate-500 dark:text-slate-400'
           }`}
         >
           <MapPin className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -1070,7 +1154,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => handleOpenMobileSheet(selectedBranch, sharing)}
-          className="flex flex-col items-center justify-center h-full text-nest-green-dark font-bold"
+          className="flex flex-col items-center justify-center h-full text-nest-green-dark dark:text-lime-400 font-bold"
         >
           <CalendarCheck className="w-[18px] h-[18px]" aria-hidden="true" />
           <span className="text-[10px] mt-0.5 tracking-tight">Book</span>
