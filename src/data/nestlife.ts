@@ -182,9 +182,8 @@ export const PROPERTIES: Record<BranchId, Property> = {
     address:
       'Plot No. 62, Padmasree Gardens, Gowlidoddi, Near Q-City & Wipro Circle Road, Hyderabad 500032',
     phone: '8341035059',
-    mapsLink: 'https://www.google.com/maps/search/?api=1&query=NestLife+Coliving+Gowlidoddi+Hyderabad',
-    mapsEmbed:
-      'https://maps.google.com/maps?q=Gowlidoddy%2C%20Hyderabad%2C%20Telangana&t=&z=15&ie=UTF8&iwloc=&output=embed',
+    mapsLink: 'https://maps.app.goo.gl/MAxwq6qDgBYmaPs38',
+    mapsEmbed: 'https://maps.google.com/maps?q=17.4260465,78.3246936&z=16&output=embed',
     badges: ['Preferred by working professionals', 'Zero brokerage'],
     photos: [
       PHOTOS.tripleDesk,
@@ -308,10 +307,8 @@ export const PROPERTIES: Record<BranchId, Property> = {
     address:
       'Plot No. 22, Road No. 2A, Sai Signature Lane, behind WaveRock Building, Financial District, Nanakramguda, Hyderabad 500032',
     phone: '7989405059',
-    mapsLink:
-      'https://www.google.com/maps/search/?api=1&query=NestLife+Co-living+PG+Men+%26+Women+Plot+no+22+Sai+Signature+Lane+Nanakramguda+Hyderabad',
-    mapsEmbed:
-      'https://maps.google.com/maps?q=Plot%20no%2022%2C%20Sai%20Signature%20Lane%2C%20behind%20waverock%20building%2C%20Financial%20District%2C%20Nanakramguda%2C%20Hyderabad&t=&z=15&ie=UTF8&iwloc=&output=embed',
+    mapsLink: 'https://maps.app.goo.gl/aGN8YNHTGeWSMcim8',
+    mapsEmbed: 'https://maps.google.com/maps?q=17.4180421,78.3493651&z=16&output=embed',
     badges: ['Preferred by working professionals', 'Zero brokerage'],
     ratingText: '4.9 ★ · 309 reviews',
     photos: [
