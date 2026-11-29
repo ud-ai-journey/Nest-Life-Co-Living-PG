@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {PROPERTY_LIST, formatINR, startingPrice} from './src/data/nestlife';
 
 export default defineConfig(() => {
   return {
@@ -45,6 +46,58 @@ export default defineConfig(() => {
           return html
             .replace(/__OG_IMAGE_URL__/g, ogImageUrl)
             .replace(/__OG_PAGE_URL__/g, ogPageUrl);
+        },
+      },
+      // Writes dist/<slug>.html per property with its own title, share
+      // text, URL and image, so links shared on WhatsApp etc. unfurl with that
+      // branch's name, price and address (crawlers don't run JS). Vercel serves
+      // these files before the SPA rewrite kicks in.
+      {
+        name: 'per-property-share-pages',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) return;
+          const distDir = path.resolve(__dirname, 'dist');
+          const indexPath = path.join(distDir, 'index.html');
+          if (!fs.existsSync(indexPath)) return;
+          const base = fs.readFileSync(indexPath, 'utf8');
+          const rawUrl =
+            process.env.APP_URL ||
+            (process.env.VERCEL_PROJECT_PRODUCTION_URL
+              ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+              : process.env.VERCEL_URL
+                ? `https://${process.env.VERCEL_URL}`
+                : '');
+          const origin = rawUrl.replace(/\/+$/, '');
+          const esc = (s: string) =>
+            s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+          const setMeta = (html: string, attr: 'name' | 'property', key: string, value: string) =>
+            html.replace(
+              new RegExp(`(<meta\\s+${attr}="${key}"\\s+content=")[^"]*(")`, 'g'),
+              `$1${esc(value)}$2`
+            );
+
+          for (const p of PROPERTY_LIST) {
+            const price = startingPrice(p);
+            const title = `${p.name} – Co-living in ${p.locality}, Hyderabad`;
+            const desc = `Starts from ${formatINR(price)}/mo · ${p.audience} · Meals, Wi-Fi & housekeeping included. ${p.address}`;
+            const url = `${origin}/${p.slug}`;
+            const image = `${origin}/images/og-${p.slug}.jpg`;
+            let html = base.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+            html = setMeta(html, 'name', 'description', desc);
+            html = setMeta(html, 'property', 'og:title', title);
+            html = setMeta(html, 'property', 'og:description', desc);
+            html = setMeta(html, 'property', 'og:url', url);
+            html = setMeta(html, 'property', 'og:image', image);
+            html = setMeta(html, 'property', 'og:image:secure_url', image);
+            html = setMeta(html, 'property', 'og:image:alt', `${p.name} room`);
+            html = setMeta(html, 'name', 'twitter:title', title);
+            html = setMeta(html, 'name', 'twitter:description', desc);
+            html = setMeta(html, 'name', 'twitter:image', image);
+            html = setMeta(html, 'name', 'twitter:image:alt', `${p.name} room`);
+            // Served at /<slug> via `cleanUrls` in vercel.json.
+            fs.writeFileSync(path.join(distDir, `${p.slug}.html`), html);
+          }
         },
       },
     ],

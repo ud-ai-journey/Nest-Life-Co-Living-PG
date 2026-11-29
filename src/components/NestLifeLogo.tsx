@@ -43,3 +43,18 @@ export function NestLifeLogo({ className = 'w-9 h-9' }: NestLifeLogoProps) {
     </svg>
   );
 }
+
+/**
+ * Highlighted logo: the mark on a white "app icon" tile with a soft shadow
+ * and a faint brand glow, so it stands out on the grey macOS canvas.
+ */
+export function NestLifeLogoBadge({ size = 52 }: { size?: number }) {
+  return (
+    <span
+      className="relative inline-flex items-center justify-center shrink-0 rounded-[24%] bg-white ring-1 ring-black/[0.06] dark:ring-white/15 shadow-[0_1px_2px_rgba(0,0,0,0.08),0_6px_18px_-4px_rgba(47,125,30,0.35)]"
+      style={{ width: size, height: size }}
+    >
+      <NestLifeLogo className="w-[86%] h-[86%]" />
+    </span>
+  );
+}

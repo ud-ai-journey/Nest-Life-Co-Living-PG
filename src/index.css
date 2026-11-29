@@ -1,21 +1,38 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * macOS-style design system.
+ * System font (SF Pro on Apple devices), window-grey canvas, white "panels"
+ * with hairline edges, translucent toolbar material and native-feeling controls.
+ */
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
 
-  --color-alabaster: #F7F7F5;
-  --color-midnight: #081B3A;
-  --color-nest-navy: #0B3B8C;
-  --color-nest-green: #4B8316;
-  --color-nest-green-dark: #3B6A0F;
-  --color-nest-gold: #C69749;
+  --color-ink: #1d1d1f;
+  --color-ink-2: #6e6e73;
+  --color-ink-3: #86868b;
+  --color-canvas: #f5f5f7;
+  --color-canvas-dark: #161617;
+  --color-panel-dark: #1f1f21;
+  --color-raised-dark: #2c2c2e;
+
+  /* Accent: NestLife green, tuned for white text contrast. */
+  --color-brand: #2f7d1e;
+  --color-brand-hover: #286b19;
+  --color-brand-soft: #e9f4e4;
+  --color-sky-soft: #f2f6fc;
+
+  /* Kept for the logo. */
+  --color-nest-navy: #0b3b8c;
 }
 
 @layer base {
-  html, body {
+  html,
+  body {
     max-width: 100%;
     overflow-x: clip;
     overscroll-behavior-x: none;
@@ -24,46 +41,237 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: var(--color-alabaster);
-    color: #1E293B;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.01em;
   }
 
   html.dark {
     color-scheme: dark;
-    background-color: #070D19;
-    color: #F1F5F9;
+    background-color: var(--color-canvas-dark);
+    color: #f5f5f7;
   }
 
-  html.dark body {
-    background-color: #070D19;
-    color: #F1F5F9;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-display);
+    letter-spacing: -0.022em;
   }
 }
 
-@keyframes marquee-scroll {
-  0% {
+@layer components {
+  /* Translucent toolbar / sidebar material ("vibrancy"). */
+  .mac-material {
+    background-color: rgb(246 246 248 / 0.78);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .dark .mac-material {
+    background-color: rgb(28 28 30 / 0.78);
+  }
+
+  /* White content panel with a hairline edge and soft depth. */
+  .mac-panel {
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.1),
+      0 1px 2px rgb(0 0 0 / 0.04),
+      0 6px 20px -8px rgb(0 0 0 / 0.08);
+  }
+  .dark .mac-panel {
+    background-color: var(--color-panel-dark);
+    box-shadow:
+      0 0 0 0.5px rgb(255 255 255 / 0.1),
+      0 6px 20px -8px rgb(0 0 0 / 0.5);
+  }
+
+  .mac-hairline {
+    border-color: rgb(0 0 0 / 0.08);
+  }
+  .dark .mac-hairline {
+    border-color: rgb(255 255 255 / 0.08);
+  }
+
+  /* Grouped list rows separated by inset hairlines (System Settings style). */
+  .mac-rows > * + * {
+    box-shadow: inset 0 0.5px 0 rgb(0 0 0 / 0.1);
+  }
+  .dark .mac-rows > * + * {
+    box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.1);
+  }
+
+  /* Segmented control. */
+  .mac-segmented {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 9px;
+    background-color: rgb(118 118 128 / 0.12);
+  }
+  .dark .mac-segmented {
+    background-color: rgb(118 118 128 / 0.24);
+  }
+  .mac-segment {
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-ink);
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .dark .mac-segment {
+    color: #f5f5f7;
+  }
+  .mac-segment[aria-pressed="true"],
+  .mac-segment[aria-selected="true"],
+  .mac-segment[aria-current="page"] {
+    background-color: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.06),
+      0 2px 6px rgb(0 0 0 / 0.12);
+    font-weight: 600;
+  }
+  .dark .mac-segment[aria-pressed="true"],
+  .dark .mac-segment[aria-selected="true"],
+  .dark .mac-segment[aria-current="page"] {
+    background-color: #636366;
+  }
+
+  /* Text field. */
+  .mac-field {
+    width: 100%;
+    height: 40px;
+    border-radius: 8px;
+    border: 0.5px solid rgb(0 0 0 / 0.18);
+    background-color: #fff;
+    padding: 0 12px;
+    font-size: 15px;
+    color: var(--color-ink);
+    box-shadow: 0 0.5px 1px rgb(0 0 0 / 0.06);
+    outline: none;
+    transition: box-shadow 0.15s;
+  }
+  .mac-field::placeholder {
+    color: #a1a1a6;
+  }
+  .mac-field:focus,
+  .mac-field:focus-within {
+    box-shadow: 0 0 0 3.5px rgb(47 125 30 / 0.35);
+    border-color: var(--color-brand);
+  }
+  .dark .mac-field {
+    background-color: var(--color-raised-dark);
+    border-color: rgb(255 255 255 / 0.12);
+    color: #f5f5f7;
+  }
+
+  /* Buttons. */
+  .mac-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #fff;
+    background-image: linear-gradient(to bottom, #3c9128, var(--color-brand));
+    box-shadow:
+      inset 0 0.5px 0 rgb(255 255 255 / 0.25),
+      0 0 0 0.5px rgb(0 0 0 / 0.12),
+      0 1px 2px rgb(0 0 0 / 0.16);
+    transition: filter 0.15s;
+  }
+  .mac-btn-primary:hover {
+    filter: brightness(1.06);
+  }
+  .mac-btn-primary:active {
+    filter: brightness(0.94);
+  }
+  .mac-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-ink);
+    background-color: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.16),
+      0 1px 2px rgb(0 0 0 / 0.08);
+    transition: background-color 0.15s;
+  }
+  .mac-btn:hover {
+    background-color: #fafafa;
+  }
+  .dark .mac-btn {
+    color: #f5f5f7;
+    background-color: #3a3a3c;
+    box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.12);
+  }
+
+  /* Toolbar icon button. */
+  .mac-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    color: var(--color-ink-2);
+    transition: background-color 0.15s;
+  }
+  .mac-icon-btn:hover {
+    background-color: rgb(0 0 0 / 0.06);
+    color: var(--color-ink);
+  }
+  .dark .mac-icon-btn {
+    color: #aeaeb2;
+  }
+  .dark .mac-icon-btn:hover {
+    background-color: rgb(255 255 255 / 0.1);
+    color: #fff;
+  }
+
+  /* Small-caps style group label. */
+  .mac-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-ink-3);
+    letter-spacing: 0;
+  }
+}
+
+/* Feedback strip: continuous horizontal scroll (two identical runs, shift by one run). */
+@keyframes feedback-scroll {
+  from {
     transform: translate3d(0, 0, 0);
   }
-  100% {
-    transform: translate3d(-50%, 0, 0);
+  to {
+    transform: translate3d(calc(-50% - 6px), 0, 0);
   }
 }
-
-.animate-marquee {
-  animation-name: marquee-scroll;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+.feedback-track {
+  animation: feedback-scroll linear infinite;
   will-change: transform;
 }
-
-.marquee-mask {
-  mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+.feedback-marquee {
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
 }
 
 .no-scrollbar {
@@ -78,10 +286,15 @@
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee {
+  .feedback-track {
     animation: none !important;
   }
-  *, *::before, *::after {
+  .feedback-marquee {
+    overflow-x: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
