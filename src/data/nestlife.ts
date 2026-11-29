@@ -181,7 +181,7 @@ export const PROPERTIES: Record<BranchId, Property> = {
     audience: 'Men & Women',
     address:
       'Plot No. 62, Padmasree Gardens, Gowlidoddi, Near Q-City & Wipro Circle Road, Hyderabad 500032',
-    phone: '8341905059',
+    phone: '8341035059',
     mapsLink: 'https://www.google.com/maps/search/?api=1&query=NestLife+Coliving+Gowlidoddi+Hyderabad',
     mapsEmbed:
       'https://maps.google.com/maps?q=Gowlidoddy%2C%20Hyderabad%2C%20Telangana&t=&z=15&ie=UTF8&iwloc=&output=embed',
@@ -455,7 +455,7 @@ export const RESIDENT_REVIEWS: ResidentReview[] = [
     role: 'UI/UX Designer',
     company: 'ServiceNow',
     branchId: 'financial-district',
-    suiteType: 'Triple Sharing AC',
+    suiteType: 'Double Sharing AC',
     stayDuration: '10 months',
     rating: 5,
     quote:
