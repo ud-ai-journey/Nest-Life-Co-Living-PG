@@ -1,0 +1,84 @@
+import { useEffect, useState } from 'react';
+import { BadgeCheck, Sparkles, UtensilsCrossed, Wifi } from 'lucide-react';
+import { PROPERTY_LIST } from '../data/nestlife';
+import { SiteHeader } from '../components/SiteHeader';
+import { SiteFooter } from '../components/SiteFooter';
+import { FloatingContact } from '../components/FloatingContact';
+import { CallbackModal } from '../components/CallbackModal';
+import { PropertyCard } from '../components/PropertyCard';
+import { Feedback } from '../components/Feedback';
+import { GlyphTile } from '../components/Icons';
+
+const PERKS = [
+  { Icon: UtensilsCrossed, color: '#ff9500', title: '3 meals a day', text: 'Home-style North & South Indian food' },
+  { Icon: Wifi, color: '#007aff', title: 'High-speed Wi-Fi', text: 'With power backup for calls and deploys' },
+  { Icon: Sparkles, color: '#af52de', title: 'Daily housekeeping', text: 'Rooms cleaned, washrooms sanitised' },
+  { Icon: BadgeCheck, color: '#34c759', title: 'Zero brokerage', text: 'Transparent monthly rent' },
+];
+
+export function HomePage() {
+  const [callbackOpen, setCallbackOpen] = useState(false);
+
+  useEffect(() => {
+    document.title = 'NestLife Co-Living – Gowlidoddi & Financial District, Hyderabad';
+    // The browser tries to jump to #anchors before React has rendered them;
+    // scroll once the page exists (e.g. breadcrumb "Hyderabad" → /#residences).
+    const id = window.location.hash.slice(1);
+    if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+  }, []);
+
+  return (
+    <div className="min-h-screen">
+      <SiteHeader current="home" onRequestCallback={() => setCallbackOpen(true)} />
+
+      <main className="max-w-[1120px] mx-auto px-4 lg:px-6">
+        <section className="pt-10 sm:pt-14 pb-8">
+          <p className="text-[13px] font-semibold text-brand dark:text-[#6fd34f]">Co-living in Hyderabad</p>
+          <h1 className="mt-1.5 text-[34px] sm:text-[48px] font-bold leading-[1.05] max-w-3xl">
+            Fully furnished rooms near Hyderabad’s IT offices.
+          </h1>
+          <p className="mt-3 text-[17px] text-ink-2 dark:text-[#aeaeb2] max-w-2xl">
+            Two residences for working professionals in Gowlidoddi and Financial District. Meals, Wi-Fi and
+            housekeeping included.
+          </p>
+        </section>
+
+        <section id="residences" aria-labelledby="residences-title" className="scroll-mt-20">
+          <h2 id="residences-title" className="text-[20px] font-semibold mb-3">
+            Residences
+          </h2>
+          <div className="grid md:grid-cols-2 gap-5">
+            {PROPERTY_LIST.map((p) => (
+              <PropertyCard key={p.id} property={p} />
+            ))}
+          </div>
+        </section>
+
+        <section className="pt-10">
+          <h2 className="text-[20px] font-semibold mb-3">Included in every stay</h2>
+          <ul className="mac-panel grid sm:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden bg-black/[0.06] dark:bg-white/[0.08]">
+            {PERKS.map(({ Icon, color, title, text }) => (
+              <li key={title} className="bg-white dark:bg-panel-dark p-4 flex gap-3">
+                <GlyphTile Icon={Icon} color={color} size={32} />
+                <div>
+                  <p className="text-[15px] font-semibold">{title}</p>
+                  <p className="text-[13px] text-ink-2 dark:text-[#aeaeb2] mt-0.5">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="pt-10">
+          <h2 className="text-[20px] font-semibold">Feedback</h2>
+          <p className="text-[14px] text-ink-2 dark:text-[#aeaeb2] mt-0.5 mb-3">What our residents say</p>
+          <Feedback />
+        </section>
+      </main>
+
+      <SiteFooter />
+      <FloatingContact />
+      <CallbackModal open={callbackOpen} onClose={() => setCallbackOpen(false)} />
+    </div>
+  );
+}

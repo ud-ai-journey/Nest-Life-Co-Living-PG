@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Competitor screenshots (reference only, not part of the site)
+competitor-research/

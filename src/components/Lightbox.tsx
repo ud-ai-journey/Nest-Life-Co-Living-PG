@@ -1,10 +1,10 @@
 import { TouchEvent, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import type { CuratedPhoto } from '../data/nestlife';
+import type { Photo } from '../data/nestlife';
 import { ResilientImage } from './ResilientImage';
 
 interface LightboxProps {
-  photos: CuratedPhoto[];
+  photos: Photo[];
   activeIndex: number | null;
   onClose: () => void;
   onStep: (delta: number) => void;
@@ -55,7 +55,7 @@ export function Lightbox({ photos, activeIndex, onClose, onStep }: LightboxProps
       className="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-8"
       role="dialog"
       aria-modal="true"
-      aria-label={photo.title}
+      aria-label={photo.caption}
       onClick={onClose}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -92,13 +92,13 @@ export function Lightbox({ photos, activeIndex, onClose, onStep }: LightboxProps
         <div className="max-w-4xl w-full h-full flex flex-col items-center justify-center text-center">
           <ResilientImage
             src={photo.src}
-            alt={photo.title}
+            alt={photo.alt}
             loading="eager"
             className="max-h-[64vh] sm:max-h-[72vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
           />
           <div className="mt-4 space-y-1 px-2">
-            <p className="text-white font-display font-semibold text-base">{photo.title}</p>
-            <p className="text-slate-300 text-xs sm:text-sm max-w-xl">{photo.subtitle}</p>
+            <p className="text-white font-display font-semibold text-base">{photo.caption}</p>
+            <p className="text-slate-300 text-xs sm:text-sm max-w-xl">{photo.category}</p>
           </div>
         </div>
 
