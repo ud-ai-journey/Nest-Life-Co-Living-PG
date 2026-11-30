@@ -1,0 +1,21 @@
+# ─────────────────────────────────────────────────────────────
+#  NestLife Financial District (Nanakramguda) — prices and phone number
+#
+#  Change only the text AFTER the colon ( : ).
+#  Lines starting with # are notes for you; the website ignores them.
+#  After you save ("Commit changes"), the website updates in about 2 minutes.
+# ─────────────────────────────────────────────────────────────
+
+# Number used for the Call and WhatsApp buttons (10 digits).
+phone: 7989405059
+
+# Monthly rent in rupees. Write just the number, e.g. 13000
+# To stop showing a room type, delete its line.
+# To start offering triple sharing, add a line:   triple-room: 10000
+prices:
+  single-room: 25000
+  double-room: 13000
+
+# This branch has no food menu on the website.
+# To add one, copy the "meal-timings:" and "menu:" parts from gowlidoddi.yaml
+# to the bottom of this file and change the dishes.

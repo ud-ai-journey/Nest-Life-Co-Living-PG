@@ -3,13 +3,15 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
-import {PROPERTY_LIST, formatINR, startingPrice} from './src/data/nestlife';
+import {loadAllContent, nestlifeContent} from './content-plugin';
+import {BRANCH_INFO} from './src/data/branchInfo';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      nestlifeContent(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
@@ -77,8 +79,10 @@ export default defineConfig(() => {
               `$1${esc(value)}$2`
             );
 
-          for (const p of PROPERTY_LIST) {
-            const price = startingPrice(p);
+          const content = loadAllContent(() => {});
+          const formatINR = (n: number) => '₹' + n.toLocaleString('en-IN');
+          for (const p of Object.values(BRANCH_INFO)) {
+            const price = Math.min(...Object.values(content[p.id].prices));
             const title = `${p.name} – Co-living in ${p.locality}, Hyderabad`;
             const desc = `Starts from ${formatINR(price)}/mo · ${p.audience} · Meals, Wi-Fi & housekeeping included. ${p.address}`;
             const url = `${origin}/${p.slug}`;

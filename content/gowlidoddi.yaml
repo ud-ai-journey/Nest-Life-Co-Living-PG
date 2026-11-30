@@ -1,0 +1,57 @@
+# ─────────────────────────────────────────────────────────────
+#  NestLife Gowlidoddi — prices, phone number and food menu
+#
+#  Change only the text AFTER the colon ( : ).
+#  Lines starting with # are notes for you; the website ignores them.
+#  After you save ("Commit changes"), the website updates in about 2 minutes.
+# ─────────────────────────────────────────────────────────────
+
+# Number used for the Call and WhatsApp buttons (10 digits).
+phone: 8341035059
+
+# Monthly rent in rupees. Write just the number, e.g. 13000
+# To stop showing a room type, delete its line.
+# To bring one back, add the line again (single-room, double-room or triple-room).
+prices:
+  single-room: 25000
+  double-room: 13000
+  triple-room: 10000
+
+# Meal times shown above the menu.
+meal-timings:
+  breakfast: 7:30 – 9:00 AM
+  lunch: 12:30 – 2:00 PM
+  dinner: 7:30 – 9:00 PM
+
+# Weekly food menu. Separate dishes with commas.
+# Avoid using a colon ( : ) inside a dish name.
+# To remove the menu from the website entirely, delete everything from "menu:" down.
+menu:
+  Monday:
+    breakfast: Idly, Sambar, 2 Chutneys
+    lunch: White Rice, Aakukura Pappu, Veg Fry, Sambar, Curd
+    dinner: Roti, Rice, Boiled Egg, Veg Curry, Sambar, Curd
+  Tuesday:
+    breakfast: Carrot Idly & Punugulu, 2 Chutneys
+    lunch: White Rice, Tomato Pappu, Rasam, Veg Fry, Curd
+    dinner: Roti, Rice, Egg Burji, Mushroom Curry, Sambar, Curd
+  Wednesday:
+    breakfast: Dosa & Upma, 2 Chutneys
+    lunch: White Rice, Flavoured Rice, Pachi Pulusu, Veg Fry, Curd
+    dinner: Jeera Rice, Chicken Curry / Gongura Chicken / Chicken Fry, Palak Paneer / Matar Paneer Curry, Raitha
+  Thursday:
+    breakfast: Chapathi, Green Peas Kurma
+    lunch: White Rice, Sambar, Veg Fry, Chutney, Curd
+    dinner: Roti, Veg Curry, Flavoured Rice, White Rice, Tomato Egg Curry, Fryums, Curd
+  Friday:
+    breakfast: Uthappa / Set Dosa, 2 Chutneys
+    lunch: White Rice, Dosakay Pappu, Veg Fry, Majjiga Pulusu
+    dinner: Chicken Fried Rice, Paneer Fried Rice, Veg Manchurian, Raitha
+  Saturday:
+    breakfast: Poori & Uggani, Aloo Curry, Podi
+    lunch: White Rice, Flavoured Rice, Pappu, Rasam, Veg Pakoda, Chutney, Curd
+    dinner: Aloo Parota, Chutney, Sweet, Curd
+  Sunday:
+    breakfast: Tomato Bath & Poha, Chutney, Podi
+    lunch: Chicken Biryani, Veg Biryani, Kurma, Raitha
+    dinner: Veg Macaroni Pasta, Ketchup, Flavoured Rice, Pickle, Sweet, Curd

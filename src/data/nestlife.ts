@@ -1,4 +1,7 @@
-export type BranchId = 'financial-district' | 'gowlidoddi';
+import CONTENT from 'virtual:nestlife-content';
+import { BRANCH_INFO, type BranchId, type BranchInfo } from './branchInfo';
+
+export type { BranchId };
 
 export interface Photo {
   src: string;
@@ -83,75 +86,73 @@ export interface Property {
   cardImage: string;
 }
 
-const PHOTOS = {
-  doubleWfh: {
-    src: '/images/suite-double-wfh.jpg',
-    alt: 'Double-sharing room with twin beds, study desk and wardrobe',
-    caption: 'Double sharing room with WFH desk',
-    category: 'Rooms',
-  },
-  tripleDesk: {
-    src: '/images/suite-triple-desk.jpg',
-    alt: 'Triple-sharing room with folding study desk and blackout curtains',
-    caption: 'Triple sharing room with study desk',
-    category: 'Rooms',
-  },
-  triplePlum: {
-    src: '/images/suite-triple-plum.jpg',
-    alt: 'Triple-sharing room with corner windows and individual power outlets',
-    caption: 'Triple sharing room',
-    category: 'Rooms',
-  },
-  tripleOchre: {
-    src: '/images/suite-triple-ochre.jpg',
-    alt: 'Triple-sharing room with bedside sockets',
-    caption: 'Triple sharing room',
-    category: 'Rooms',
-  },
-  corridor: {
-    src: '/images/corridor-led.jpg',
-    alt: 'Residence corridor with marble walls and LED lighting',
-    caption: 'Private room wing corridor',
-    category: 'Common areas',
-  },
-  collage: {
-    src: '/images/residence-collage.jpg',
-    alt: 'Private rooms, steel wardrobes and balcony corridor at Gowlidoddi',
-    caption: 'Private rooms & balcony corridor',
-    category: 'Rooms',
-  },
-  dining: {
-    src: '/images/dining-hall-led.jpg',
-    alt: 'Dining hall with LED ceiling, dining tables and open kitchen counter',
-    caption: 'Dining hall',
-    category: 'Common areas',
-  },
-} satisfies Record<string, Photo>;
+// ─── Owner-editable content ───────────────────────────────────────────────
+// Prices, phone numbers, the food menu and every photo come from the
+// `content/` folder (see content/README.md and content-plugin.ts).
+// Everything below is the fixed copy around them.
 
-const fd = (file: string, caption: string, alt: string, category: Photo['category'] = 'Rooms'): Photo => ({
-  src: `/images/fd/${file}.jpg`,
-  alt,
-  caption,
-  category,
-});
+type RoomId = Occupancy['id'];
 
-const FD_PHOTOS = {
-  double1: fd('double-room-grey-wardrobe', 'Double sharing room', 'Double sharing room with wooden bed and steel wardrobe'),
-  double2: fd('double-room-geometric', 'Double sharing room', 'Double sharing room with twin mattresses and wardrobe'),
-  double3: fd('double-room-ac', 'Double sharing room with AC', 'Air-conditioned double sharing room'),
-  double4: fd('double-room-blue-wall', 'Double sharing room', 'Double sharing room with accent wall'),
-  double5: fd('double-room-yellow', 'Double sharing room', 'Double sharing room with wardrobe'),
-  double6: fd('double-room-ceiling', 'Double sharing room', 'Double sharing room with false ceiling and attached washroom'),
-  single1: fd('single-room-yellow', 'Double sharing room', 'Double sharing room with twin beds and wardrobe'),
-  single2: fd('single-room-ac', 'Single room with AC', 'Air-conditioned private single room'),
-  lobby: fd('reception-lobby', 'Reception & lobby', 'Reception lobby with granite flooring', 'Common areas'),
-  view: fd('view-waverock', 'View towards WaveRock', 'View of the WaveRock and Accenture campus from the residence', 'Common areas'),
-  lift: fd('lift-lobby', 'Lift lobby', 'Lift lobby with marble cladding', 'Common areas'),
-  corridor: fd('corridor', 'Corridor', 'Residence corridor with granite flooring', 'Common areas'),
-  dining: fd('dining-hall', 'Dining hall', 'Dining hall with tables and refrigerators', 'Common areas'),
-  laundry: fd('laundry', 'Laundry area', 'Laundry area with washing machines', 'Common areas'),
-  exterior: fd('building-exterior', 'Building', 'NestLife Financial District building exterior', 'Common areas'),
+const ROOM_COPY: Record<BranchId, Record<RoomId, { note?: string; features: string[] }>> = {
+  gowlidoddi: {
+    single: {
+      note: 'Couple-friendly private room',
+      features: ['Private furnished room', 'Split AC', 'Attached washroom', '3 daily meals'],
+    },
+    double: { features: ['Twin beds with study desk', 'AC / Non-AC', 'Attached washroom', '3 daily meals'] },
+    triple: { features: ['Individual bed & storage', 'AC / Non-AC', 'Attached washroom', '3 daily meals'] },
+  },
+  'financial-district': {
+    single: {
+      note: 'Ideal for tech leads & couples',
+      features: ['Private furnished room', 'Split AC', 'Two-wheeler parking', '3 daily meals'],
+    },
+    double: { note: 'Most popular', features: ['Twin beds & wardrobe', 'AC / Non-AC', 'Attached washroom', '3 daily meals'] },
+    triple: { features: ['Individual bed & storage', 'AC / Non-AC', 'Attached washroom', '3 daily meals'] },
+  },
 };
+
+const ROOM_META: Record<RoomId, { beds: number; label: string; folder: string }> = {
+  single: { beds: 1, label: 'Single Occupancy', folder: 'single-room' },
+  double: { beds: 2, label: 'Double Occupancy', folder: 'double-room' },
+  triple: { beds: 3, label: 'Triple Occupancy', folder: 'triple-room' },
+};
+
+function photosFor(id: BranchId): Photo[] {
+  const name = BRANCH_INFO[id].name;
+  return CONTENT[id].photos.map((p) => ({
+    src: p.src,
+    caption: p.caption,
+    alt: `${p.caption} at ${name}`,
+    category: p.folder === 'common-areas' ? 'Common areas' : 'Rooms',
+  }));
+}
+
+function occupanciesFor(id: BranchId): Occupancy[] {
+  const all = photosFor(id);
+  const raw = CONTENT[id].photos;
+  return (Object.keys(ROOM_META) as RoomId[])
+    .filter((room) => CONTENT[id].prices[room] != null)
+    .map((room) => {
+      const meta = ROOM_META[room];
+      const own = all.filter((_, i) => raw[i].folder === meta.folder);
+      return {
+        id: room,
+        beds: meta.beds,
+        label: meta.label,
+        price: CONTENT[id].prices[room] ?? null,
+        ...ROOM_COPY[id][room],
+        // A room with no photos of its own falls back to the branch's first photo.
+        photos: own.length ? own : all.slice(0, 1),
+      };
+    });
+}
+
+function foodMenuFor(id: BranchId): FoodMenu | undefined {
+  const c = CONTENT[id];
+  if (!c.menu?.length || !c.mealTimings) return undefined;
+  return { timings: c.mealTimings, days: c.menu };
+}
 
 const SHARED_SERVICES: Amenity[] = [
   { icon: 'meals', label: '3 Daily Meals' },
@@ -171,56 +172,25 @@ const ROOM_AMENITIES: Amenity[] = [
   { icon: 'wardrobe', label: 'Personal Wardrobe' },
 ];
 
+function build(id: BranchId, rest: Omit<Property, keyof BranchInfo | 'phone' | 'photos' | 'occupancies' | 'foodMenu' | 'cardImage'>): Property {
+  const photos = photosFor(id);
+  return {
+    ...BRANCH_INFO[id],
+    ...rest,
+    phone: CONTENT[id].phone,
+    photos,
+    occupancies: occupanciesFor(id),
+    foodMenu: foodMenuFor(id),
+    cardImage: photos[0].src,
+  };
+}
+
 export const PROPERTIES: Record<BranchId, Property> = {
-  gowlidoddi: {
-    id: 'gowlidoddi',
-    slug: 'gowlidoddi',
-    name: 'NestLife Gowlidoddi',
-    locality: 'Gowlidoddi',
+  gowlidoddi: build('gowlidoddi', {
     breadcrumbLabel: 'Co-living in Gowlidoddi',
-    audience: 'Men & Women',
-    address:
-      'Plot No. 62, Padmasree Gardens, Gowlidoddi, Near Q-City & Wipro Circle Road, Hyderabad 500032',
-    phone: '8341035059',
     mapsLink: 'https://maps.app.goo.gl/MAxwq6qDgBYmaPs38',
     mapsEmbed: 'https://maps.google.com/maps?q=17.4260465,78.3246936&z=16&output=embed',
     badges: ['Preferred by working professionals', 'Zero brokerage'],
-    photos: [
-      PHOTOS.tripleDesk,
-      PHOTOS.collage,
-      PHOTOS.doubleWfh,
-      PHOTOS.corridor,
-      PHOTOS.triplePlum,
-      PHOTOS.tripleOchre,
-      PHOTOS.dining,
-    ],
-    occupancies: [
-      {
-        id: 'single',
-        beds: 1,
-        label: 'Single Occupancy',
-        price: 25000,
-        note: 'Couple-friendly private room',
-        photos: [PHOTOS.collage],
-        features: ['Private furnished room', 'Split AC', 'Attached washroom', '3 daily meals'],
-      },
-      {
-        id: 'double',
-        beds: 2,
-        label: 'Double Occupancy',
-        price: 13000,
-        photos: [PHOTOS.doubleWfh],
-        features: ['Twin beds with study desk', 'AC / Non-AC', 'Attached washroom', '3 daily meals'],
-      },
-      {
-        id: 'triple',
-        beds: 3,
-        label: 'Triple Occupancy',
-        price: 10000,
-        photos: [PHOTOS.tripleDesk, PHOTOS.triplePlum, PHOTOS.tripleOchre],
-        features: ['Individual bed & storage', 'AC / Non-AC', 'Attached washroom', '3 daily meals'],
-      },
-    ],
     roomAmenities: ROOM_AMENITIES,
     services: [
       ...SHARED_SERVICES,
@@ -239,121 +209,13 @@ export const PROPERTIES: Record<BranchId, Property> = {
       'NestLife Gowlidoddi is a fully furnished co-living residence for working professionals, minutes from Q-City and Wipro Circle.',
       'Every stay includes three home-style North & South Indian meals a day, high-speed Wi-Fi, daily housekeeping and a self-cooking kitchen. Pricing is transparent with zero brokerage.',
     ],
-    foodMenu: {
-      timings: {
-        breakfast: '7:30 – 9:00 AM',
-        lunch: '12:30 – 2:00 PM',
-        dinner: '7:30 – 9:00 PM',
-      },
-      days: [
-        {
-          day: 'Mon',
-          breakfast: ['Idly', 'Sambar', '2 Chutneys'],
-          lunch: ['White Rice', 'Aakukura Pappu', 'Veg Fry', 'Sambar', 'Curd'],
-          dinner: ['Roti', 'Rice', 'Boiled Egg', 'Veg Curry', 'Sambar', 'Curd'],
-        },
-        {
-          day: 'Tue',
-          breakfast: ['Carrot Idly & Punugulu', '2 Chutneys'],
-          lunch: ['White Rice', 'Tomato Pappu', 'Rasam', 'Veg Fry', 'Curd'],
-          dinner: ['Roti', 'Rice', 'Egg Burji', 'Mushroom Curry', 'Sambar', 'Curd'],
-        },
-        {
-          day: 'Wed',
-          breakfast: ['Dosa & Upma', '2 Chutneys'],
-          lunch: ['White Rice', 'Flavoured Rice', 'Pachi Pulusu', 'Veg Fry', 'Curd'],
-          dinner: [
-            'Jeera Rice',
-            'Chicken Curry / Gongura Chicken / Chicken Fry',
-            'Palak Paneer / Matar Paneer Curry',
-            'Raitha',
-          ],
-        },
-        {
-          day: 'Thu',
-          breakfast: ['Chapathi', 'Green Peas Kurma'],
-          lunch: ['White Rice', 'Sambar', 'Veg Fry', 'Chutney', 'Curd'],
-          dinner: ['Roti', 'Veg Curry', 'Flavoured Rice', 'White Rice', 'Tomato Egg Curry', 'Fryums', 'Curd'],
-        },
-        {
-          day: 'Fri',
-          breakfast: ['Uthappa / Set Dosa', '2 Chutneys'],
-          lunch: ['White Rice', 'Dosakay Pappu', 'Veg Fry', 'Majjiga Pulusu'],
-          dinner: ['Chicken Fried Rice', 'Paneer Fried Rice', 'Veg Manchurian', 'Raitha'],
-        },
-        {
-          day: 'Sat',
-          breakfast: ['Poori & Uggani', 'Aloo Curry', 'Podi'],
-          lunch: ['White Rice', 'Flavoured Rice', 'Pappu', 'Rasam', 'Veg Pakoda', 'Chutney', 'Curd'],
-          dinner: ['Aloo Parota', 'Chutney', 'Sweet', 'Curd'],
-        },
-        {
-          day: 'Sun',
-          breakfast: ['Tomato Bath & Poha', 'Chutney', 'Podi'],
-          lunch: ['Chicken Biryani', 'Veg Biryani', 'Kurma', 'Raitha'],
-          dinner: ['Veg Macaroni Pasta', 'Ketchup', 'Flavoured Rice', 'Pickle', 'Sweet', 'Curd'],
-        },
-      ],
-    },
-    cardImage: '/images/suite-triple-desk.jpg',
-  },
-  'financial-district': {
-    id: 'financial-district',
-    slug: 'financial-district',
-    name: 'NestLife Financial District',
-    locality: 'Financial District',
+  }),
+  'financial-district': build('financial-district', {
     breadcrumbLabel: 'Co-living in Financial District',
-    audience: 'Men & Women',
-    address:
-      'Plot No. 22, Road No. 2A, Sai Signature Lane, behind WaveRock Building, Financial District, Nanakramguda, Hyderabad 500032',
-    phone: '7989405059',
     mapsLink: 'https://maps.app.goo.gl/aGN8YNHTGeWSMcim8',
     mapsEmbed: 'https://maps.google.com/maps?q=17.4180421,78.3493651&z=16&output=embed',
     badges: ['Preferred by working professionals', 'Zero brokerage'],
     ratingText: '4.9 ★ · 309 reviews',
-    photos: [
-      FD_PHOTOS.single1,
-      FD_PHOTOS.lobby,
-      FD_PHOTOS.double2,
-      FD_PHOTOS.view,
-      FD_PHOTOS.double1,
-      FD_PHOTOS.double3,
-      FD_PHOTOS.lift,
-      FD_PHOTOS.double5,
-      FD_PHOTOS.corridor,
-      FD_PHOTOS.dining,
-      FD_PHOTOS.laundry,
-      FD_PHOTOS.exterior,
-    ],
-    occupancies: [
-      {
-        id: 'single',
-        beds: 1,
-        label: 'Single Occupancy',
-        price: 25000,
-        note: 'Ideal for tech leads & couples',
-        photos: [FD_PHOTOS.single2],
-        features: ['Private furnished room', 'Split AC', 'Two-wheeler parking', '3 daily meals'],
-      },
-      {
-        id: 'double',
-        beds: 2,
-        label: 'Double Occupancy',
-        price: 13000,
-        note: 'Most popular',
-        photos: [
-          FD_PHOTOS.single1,
-          FD_PHOTOS.double5,
-          FD_PHOTOS.double2,
-          FD_PHOTOS.double1,
-          FD_PHOTOS.double3,
-          FD_PHOTOS.double4,
-          FD_PHOTOS.double6,
-        ],
-        features: ['Twin beds & wardrobe', 'AC / Non-AC', 'Attached washroom', '3 daily meals'],
-      },
-      // Triple sharing is not offered at Nanakramguda.
-    ],
     roomAmenities: ROOM_AMENITIES,
     services: SHARED_SERVICES,
     nearby: [
@@ -368,8 +230,7 @@ export const PROPERTIES: Record<BranchId, Property> = {
       'NestLife Financial District is a fully furnished co-living residence right behind the WaveRock building in Nanakramguda — a short walk from the offices of Amazon, Microsoft and ICICI.',
       'Every stay includes three home-style meals a day, high-speed Wi-Fi with power backup, daily housekeeping and 24×7 CCTV security. Pricing is transparent with zero brokerage.',
     ],
-    cardImage: '/images/fd/single-room-yellow.jpg',
-  },
+  }),
 };
 
 export const PROPERTY_LIST: Property[] = [PROPERTIES.gowlidoddi, PROPERTIES['financial-district']];
