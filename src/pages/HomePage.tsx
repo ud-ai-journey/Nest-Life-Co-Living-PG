@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BadgeCheck, Sparkles, UtensilsCrossed, Wifi } from 'lucide-react';
-import { PROPERTY_LIST } from '../data/nestlife';
+import { PROPERTY_LIST, formatINR, startingPrice } from '../data/nestlife';
 import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
 import { FloatingContact } from '../components/FloatingContact';
@@ -17,6 +17,7 @@ const PERKS = [
 ];
 
 export function HomePage() {
+  const lowestPrice = Math.min(...PROPERTY_LIST.map(startingPrice));
   const [callbackOpen, setCallbackOpen] = useState(false);
 
   useEffect(() => {
@@ -32,15 +33,27 @@ export function HomePage() {
       <SiteHeader current="home" onRequestCallback={() => setCallbackOpen(true)} />
 
       <main className="max-w-[1120px] mx-auto px-4 lg:px-6">
-        <section className="pt-10 sm:pt-14 pb-8">
-          <p className="text-[13px] font-semibold text-brand dark:text-[#6fd34f]">Co-living in Hyderabad</p>
-          <h1 className="mt-1.5 text-[34px] sm:text-[48px] font-bold leading-[1.05] max-w-3xl">
-            Fully furnished rooms near Hyderabad’s IT offices.
-          </h1>
-          <p className="mt-3 text-[17px] text-ink-2 dark:text-[#aeaeb2] max-w-2xl">
-            Two residences for working professionals in Gowlidoddi and Financial District. Meals, Wi-Fi and
-            housekeeping included.
+        <section className="pt-10 sm:pt-16 pb-10">
+          <p className="text-[13px] font-semibold text-brand dark:text-[#6fd34f]">
+            Co-living in Gowlidoddi &amp; Financial District
           </p>
+          <h1 className="mt-2 text-[31px] sm:text-[56px] font-bold leading-[1.03] tracking-[-0.03em] max-w-3xl">
+            A city for your ambition.
+            <br />
+            <span className="text-ink-3">A home for your heart.</span>
+          </h1>
+          <p className="mt-4 text-[17px] sm:text-[19px] leading-relaxed text-ink-2 dark:text-[#aeaeb2] max-w-2xl">
+            Furnished rooms near WaveRock, Q-City and Wipro Circle, with three home-cooked meals, fast Wi-Fi
+            and daily housekeeping included. From {formatINR(lowestPrice)} a month, zero brokerage.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <a href="#residences" className="mac-btn-primary !h-11 !px-5">
+              Explore residences
+            </a>
+            <button type="button" onClick={() => setCallbackOpen(true)} className="mac-btn !h-11 !px-5">
+              Request a Callback
+            </button>
+          </div>
         </section>
 
         <section id="residences" aria-labelledby="residences-title" className="scroll-mt-20">
