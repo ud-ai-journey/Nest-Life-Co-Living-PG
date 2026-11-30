@@ -38,9 +38,9 @@ export function HomePage() {
             Co-living in Gowlidoddi &amp; Financial District
           </p>
           <h1 className="mt-2 text-[31px] sm:text-[56px] font-bold leading-[1.03] tracking-[-0.03em] max-w-3xl">
-            Live minutes from work.
+            A city for your ambition.
             <br />
-            <span className="text-ink-3">Come home to dinner.</span>
+            <span className="text-ink-3">A home for your heart.</span>
           </h1>
           <p className="mt-4 text-[17px] sm:text-[19px] leading-relaxed text-ink-2 dark:text-[#aeaeb2] max-w-2xl">
             Furnished rooms near WaveRock, Q-City and Wipro Circle, with three home-cooked meals, fast Wi-Fi
