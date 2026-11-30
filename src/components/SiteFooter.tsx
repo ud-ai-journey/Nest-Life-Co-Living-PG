@@ -1,5 +1,10 @@
+import { ArrowUpRight } from 'lucide-react';
 import { PROPERTY_LIST } from '../data/nestlife';
-import { displayPhone, telHref } from '../lib/contact';
+import { displayPhone, telHref, whatsappHref } from '../lib/contact';
+import { WhatsAppIcon } from './Icons';
+
+const DESIGNER_PHONE = '9392837729';
+const DESIGNER_SITE = 'https://udayboya.com';
 import { NestLifeLogoBadge } from './NestLifeLogo';
 
 export function SiteFooter() {
@@ -41,10 +46,37 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <p className="max-w-[1320px] mx-auto px-4 lg:px-6 mt-8 text-[12px] text-ink-3">
-        © {new Date().getFullYear()} NestLife Co-Living, Hyderabad. Prices are starting rents; final rent varies by
-        occupancy and AC / Non-AC choice.
-      </p>
+      <div className="max-w-[1320px] mx-auto px-4 lg:px-6 mt-8 pt-5 border-t mac-hairline flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-[12px] text-ink-3 max-w-xl">
+          © {new Date().getFullYear()} NestLife Co-Living, Hyderabad. Prices are starting rents; final rent varies by
+          occupancy and AC / Non-AC choice.
+        </p>
+        {/* Designer credit: site link + one-tap WhatsApp. */}
+        <div className="inline-flex items-center self-start sm:self-auto sm:mr-20 rounded-full border mac-hairline bg-white/70 dark:bg-white/5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden">
+          <a
+            href={DESIGNER_SITE}
+            target="_blank"
+            rel="noopener"
+            className="group inline-flex items-center gap-1.5 pl-3.5 pr-3 h-9 text-[12px] text-ink-3 hover:text-ink dark:hover:text-white transition-colors"
+          >
+            <span className="tracking-wide">Designed by</span>
+            <span className="font-semibold text-ink dark:text-white">Uday</span>
+            <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:-translate-y-px group-hover:translate-x-px" />
+          </a>
+          <span className="w-px h-5 bg-black/10 dark:bg-white/15" aria-hidden />
+          <a
+            href={whatsappHref(DESIGNER_PHONE, 'Hi Uday, I saw the NestLife website and would like to talk about a website.')}
+            target="_blank"
+            rel="noopener"
+            aria-label="WhatsApp Uday"
+            title="WhatsApp Uday"
+            className="inline-flex items-center gap-1.5 px-3 h-9 text-[12px] font-medium text-[#1f9d55] hover:bg-[#25D366]/10 transition-colors"
+          >
+            <WhatsAppIcon className="w-3.5 h-3.5" />
+            <span>Chat</span>
+          </a>
+        </div>
+      </div>
     </footer>
   );
 }
