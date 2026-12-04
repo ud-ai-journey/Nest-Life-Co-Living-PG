@@ -49,7 +49,7 @@ export function PhotoCarousel({ photos, onOpen, overlay, className = 'aspect-[4/
             aria-label={`View photo: ${p.caption}`}
             tabIndex={i === index ? 0 : -1}
           >
-            <ResilientImage src={p.src} alt={p.alt} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-full object-cover" />
+            <ResilientImage src={p.src} alt={p.alt} loading={i === 0 ? 'eager' : 'lazy'} priority={i === 0} sizes="(min-width:1024px) 760px, 100vw" className="w-full h-full object-cover" />
           </button>
         ))}
       </div>

@@ -13,6 +13,7 @@ import {
   homePrerender,
   llmsFullTxt,
   llmsTxt,
+  preloadImages,
   robotsTxt,
   sitemapXml,
   type SeoCtx,
@@ -67,7 +68,7 @@ export default defineConfig(() => {
         transformIndexHtml(html: string): string {
           const ctx = seoCtx();
           return fill(analyticsTag(html, ctx.site.analyticsId), {
-            head: headExtras(`${ORIGIN}/`),
+            head: headExtras(`${ORIGIN}/`, undefined, preloadImages(ctx, ['gowlidoddi', 'financial-district'], false)),
             ld: homeJsonLd(ctx),
             root: homePrerender(ctx),
           })
@@ -134,7 +135,7 @@ export default defineConfig(() => {
             html = setMeta(html, 'name', 'twitter:image', image);
             html = setMeta(html, 'name', 'twitter:image:alt', `${p.name} room`);
             html = fill(html, {
-              head: headExtras(url, p),
+              head: headExtras(url, p, preloadImages(ctx, [p.id], true)),
               ld: branchJsonLd(p, ctx),
               root: branchPrerender(p, ctx),
             });

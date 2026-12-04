@@ -153,7 +153,9 @@ export function branchJsonLd(b: BranchInfo, ctx: SeoCtx): string {
   });
 }
 
-const FACTS_STYLE = 'font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px 20px;line-height:1.55;color:#1d1d1f';
+// Same content the page shows, kept in the HTML for crawlers and screen readers but not painted,
+// so visitors never see an unstyled text flash before the real page appears.
+const FACTS_STYLE = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
 
 /** Readable HTML placed inside #root; React replaces it on load. Also serves non-JS crawlers. */
 function renderFaqs(faqs: Faq[]) {
@@ -266,9 +268,22 @@ ${bf(b, ctx.content[b.id]).map((f) => `Q: ${f.q}\nA: ${f.a}`).join('\n\n')}
   return parts.join('\n');
 }
 
+/** Starts downloading the first photo(s) while the JavaScript is still loading. */
+export function preloadImages(ctx: SeoCtx, ids: BranchId[], big: boolean): string {
+  return ids
+    .map((id) => {
+      const src = ctx.content[id].photos[0].src;
+      const small = src.replace(/^\/photos\//, '/photos/w800/');
+      const sizes = big ? '(min-width:1024px) 760px, 100vw' : '(min-width:768px) 540px, 100vw';
+      return `<link rel="preload" as="image" href="${esc(small)}" imagesrcset="${esc(small)} 800w, ${esc(src)} 1800w" imagesizes="${sizes}" fetchpriority="high" />`;
+    })
+    .join('\n    ');
+}
+
 /** Per-page head tags that vary by route: canonical + geo meta. */
-export function headExtras(url: string, b?: BranchInfo): string {
+export function headExtras(url: string, b?: BranchInfo, preload = ''): string {
   return [
+    preload,
     `<link rel="canonical" href="${esc(url)}" />`,
     b ? `<meta name="geo.region" content="IN-TG" /><meta name="geo.placename" content="${esc(b.area)}" /><meta name="geo.position" content="${b.lat};${b.lng}" /><meta name="ICBM" content="${b.lat}, ${b.lng}" />` : '',
   ].join('\n    ');

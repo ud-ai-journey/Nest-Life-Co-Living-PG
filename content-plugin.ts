@@ -237,7 +237,8 @@ export function nestlifeContent(): Plugin {
       s.watcher.on('change', reload).on('add', reload).on('unlink', reload);
       // Serve /photos/... straight from content/photos in dev.
       s.middlewares.use('/photos', (req, res, next) => {
-        const rel = decodeURIComponent((req.url ?? '').split('?')[0]);
+        // /photos/w800/... is the small copy; in dev it is just the original.
+        const rel = decodeURIComponent((req.url ?? '').split('?')[0]).replace(/^\/w800\//, '/');
         const file = path.join(PHOTO_DIR, rel);
         if (!file.startsWith(PHOTO_DIR) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next();
         res.setHeader('Content-Type', MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream');
@@ -261,6 +262,11 @@ export function nestlifeContent(): Plugin {
             const ext = path.extname(file).toLowerCase();
             const out = ext === '.png' ? img.png({ compressionLevel: 9 }) : ext === '.webp' ? img.webp({ quality: 80 }) : img.jpeg({ quality: 80, mozjpeg: true });
             await out.toFile(path.join(outDir, file));
+            // Small copy for cards and phones (about a quarter of the bytes).
+            const smallDir = path.join(outRoot, 'w800', branch, folder);
+            fs.mkdirSync(smallDir, { recursive: true });
+            const small = sharp(path.join(dir, file)).rotate().resize({ width: 800, withoutEnlargement: true });
+            await (ext === '.png' ? small.png({ compressionLevel: 9 }) : ext === '.webp' ? small.webp({ quality: 75 }) : small.jpeg({ quality: 75, mozjpeg: true })).toFile(path.join(smallDir, file));
           }
         }
       }

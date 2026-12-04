@@ -14,6 +14,8 @@ export function PropertyCard({ property }: { property: Property }) {
         <ResilientImage
           src={property.cardImage}
           alt={property.name}
+          sizes="(min-width:768px) 540px, 100vw"
+          priority
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 to-transparent" />

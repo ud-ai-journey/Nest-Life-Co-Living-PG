@@ -4,6 +4,7 @@ import { NestLifeLogoBadge } from '../components/NestLifeLogo';
 import { BRANCH_INFO, type BranchId } from '../data/branchInfo';
 import { Repo, friendlyError, type Change, type TreeEntry } from '../lib/github';
 import { resizeForWeb } from '../lib/imageResize';
+import { smallSrc } from '../lib/photoSrc';
 import { IMAGE_EXT, buildPhotoName, parsePhotoName } from '../lib/photoNames';
 import {
   DAYS,
@@ -357,7 +358,7 @@ function IconBtn({ label, disabled, onClick, children }: { label: string; disabl
 
 /** Live-site copy if it exists; otherwise (not deployed yet) the file straight from GitHub. */
 function Thumb({ repo, item, branch }: { repo: Repo; item: PhotoItem; branch: BranchId }) {
-  const live = `/photos/${branch}/${item.folder}/${encodeURIComponent(item.file)}`;
+  const live = smallSrc(`/photos/${branch}/${item.folder}/${encodeURIComponent(item.file)}`);
   const [src, setSrc] = useState(live);
   useEffect(() => setSrc(live), [live]);
   return (

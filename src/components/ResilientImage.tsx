@@ -1,11 +1,16 @@
 import { useState } from 'react';
 import { Building2 } from 'lucide-react';
+import { photoSrcSet } from '../lib/photoSrc';
 
 interface ResilientImageProps {
   src: string;
   alt: string;
   className?: string;
   loading?: 'lazy' | 'eager';
+  /** Tells the browser how wide the image is shown, so phones fetch the small copy. */
+  sizes?: string;
+  /** The first image on the page: fetch before everything else. */
+  priority?: boolean;
 }
 
 export function ResilientImage({
@@ -13,6 +18,8 @@ export function ResilientImage({
   alt,
   className = '',
   loading = 'lazy',
+  sizes = '100vw',
+  priority,
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -35,7 +42,11 @@ export function ResilientImage({
     <img
       src={src}
       alt={alt}
-      loading={loading}
+      srcSet={photoSrcSet(src)}
+      sizes={photoSrcSet(src) ? sizes : undefined}
+      loading={priority ? 'eager' : loading}
+      fetchPriority={priority ? 'high' : undefined}
+      decoding={priority ? 'sync' : 'async'}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}
