@@ -1,6 +1,7 @@
 # Updating the NestLife website
 
-Everything in this folder can be changed right here on GitHub, with no coding.
+**Easiest way: open `/admin` on your phone** (nestlifecoliving.com/admin) to change photos, rent, phone, menu and social links.
+Everything in this folder can also be changed right here on GitHub, with no coding.
 After each change the website updates by itself in about **2 minutes**.
 
 | I want to…                         | Open                                   |
@@ -8,6 +9,7 @@ After each change the website updates by itself in about **2 minutes**.
 | Change a price or phone number     | `gowlidoddi.yaml` or `financial-district.yaml` |
 | Change the Gowlidoddi food menu    | `gowlidoddi.yaml`                      |
 | Add, remove or reorder photos      | the `photos` folder                    |
+| Add Instagram / Google review links | `site.yaml`                           |
 
 ---
 

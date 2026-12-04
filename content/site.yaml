@@ -1,0 +1,21 @@
+# ─────────────────────────────────────────────────────────────
+#  NestLife — social media and Google links
+#
+#  Paste the full link after each colon ( : ).
+#  Leave a line empty to hide it. Filled links appear in the website
+#  footer and help Google connect the website to your profiles.
+#  After you save, the website updates in about 2 minutes.
+# ─────────────────────────────────────────────────────────────
+
+socials:
+  instagram:
+  facebook:
+  youtube:
+  whatsapp-channel:
+  linkedin:
+
+# Google Business Profile, one per branch.
+# "reviews" = the "Write a review" link (Google Business → Get more reviews → Share review form).
+google:
+  gowlidoddi-reviews:
+  financial-district-reviews:

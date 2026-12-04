@@ -1,7 +1,7 @@
 import CONTENT from 'virtual:nestlife-content';
-import { BRANCH_INFO, type BranchId, type BranchInfo } from './branchInfo';
+import { BRANCH_INFO, type Amenity, type AmenityIcon, type BranchId, type NearbyPlace } from './branchInfo';
 
-export type { BranchId };
+export type { Amenity, AmenityIcon, BranchId, NearbyPlace };
 
 export interface Photo {
   src: string;
@@ -21,33 +21,6 @@ export interface Occupancy {
   note?: string;
   photos: Photo[];
   features: string[];
-}
-
-export interface Amenity {
-  icon: AmenityIcon;
-  label: string;
-}
-
-export type AmenityIcon =
-  | 'ac'
-  | 'washroom'
-  | 'desk'
-  | 'wardrobe'
-  | 'meals'
-  | 'wifi'
-  | 'housekeeping'
-  | 'laundry'
-  | 'power'
-  | 'cctv'
-  | 'lift'
-  | 'kitchen'
-  | 'parking'
-  | 'game'
-  | 'worktable';
-
-export interface NearbyPlace {
-  name: string;
-  distance?: string;
 }
 
 export interface FoodMenuDay {
@@ -154,29 +127,10 @@ function foodMenuFor(id: BranchId): FoodMenu | undefined {
   return { timings: c.mealTimings, days: c.menu };
 }
 
-const SHARED_SERVICES: Amenity[] = [
-  { icon: 'meals', label: '3 Daily Meals' },
-  { icon: 'wifi', label: 'High-Speed Wi-Fi' },
-  { icon: 'housekeeping', label: 'Daily Housekeeping' },
-  { icon: 'laundry', label: 'Washing Machine' },
-  { icon: 'power', label: 'Power Backup' },
-  { icon: 'cctv', label: '24×7 CCTV Security' },
-  { icon: 'lift', label: 'Lift Access' },
-  { icon: 'kitchen', label: 'Self-Cooking Kitchen' },
-];
-
-const ROOM_AMENITIES: Amenity[] = [
-  { icon: 'ac', label: 'AC & Non-AC Rooms' },
-  { icon: 'washroom', label: 'Attached Washroom with Geyser' },
-  { icon: 'desk', label: 'Study / WFH Desk' },
-  { icon: 'wardrobe', label: 'Personal Wardrobe' },
-];
-
-function build(id: BranchId, rest: Omit<Property, keyof BranchInfo | 'phone' | 'photos' | 'occupancies' | 'foodMenu' | 'cardImage'>): Property {
+function build(id: BranchId): Property {
   const photos = photosFor(id);
   return {
     ...BRANCH_INFO[id],
-    ...rest,
     phone: CONTENT[id].phone,
     photos,
     occupancies: occupanciesFor(id),
@@ -186,51 +140,8 @@ function build(id: BranchId, rest: Omit<Property, keyof BranchInfo | 'phone' | '
 }
 
 export const PROPERTIES: Record<BranchId, Property> = {
-  gowlidoddi: build('gowlidoddi', {
-    breadcrumbLabel: 'Co-living in Gowlidoddi',
-    mapsLink: 'https://maps.app.goo.gl/MAxwq6qDgBYmaPs38',
-    mapsEmbed: 'https://maps.google.com/maps?q=17.4260465,78.3246936&z=16&output=embed',
-    badges: ['Preferred by working professionals', 'Zero brokerage'],
-    roomAmenities: ROOM_AMENITIES,
-    services: [
-      ...SHARED_SERVICES,
-      { icon: 'worktable', label: 'Work Tables' },
-      { icon: 'game', label: 'Game Zone' },
-      { icon: 'parking', label: 'Two-Wheeler Parking' },
-    ],
-    nearby: [
-      { name: 'Q-City', distance: '5 min' },
-      { name: 'Wipro Circle', distance: '5 min' },
-      { name: 'Gachibowli' },
-      { name: 'Outer Ring Road' },
-      { name: 'Supermarkets & cafés on Gowlidoddi Road' },
-    ],
-    description: [
-      'NestLife Gowlidoddi is a fully furnished co-living residence for working professionals, minutes from Q-City and Wipro Circle.',
-      'Every stay includes three home-style North & South Indian meals a day, high-speed Wi-Fi, daily housekeeping and a self-cooking kitchen. Pricing is transparent with zero brokerage.',
-    ],
-  }),
-  'financial-district': build('financial-district', {
-    breadcrumbLabel: 'Co-living in Financial District',
-    mapsLink: 'https://maps.app.goo.gl/aGN8YNHTGeWSMcim8',
-    mapsEmbed: 'https://maps.google.com/maps?q=17.4180421,78.3493651&z=16&output=embed',
-    badges: ['Preferred by working professionals', 'Zero brokerage'],
-    ratingText: '4.9 ★ · 309 reviews',
-    roomAmenities: ROOM_AMENITIES,
-    services: SHARED_SERVICES,
-    nearby: [
-      { name: 'WaveRock SEZ', distance: '6 min walk' },
-      { name: 'Amazon' },
-      { name: 'Microsoft' },
-      { name: 'ICICI Towers' },
-      { name: 'Infosys & Wipro' },
-      { name: 'The Shri Ram Universal School' },
-    ],
-    description: [
-      'NestLife Financial District is a fully furnished co-living residence right behind the WaveRock building in Nanakramguda — a short walk from the offices of Amazon, Microsoft and ICICI.',
-      'Every stay includes three home-style meals a day, high-speed Wi-Fi with power backup, daily housekeeping and 24×7 CCTV security. Pricing is transparent with zero brokerage.',
-    ],
-  }),
+  gowlidoddi: build('gowlidoddi'),
+  'financial-district': build('financial-district'),
 };
 
 export const PROPERTY_LIST: Property[] = [PROPERTIES.gowlidoddi, PROPERTIES['financial-district']];

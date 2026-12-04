@@ -4,4 +4,5 @@ declare module 'virtual:nestlife-content' {
     import('../content-plugin').BranchContent
   >;
   export default content;
+  export const site: import('../content-plugin').SiteContent;
 }

@@ -44,6 +44,13 @@ export interface BranchContent {
   photos: ContentPhoto[];
 }
 
+export interface SiteContent {
+  socials: Partial<Record<(typeof SOCIAL_KEYS)[number], string>>;
+  reviews: Partial<Record<ContentBranchId, string>>;
+}
+
+const SOCIAL_KEYS = ['instagram', 'facebook', 'youtube', 'whatsapp-channel', 'linkedin'] as const;
+
 class ContentError extends Error {}
 
 function fail(file: string, msg: string): never {
@@ -162,6 +169,37 @@ export function loadBranch(branch: ContentBranchId, warn: (m: string) => void = 
   return { phone, prices, mealTimings, menu, photos };
 }
 
+function toUrl(file: string, key: string, v: unknown): string | undefined {
+  const raw = String(v ?? '').trim();
+  if (!raw) return undefined;
+  if (!/^https?:\/\/[^\s]+\.[^\s]+$/i.test(raw)) {
+    fail(file, `"${key}" should be a full link starting with https://, but it says "${raw}".`);
+  }
+  return raw;
+}
+
+export function loadSite(): SiteContent {
+  const file = 'site.yaml';
+  const full = path.join(CONTENT_DIR, file);
+  const site: SiteContent = { socials: {}, reviews: {} };
+  if (!fs.existsSync(full)) return site;
+  let data: Record<string, any>;
+  try {
+    data = YAML.parse(fs.readFileSync(full, 'utf8')) ?? {};
+  } catch (e) {
+    fail(file, `The file could not be read: ${(e as Error).message.split('\n')[0]}`);
+  }
+  for (const k of SOCIAL_KEYS) {
+    const u = toUrl(file, k, data.socials?.[k]);
+    if (u) site.socials[k] = u;
+  }
+  for (const b of BRANCH_IDS) {
+    const u = toUrl(file, `${b}-reviews`, data.google?.[`${b}-reviews`]);
+    if (u) site.reviews[b] = u;
+  }
+  return site;
+}
+
 export function loadAllContent(warn?: (m: string) => void): Record<ContentBranchId, BranchContent> {
   return Object.fromEntries(BRANCH_IDS.map((b) => [b, loadBranch(b, warn)])) as Record<ContentBranchId, BranchContent>;
 }
@@ -178,7 +216,7 @@ export function nestlifeContent(): Plugin {
     load(id) {
       if (id !== RESOLVED_ID) return;
       const data = loadAllContent((m) => this.warn(m));
-      return `export default ${JSON.stringify(data)};`;
+      return `export default ${JSON.stringify(data)};\nexport const site = ${JSON.stringify(loadSite())};`;
     },
     configureServer(s) {
       server = s;

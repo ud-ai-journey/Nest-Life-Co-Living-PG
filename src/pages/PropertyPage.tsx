@@ -25,6 +25,7 @@ import { ScheduleVisitForm } from '../components/ScheduleVisitForm';
 import { Modal } from '../components/Modal';
 import { FoodMenuSection } from '../components/FoodMenuSection';
 import { Feedback } from '../components/Feedback';
+import { FaqSection } from '../components/FaqSection';
 import { PropertyCard } from '../components/PropertyCard';
 import { AmenityTile, GlyphTile, bedsLabel } from '../components/Icons';
 
@@ -346,6 +347,10 @@ export function PropertyPage({ property }: { property: Property }) {
 
           <Section id="feedback" title="Feedback" subtitle="What our residents say">
             <Feedback branch={property.id} />
+          </Section>
+
+          <Section title="Frequently asked questions">
+            <FaqSection branch={property.id} />
           </Section>
 
           <Section title="Also by NestLife">

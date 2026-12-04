@@ -3,8 +3,31 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
-import {loadAllContent, nestlifeContent} from './content-plugin';
+import {loadAllContent, loadSite, nestlifeContent} from './content-plugin';
+import {
+  ORIGIN,
+  branchJsonLd,
+  branchPrerender,
+  headExtras,
+  homeJsonLd,
+  homePrerender,
+  llmsFullTxt,
+  llmsTxt,
+  robotsTxt,
+  sitemapXml,
+  type SeoCtx,
+} from './seo';
+import {GITHUB_REPO} from './src/data/site';
 import {BRANCH_INFO} from './src/data/branchInfo';
+
+const seoCtx = (): SeoCtx => ({ content: loadAllContent(() => {}), site: loadSite(), origin: ORIGIN });
+
+/** Fills the <!--seo:x--> slots in index.html (replaces any previous fill). */
+function fill(html: string, v: { head: string; ld: string; root: string }): string {
+  const slot = (h: string, name: string, val: string) =>
+    h.replace(new RegExp(`<!--seo:${name}-->[\\s\\S]*?<!--/seo:${name}-->`), () => `<!--seo:${name}-->${val}<!--/seo:${name}-->`);
+  return slot(slot(slot(html, 'head', v.head), 'ld', v.ld), 'root', v.root);
+}
 
 export default defineConfig(() => {
   return {
@@ -33,21 +56,29 @@ export default defineConfig(() => {
       {
         name: 'resolve-social-meta-origin',
         transformIndexHtml(html: string): string {
-          const rawUrl =
-            process.env.APP_URL ||
-            (process.env.VERCEL_PROJECT_PRODUCTION_URL
-              ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-              : process.env.VERCEL_URL
-                ? `https://${process.env.VERCEL_URL}`
-                : '');
-          const siteOrigin = rawUrl.replace(/\/+$/, '');
-          const ogImageUrl = siteOrigin
-            ? `${siteOrigin}/images/og-share.jpg`
-            : '/images/og-share.jpg';
-          const ogPageUrl = siteOrigin ? `${siteOrigin}/` : '/';
-          return html
-            .replace(/__OG_IMAGE_URL__/g, ogImageUrl)
-            .replace(/__OG_PAGE_URL__/g, ogPageUrl);
+          const ctx = seoCtx();
+          return fill(html, {
+            head: headExtras(`${ORIGIN}/`),
+            ld: homeJsonLd(ctx),
+            root: homePrerender(ctx),
+          })
+            .replace(/__OG_IMAGE_URL__/g, `${ORIGIN}/images/og-share.jpg`)
+            .replace(/__OG_PAGE_URL__/g, `${ORIGIN}/`);
+        },
+      },
+      // robots.txt, sitemap.xml, llms.txt, llms-full.txt (built from content/).
+      {
+        name: 'seo-files',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) return;
+          const distDir = path.resolve(__dirname, 'dist');
+          if (!fs.existsSync(distDir)) return;
+          const ctx = seoCtx();
+          fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt());
+          fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml(ctx));
+          fs.writeFileSync(path.join(distDir, 'llms.txt'), llmsTxt(ctx));
+          fs.writeFileSync(path.join(distDir, 'llms-full.txt'), llmsFullTxt(ctx));
         },
       },
       // Writes dist/<slug>.html per property with its own title, share
@@ -63,14 +94,8 @@ export default defineConfig(() => {
           const indexPath = path.join(distDir, 'index.html');
           if (!fs.existsSync(indexPath)) return;
           const base = fs.readFileSync(indexPath, 'utf8');
-          const rawUrl =
-            process.env.APP_URL ||
-            (process.env.VERCEL_PROJECT_PRODUCTION_URL
-              ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-              : process.env.VERCEL_URL
-                ? `https://${process.env.VERCEL_URL}`
-                : '');
-          const origin = rawUrl.replace(/\/+$/, '');
+          const origin = ORIGIN;
+          const ctx = seoCtx();
           const esc = (s: string) =>
             s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
           const setMeta = (html: string, attr: 'name' | 'property', key: string, value: string) =>
@@ -99,12 +124,21 @@ export default defineConfig(() => {
             html = setMeta(html, 'name', 'twitter:description', desc);
             html = setMeta(html, 'name', 'twitter:image', image);
             html = setMeta(html, 'name', 'twitter:image:alt', `${p.name} room`);
+            html = fill(html, {
+              head: headExtras(url, p),
+              ld: branchJsonLd(p, ctx),
+              root: branchPrerender(p, ctx),
+            });
             // Served at /<slug> via `cleanUrls` in vercel.json.
             fs.writeFileSync(path.join(distDir, `${p.slug}.html`), html);
           }
         },
       },
     ],
+    define: {
+      __SITE_ORIGIN__: JSON.stringify(ORIGIN),
+      __GITHUB_REPO__: JSON.stringify(GITHUB_REPO),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

@@ -1,0 +1,63 @@
+# NestLife launch checklist (for Uday)
+
+What the code already does is at the bottom. This list is what **you** do outside the code.
+
+## 1. Domain: nestlifecoliving.com → Vercel
+1. Vercel → project → Settings → Domains → add `nestlifecoliving.com` and `www.nestlifecoliving.com`.
+2. Set `www` to redirect to the bare domain (or the reverse, but the site's canonical address is **https://nestlifecoliving.com**).
+3. Point DNS where the domain is registered, as Vercel shows.
+4. Everything (canonical links, sitemap, structured data, QR code) already uses `https://nestlifecoliving.com`. To change it later, edit `src/data/site.ts`.
+
+The QR code and NFC tag are only as permanent as the domain: **keep the domain on auto-renew**.
+
+## 2. Admin panel key (once, on the owner's phone)
+The admin page is `https://nestlifecoliving.com/admin`. It saves changes to GitHub, and Vercel redeploys in ~2 minutes.
+
+1. On GitHub (the account that owns the repo): Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
+2. Repository access: **Only select repositories** → `Nest-Life-Co-Living-PG`.
+3. Permissions → Repository permissions → **Contents: Read and write** (nothing else).
+4. Expiration: the longest allowed (note the date in your calendar; the admin shows "key was not accepted" when it expires).
+5. Open `/admin` on the owner's phone, paste the key, sign in. Then Share → **Add to Home Screen** so it opens like an app.
+6. The key lives only in that phone's browser. To revoke: delete the token on GitHub.
+
+Owner can: add/delete/reorder/caption photos, change rent and phone, edit the weekly menu and timings, paste social and Google links.
+
+## 3. NFC sticker
+In NFC Tools → Write → Add a record → **URL/URI** → `https://nestlifecoliving.com/?utm_source=nfc&utm_medium=sticker` → Write. (The `utm` part is invisible to visitors and lets Google Analytics show how many came from the sticker once analytics is added.) Optionally Other → Lock tag after testing on an iPhone and an Android.
+
+## 4. Lifetime QR code with logo
+`https://nestlifecoliving.com/qr`: pick both branches / Gowlidoddi / Financial District → PNG for phones, SVG for banners and flex printing, or **Print poster**.
+- It is generated in the browser, no third-party QR service, no expiry, no subscription.
+- Encodes the site link with `?utm_source=qr`. Print at least 3 cm wide; always test-scan the printed proof.
+
+## 5. Google Business Profile ("Google portfolio")
+One profile per branch (two). For each:
+1. business.google.com → add business → exact name (`NestLife Gowlidoddi`, `NestLife Financial District`) → location marker on the building → verify (video/phone).
+2. Category: search the category list for a paying-guest / co-living / hostel type that fits.
+3. **Phone number and address must match the website exactly** (see the footer / `content/*.yaml`).
+4. Website: `https://nestlifecoliving.com/gowlidoddi?utm_source=google&utm_medium=gbp` (and `/financial-district?...`).
+5. Add 10+ real photos (same ones as the site), description, hours, amenities.
+6. Get the "Share review form" link → paste into **Admin → Links** (shows "Review … on Google" in the footer and in the site's structured data).
+7. Ask existing residents to post reviews; reply to every review.
+
+## 6. Social accounts
+Use one handle everywhere (e.g. `nestlifecoliving`), the logo as the profile photo, the website in the bio. Paste each link into **Admin → Links**; they appear in the footer and are added to the site's `sameAs` structured data, which helps Google and AI assistants tie the profiles to the business.
+
+## 7. Search engines (after the domain is live)
+1. Google Search Console → add `https://nestlifecoliving.com` (domain property via DNS) → **Sitemaps** → submit `sitemap.xml`.
+2. Bing Webmaster Tools → import from Search Console (this also feeds ChatGPT search and Copilot).
+3. Request indexing for `/`, `/gowlidoddi`, `/financial-district`.
+
+## 8. Reels (in 2 days)
+Needs: the best photos per branch, 2–3 short voiceovers. Post on Instagram + YouTube Shorts, link the profiles in Admin → Links. A reels section on the site can be added once they exist.
+
+---
+
+## What is already built
+- **SEO:** unique title/description per page, canonical URLs, Open Graph/Twitter cards, `sitemap.xml` (with photo entries), `robots.txt`, geo meta tags.
+- **Structured data (JSON-LD):** Organization, WebSite, LodgingBusiness per branch (address, geo, phone, rent per room type, amenities, photos), BreadcrumbList, FAQPage, social/Google `sameAs`.
+- **Prerendered content:** each page ships readable HTML (headings, prices, address, FAQ) so crawlers that don't run JavaScript still see everything.
+- **AEO:** a visible FAQ on every page in the questions people ask assistants (price, what's included, nearest to which office, visits). Answers are generated from the same data as the page so they never go stale.
+- **GEO:** `llms.txt` and `llms-full.txt` (prices, amenities, menu, FAQs), and `robots.txt` that explicitly allows GPTBot, ClaudeBot, PerplexityBot, Google-Extended and others.
+- All of the above rebuild from `content/` on each deploy, so a price change in Admin updates the SEO files too.
+- `/admin` and `/qr` are hidden from search (robots + `X-Robots-Tag`).

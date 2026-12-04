@@ -1,4 +1,5 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Facebook, Instagram, Linkedin, Youtube, Star, type LucideIcon } from 'lucide-react';
+import { site } from 'virtual:nestlife-content';
 import { PROPERTY_LIST } from '../data/nestlife';
 import { displayPhone, telHref, whatsappHref } from '../lib/contact';
 import { WhatsAppIcon } from './Icons';
@@ -7,7 +8,17 @@ const DESIGNER_PHONE = '9392837729';
 const DESIGNER_SITE = 'https://udayboya.com';
 import { NestLifeLogoBadge } from './NestLifeLogo';
 
+const SOCIALS: { key: keyof typeof site.socials; label: string; Icon: LucideIcon }[] = [
+  { key: 'instagram', label: 'Instagram', Icon: Instagram },
+  { key: 'facebook', label: 'Facebook', Icon: Facebook },
+  { key: 'youtube', label: 'YouTube', Icon: Youtube },
+  { key: 'linkedin', label: 'LinkedIn', Icon: Linkedin },
+];
+
 export function SiteFooter() {
+  const socials = SOCIALS.filter((s) => site.socials[s.key]);
+  const wa = site.socials['whatsapp-channel'];
+  const reviews = PROPERTY_LIST.filter((p) => site.reviews[p.id]);
   return (
     <footer className="border-t mac-hairline mt-10 pt-8 pb-28 lg:pb-10 text-[13px] text-ink-2 dark:text-[#aeaeb2]">
       <div className="max-w-[1320px] mx-auto px-4 lg:px-6 grid gap-8 sm:grid-cols-3">
@@ -19,6 +30,24 @@ export function SiteFooter() {
             </p>
             <p className="text-[13px] font-medium text-ink-2 dark:text-[#aeaeb2]">Co-Living · Hyderabad</p>
             <p className="mt-2 max-w-xs">Fully furnished co-living for working professionals in Hyderabad.</p>
+            {(socials.length > 0 || wa) && (
+              <ul className="mt-3 flex flex-wrap gap-2" aria-label="NestLife on social media">
+                {socials.map(({ key, label, Icon }) => (
+                  <li key={key}>
+                    <a href={site.socials[key]} target="_blank" rel="noopener me" aria-label={`NestLife on ${label}`} title={label} className="mac-icon-btn">
+                      <Icon className="w-[18px] h-[18px]" />
+                    </a>
+                  </li>
+                ))}
+                {wa && (
+                  <li>
+                    <a href={wa} target="_blank" rel="noopener me" aria-label="NestLife WhatsApp channel" title="WhatsApp channel" className="mac-icon-btn">
+                      <WhatsAppIcon className="w-[18px] h-[18px]" />
+                    </a>
+                  </li>
+                )}
+              </ul>
+            )}
           </div>
         </div>
         <div>
@@ -44,6 +73,17 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
+          {reviews.length > 0 && (
+            <ul className="mt-3 space-y-1.5">
+              {reviews.map((p) => (
+                <li key={p.id}>
+                  <a href={site.reviews[p.id]} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 hover:text-ink dark:hover:text-white">
+                    <Star className="w-3.5 h-3.5 text-[#ff9f0a]" /> Review {p.locality} on Google
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
       <div className="max-w-[1320px] mx-auto px-4 lg:px-6 mt-8 pt-5 border-t mac-hairline flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
