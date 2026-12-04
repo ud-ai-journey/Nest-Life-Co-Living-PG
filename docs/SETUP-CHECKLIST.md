@@ -48,6 +48,9 @@ Use one handle everywhere (e.g. `nestlifecoliving`), the logo as the profile pho
 2. Bing Webmaster Tools → import from Search Console (this also feeds ChatGPT search and Copilot).
 3. Request indexing for `/`, `/gowlidoddi`, `/financial-district`.
 
+## 7b. Analytics (optional)
+Create a Google Analytics 4 property for the domain, copy the **Measurement ID** (`G-…`) and paste it in **Admin → Links → Google Analytics ID**. Tracking switches on after the next deploy (empty = off). Visits from the QR (`utm_source=qr`), NFC sticker (`nfc`) and Google profile (`google`) then show up by source.
+
 ## 8. Reels (in 2 days)
 Needs: the best photos per branch, 2–3 short voiceovers. Post on Instagram + YouTube Shorts, link the profiles in Admin → Links. A reels section on the site can be added once they exist.
 

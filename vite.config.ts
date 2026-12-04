@@ -29,6 +29,15 @@ function fill(html: string, v: { head: string; ld: string; root: string }): stri
   return slot(slot(slot(html, 'head', v.head), 'ld', v.ld), 'root', v.root);
 }
 
+/** Adds Google Analytics only when an id is set in content/site.yaml. */
+function analyticsTag(html: string, id?: string): string {
+  if (!id) return html;
+  const tag =
+    `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>\n    ` +
+    `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${id}');</script>`;
+  return html.replace('</head>', `    ${tag}\n  </head>`);
+}
+
 export default defineConfig(() => {
   return {
     plugins: [
@@ -57,7 +66,7 @@ export default defineConfig(() => {
         name: 'resolve-social-meta-origin',
         transformIndexHtml(html: string): string {
           const ctx = seoCtx();
-          return fill(html, {
+          return fill(analyticsTag(html, ctx.site.analyticsId), {
             head: headExtras(`${ORIGIN}/`),
             ld: homeJsonLd(ctx),
             root: homePrerender(ctx),

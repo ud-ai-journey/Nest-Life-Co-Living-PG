@@ -81,6 +81,7 @@ export const SOCIAL_FIELDS = [
   { path: ['socials', 'youtube'], label: 'YouTube', placeholder: 'https://youtube.com/@…' },
   { path: ['socials', 'whatsapp-channel'], label: 'WhatsApp channel', placeholder: 'https://whatsapp.com/channel/…' },
   { path: ['socials', 'linkedin'], label: 'LinkedIn', placeholder: 'https://linkedin.com/company/…' },
+  { path: ['analytics', 'google-id'], label: 'Google Analytics ID', placeholder: 'G-AB12CD34EF' },
   { path: ['google', 'gowlidoddi-reviews'], label: 'Google reviews: Gowlidoddi', placeholder: 'https://g.page/r/…/review' },
   { path: ['google', 'financial-district-reviews'], label: 'Google reviews: Financial District', placeholder: 'https://g.page/r/…/review' },
 ] as const;
@@ -95,6 +96,10 @@ export function readSite(text: string): Record<string, string> {
 export function validateSite(v: Record<string, string>): string | null {
   for (const f of SOCIAL_FIELDS) {
     const x = v[fieldKey(f.path)].trim();
+    if (f.path[0] === 'analytics') {
+      if (x && !/^G-[A-Za-z0-9]{6,12}$/.test(x)) return `${f.label}: should look like G-AB12CD34EF`;
+      continue;
+    }
     if (x && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(x)) return `${f.label}: paste the full link starting with https://`;
   }
   return null;

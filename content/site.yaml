@@ -19,3 +19,8 @@ socials:
 google:
   gowlidoddi-reviews:
   financial-district-reviews:
+
+# Google Analytics 4 "Measurement ID" (looks like G-AB12CD34EF). Leave empty to switch tracking off.
+# With it on, you can see how many visitors came from the QR code, NFC sticker and Google profile.
+analytics:
+  google-id:

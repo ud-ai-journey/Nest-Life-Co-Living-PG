@@ -47,6 +47,8 @@ export interface BranchContent {
 export interface SiteContent {
   socials: Partial<Record<(typeof SOCIAL_KEYS)[number], string>>;
   reviews: Partial<Record<ContentBranchId, string>>;
+  /** GA4 measurement id, e.g. G-AB12CD34EF. Empty = no tracking. */
+  analyticsId?: string;
 }
 
 const SOCIAL_KEYS = ['instagram', 'facebook', 'youtube', 'whatsapp-channel', 'linkedin'] as const;
@@ -196,6 +198,11 @@ export function loadSite(): SiteContent {
   for (const b of BRANCH_IDS) {
     const u = toUrl(file, `${b}-reviews`, data.google?.[`${b}-reviews`]);
     if (u) site.reviews[b] = u;
+  }
+  const gid = String(data.analytics?.['google-id'] ?? '').trim();
+  if (gid) {
+    if (!/^G-[A-Z0-9]{6,12}$/i.test(gid)) fail(file, `"google-id" should look like G-AB12CD34EF, but it says "${gid}".`);
+    site.analyticsId = gid.toUpperCase();
   }
   return site;
 }
