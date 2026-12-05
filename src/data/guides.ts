@@ -9,10 +9,18 @@
 import { BRANCH_INFO, type BranchId } from './branchInfo';
 import { ROOM_LABELS, inr, lowest, phoneShow, roomLines, type BranchPrices, type Faq } from './faq';
 
+export interface GuideTable {
+  head: string[];
+  rows: string[][];
+}
+
 export interface GuideSection {
   h2: string;
   p?: string[];
   ul?: string[];
+  table?: GuideTable;
+  /** Outbound citations shown under the section. */
+  links?: { label: string; url: string }[];
 }
 
 export interface Guide {
@@ -43,6 +51,43 @@ const near = (b: typeof FD) => b.nearby.map((n) => (n.distance ? `${n.name} (${n
 const visit = (c: Content) =>
   `Schedule a visit on this website, or call or WhatsApp: Gowlidoddi ${phoneShow(c.gowlidoddi.phone)}, Financial District ${phoneShow(c['financial-district'].phone)}.`;
 
+
+const ROOM_FEATURES: Record<BranchId, Record<'single' | 'double' | 'triple', string>> = {
+  gowlidoddi: {
+    single: 'Private furnished room, split AC, attached washroom, couple-friendly',
+    double: 'Twin beds with study desk, AC / Non-AC, attached washroom',
+    triple: 'Individual bed and storage, AC / Non-AC, attached washroom',
+  },
+  'financial-district': {
+    single: 'Private furnished room, split AC, two-wheeler parking, ideal for tech leads and couples',
+    double: 'Twin beds and wardrobe, AC / Non-AC, attached washroom',
+    triple: 'Individual bed and storage, AC / Non-AC, attached washroom',
+  },
+};
+
+const roomTable = (id: BranchId, c: Content): GuideTable => ({
+  head: ['Room', 'Rent per person / month', 'What the room has'],
+  rows: (Object.keys(ROOM_LABELS) as (keyof typeof ROOM_LABELS)[])
+    .filter((k) => c[id].prices[k] != null)
+    .map((k) => [ROOM_LABELS[k], inr(c[id].prices[k]!), ROOM_FEATURES[id][k]]),
+});
+
+const menuTable = (c: Content): GuideTable | undefined =>
+  c.gowlidoddi.menu?.length
+    ? {
+        head: ['Day', 'Breakfast', 'Lunch', 'Dinner'],
+        rows: c.gowlidoddi.menu.map((d) => [d.day, d.breakfast.join(', '), d.lunch.join(', '), d.dinner.join(', ')]),
+      }
+    : undefined;
+
+const HOW_TO_VISIT = [
+  'Call or WhatsApp the branch and tell them your office location and move-in date.',
+  'Schedule a visit on this website, or just walk in during the day.',
+  'See the room type you want, the dining hall and the common areas. Ask for the weekly menu.',
+  'Ask about deposit, notice period and electricity billing before you decide.',
+  'Talk to a current resident if you can.',
+];
+
 export function buildGuides(c: Content): Guide[] {
   const fd = c['financial-district'];
   const gd = c.gowlidoddi;
@@ -54,7 +99,7 @@ export function buildGuides(c: Content): Guide[] {
   );
   const mon = gd.menu?.[0];
 
-  return [
+  const guides: Guide[] = [
     {
       slug: 'pg-in-financial-district-hyderabad',
       label: 'PG in Financial District',
@@ -257,7 +302,129 @@ export function buildGuides(c: Content): Guide[] {
       branches: ['gowlidoddi', 'financial-district'],
       related: ['coliving-for-working-professionals-hyderabad', 'pg-under-15000-hyderabad'],
     },
+    {
+      slug: 'pg-rent-hyderabad-it-corridor',
+      label: 'PG rent in the IT corridor',
+      title: 'PG Rent in Hyderabad IT Corridor 2026: What You Pay',
+      description: 'What PG and co-living rooms cost in Gachibowli, HITEC City, Financial District and Gowlidoddi in 2026, what is usually included, and the extras to ask about. With sources.',
+      h1: 'PG rent in Hyderabad\'s IT corridor in 2026: what you pay and what is included',
+      intro: 'Rents for PG and co-living in Gachibowli, HITEC City, the Financial District and Gowlidoddi vary a lot, mostly because operators include different things. These are the ranges published by other operators and listing sites in December 2026, with our own for comparison. Always confirm current rent with the place.',
+      sections: [
+        {
+          h2: 'Published rent ranges (December 2026)',
+          p: ['Figures are as published on the linked pages and may have changed. They are monthly, per person.'],
+          table: {
+            head: ['Area', 'Type', 'Published rent', 'Source'],
+            rows: [
+              ['Gachibowli', 'Sharing rooms', '₹7,000 to ₹12,000', 'Colive 2026 guide'],
+              ['Gachibowli', 'Single rooms', '₹14,000 to ₹22,000', 'Colive 2026 guide'],
+              ['Gachibowli', 'Co-living (3 properties)', '₹6,676 to ₹16,195', 'Zolostays'],
+              ['HITEC City', 'Co-living (2 properties)', '₹6,320 to ₹15,760', 'Zolostays'],
+              ['Nanakramguda / Financial District', 'Furnished co-ed PG listings', '₹16,000 and ₹17,000', 'Houssed listings'],
+              ['Financial District (NestLife)', 'Double / single', `${inr(fd.prices.double ?? 0)} / ${inr(fd.prices.single ?? 0)}`, 'NestLife'],
+              ['Gowlidoddi (NestLife)', 'Triple / double / single', `${inr(gd.prices.triple ?? 0)} / ${inr(gd.prices.double ?? 0)} / ${inr(gd.prices.single ?? 0)}`, 'NestLife'],
+            ],
+          },
+          links: [
+            { label: 'Colive: PG in Gachibowli and HITEC City (2026)', url: 'https://www.colive.com/blog/?p=7117' },
+            { label: 'Zolostays: PGs in Gachibowli', url: 'https://zolostays.com/pgs-in-gachibowli-hyderabad' },
+            { label: 'Zolostays: PGs in HITEC City', url: 'https://zolostays.com/pgs-in-hitec_city-hyderabad' },
+            { label: 'Houssed: PG listings in Nanakramguda', url: 'https://houssed.com/rent/pg/listing/hyderabad-nanakramguda' },
+          ],
+        },
+        {
+          h2: 'Why the same area can cost so differently',
+          ul: [
+            'Sharing: single rooms cost roughly double a shared bed.',
+            'AC or non-AC rooms.',
+            'Whether meals are included, and how many.',
+            'Whether Wi-Fi, housekeeping and laundry are in the rent or billed separately.',
+            'How electricity is billed (included, metered or a fixed slab).',
+            'Deposit size, and whether brokerage is charged.',
+          ],
+        },
+        {
+          h2: 'How to compare two PGs fairly',
+          p: ['Ask each place for the monthly total in writing: rent plus food plus electricity plus any maintenance fee, and the deposit separately. A lower headline rent with food and electricity extra is often more expensive than a higher all-inclusive rent.'],
+        },
+        { h2: 'What NestLife includes in the rent', p: [INCLUDED] },
+        { h2: 'Visit', p: [visit(c)] },
+      ],
+      faqs: [
+        { q: 'How much does a PG cost near Gachibowli and HITEC City?', a: 'Published ranges in December 2026 are about ₹7,000 to ₹12,000 for a shared bed and ₹14,000 to ₹22,000 for a single room, depending on the operator and what is included. Always confirm the current rent.' },
+        { q: 'How much does a PG cost in Financial District, Hyderabad?', a: `Listing pages show furnished co-ed PGs around ₹16,000 to ₹17,000. NestLife Financial District: ${roomLines(fd).join(', ')}, with meals, Wi-Fi and housekeeping included.` },
+        { q: 'Is food included in PG rent?', a: 'It depends on the place. At NestLife three meals a day are included. Some operators bill food separately, so ask.' },
+        { q: 'What extra costs should I ask about?', a: 'Deposit and refund terms, electricity billing, food if it is separate, maintenance fees, and brokerage.' },
+      ],
+      branches: ['gowlidoddi', 'financial-district'],
+      related: ['pg-under-15000-hyderabad', 'coliving-vs-pg-hyderabad', 'pg-with-food-in-hyderabad'],
+    },
   ];
+
+  const byId = (slug: string) => guides.find((g) => g.slug === slug)!;
+  const extend = (slug: string, fn: (g: Guide) => void) => fn(byId(slug));
+  const swapRooms = (g: Guide, id: BranchId) => {
+    const i = g.sections.findIndex((x) => x.h2 === 'Rooms and monthly rent' || x.h2 === 'Rent');
+    const sec: GuideSection = { h2: 'Rooms and monthly rent', p: ['Rent is per person per month. Final rent varies with AC / Non-AC choice and sharing.'], table: roomTable(id, c) };
+    if (i >= 0) g.sections[i] = sec;
+    else g.sections.splice(1, 0, sec);
+  };
+  const visitSteps: GuideSection = { h2: 'How to visit and book', ul: HOW_TO_VISIT };
+
+  extend('pg-in-gowlidoddi-hyderabad', (g) => {
+    swapRooms(g, 'gowlidoddi');
+    const menu = menuTable(c);
+    if (menu) {
+      g.sections.splice(g.sections.findIndex((x) => x.h2 === 'Extras at Gowlidoddi') + 1, 0, {
+        h2: 'Weekly food menu',
+        p: [gd.mealTimings ? `Breakfast ${gd.mealTimings.breakfast}, lunch ${gd.mealTimings.lunch}, dinner ${gd.mealTimings.dinner}. The menu rotates; this is the current week.` : 'The menu rotates through the week.'],
+        table: menu,
+      });
+    }
+    g.sections.splice(g.sections.findIndex((x) => x.h2 === 'Visit before you decide'), 1, visitSteps, { h2: 'Contact', p: [visit(c)] });
+    g.faqs.push(
+      { q: 'Is Wi-Fi included at NestLife Gowlidoddi?', a: 'Yes. High-speed Wi-Fi is included in the rent, with power backup.' },
+      { q: 'Is there a washing machine?', a: 'Yes, a washing machine is available.' },
+      { q: 'What security is there?', a: '24×7 CCTV security and lift access.' },
+      { q: 'Can I work from my room?', a: 'Yes. Rooms have a study / WFH desk, and there are common work tables.' },
+      { q: 'Is it open to both men and women?', a: 'Yes, NestLife welcomes both men and women working professionals.' }
+    );
+  });
+  extend('pg-in-financial-district-hyderabad', (g) => {
+    swapRooms(g, 'financial-district');
+    g.sections.splice(g.sections.findIndex((x) => x.h2 === 'Visit before you decide'), 1, visitSteps, { h2: 'Contact', p: [visit(c)] });
+    g.faqs.push(
+      { q: 'Is Wi-Fi included at NestLife Financial District?', a: 'Yes. High-speed Wi-Fi with power backup is included in the rent.' },
+      { q: 'Is there a washing machine and a kitchen?', a: 'Yes. A washing machine and a self-cooking kitchen are available.' },
+      { q: 'What security is there?', a: '24×7 CCTV security and lift access.' },
+      { q: 'Is parking available?', a: 'Two-wheeler parking is offered with the single rooms. Ask the branch for current availability.' },
+      { q: 'Can I work from my room?', a: 'Yes. Rooms have a study / WFH desk and the building has Wi-Fi with power backup.' }
+    );
+  });
+  extend('pg-near-q-city-wipro-circle-gachibowli-hyderabad', (g) => {
+    swapRooms(g, 'gowlidoddi');
+    g.sections.push(visitSteps);
+    g.faqs.push({ q: 'Is food included?', a: 'Yes. Three home-style meals a day are included in the rent.' }, { q: 'Is there parking?', a: 'Yes, two-wheeler parking is available.' });
+  });
+  extend('pg-near-waverock-amazon-microsoft-hyderabad', (g) => {
+    swapRooms(g, 'financial-district');
+    g.sections.push(visitSteps);
+    g.faqs.push({ q: 'Is food included?', a: 'Yes. Three home-style meals a day are included in the rent.' });
+  });
+  extend('pg-with-food-in-hyderabad', (g) => {
+    const menu = menuTable(c);
+    if (menu) {
+      const i = g.sections.findIndex((x) => x.h2.startsWith('Sample day'));
+      const sec: GuideSection = { h2: 'Weekly menu at Gowlidoddi', p: ['Home-style North and South Indian meals. The menu rotates; this is the current week.'], table: menu };
+      if (i >= 0) g.sections[i] = sec;
+      else g.sections.splice(1, 0, sec);
+    }
+  });
+  // cross-link the new rent guide
+  for (const slug of ['pg-under-15000-hyderabad', 'coliving-for-working-professionals-hyderabad']) {
+    if (!byId(slug).related.includes('pg-rent-hyderabad-it-corridor')) byId(slug).related.push('pg-rent-hyderabad-it-corridor');
+  }
+  return guides;
 }
 
 export const GUIDE_SLUGS = [
@@ -269,4 +436,5 @@ export const GUIDE_SLUGS = [
   'pg-with-food-in-hyderabad',
   'pg-under-15000-hyderabad',
   'coliving-vs-pg-hyderabad',
+  'pg-rent-hyderabad-it-corridor',
 ];

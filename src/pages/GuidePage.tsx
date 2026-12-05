@@ -8,6 +8,7 @@ import { SiteFooter } from '../components/SiteFooter';
 import { FloatingContact } from '../components/FloatingContact';
 import { CallbackModal } from '../components/CallbackModal';
 import { PropertyCard } from '../components/PropertyCard';
+import { ResilientImage } from '../components/ResilientImage';
 import { FaqSection } from '../components/FaqSection';
 
 export const GUIDES = buildGuides(CONTENT);
@@ -18,6 +19,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
   useEffect(() => {
     document.title = guide.title;
   }, [guide]);
+  const photos = guide.branches.flatMap((id) => PROPERTIES[id].photos.slice(0, guide.branches.length > 1 ? 3 : 6));
   const related = guide.related.map((s) => GUIDES.find((g) => g.slug === s)).filter(Boolean) as Guide[];
 
   return (
@@ -31,6 +33,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
         </nav>
         <h1 className="mt-3 text-[30px] sm:text-[42px] font-bold leading-[1.08] tracking-[-0.025em]">{guide.h1}</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-ink-2 dark:text-[#aeaeb2]">{guide.intro}</p>
+        <p className="mt-2 text-[12px] text-ink-3">Last updated {new Date(__BUILD_DATE__).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
 
         <div className="mt-6 grid sm:grid-cols-2 gap-4">
           {guide.branches.map((id) => (
@@ -44,6 +47,37 @@ export function GuidePage({ guide }: { guide: Guide }) {
             {s.p?.map((t) => (
               <p key={t} className="mt-2 text-[15px] leading-relaxed text-ink-2 dark:text-[#aeaeb2]">{t}</p>
             ))}
+            {s.table && (
+              <div className="mt-3 mac-panel overflow-x-auto">
+                <table className="w-full text-left text-[14px]">
+                  <thead>
+                    <tr className="border-b mac-hairline">
+                      {s.table.head.map((h) => (
+                        <th key={h} className="px-3 py-2 font-semibold whitespace-nowrap">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="text-ink-2 dark:text-[#aeaeb2]">
+                    {s.table.rows.map((r) => (
+                      <tr key={r.join('|')} className="border-b last:border-0 mac-hairline align-top">
+                        {r.map((cell, i) => (
+                          <td key={i} className={`px-3 py-2 ${i === 0 ? 'font-medium text-ink dark:text-white whitespace-nowrap' : ''}`}>{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {s.links && (
+              <ul className="mt-3 space-y-1 text-[13px]">
+                {s.links.map((l) => (
+                  <li key={l.url}>
+                    <a href={l.url} target="_blank" rel="noopener" className="text-brand dark:text-[#6fd34f] underline underline-offset-2">{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
             {s.ul && (
               <ul className="mt-2 space-y-1.5 text-[15px] text-ink-2 dark:text-[#aeaeb2] list-disc pl-5">
                 {s.ul.map((t) => <li key={t}>{t}</li>)}
@@ -51,6 +85,20 @@ export function GuidePage({ guide }: { guide: Guide }) {
             )}
           </section>
         ))}
+
+        {photos.length > 0 && (
+          <section className="mt-9">
+            <h2 className="text-[21px] font-semibold mb-3">Photos</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {photos.map((p) => (
+                <figure key={p.src} className="m-0">
+                  <ResilientImage src={p.src} alt={p.alt} sizes="(min-width:640px) 260px, 50vw" className="w-full aspect-[4/3] object-cover rounded-lg bg-black/5" />
+                  <figcaption className="mt-1 text-[12px] text-ink-3 leading-snug">{p.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="mt-9">
           <h2 className="text-[21px] font-semibold mb-3">Frequently asked questions</h2>

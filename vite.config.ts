@@ -167,6 +167,7 @@ export default defineConfig(() => {
     ],
     define: {
       __SITE_ORIGIN__: JSON.stringify(ORIGIN),
+      __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
       __GITHUB_REPO__: JSON.stringify(GITHUB_REPO),
     },
     resolve: {

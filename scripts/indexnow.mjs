@@ -7,7 +7,7 @@ const paths = [
   '/pg-in-financial-district-hyderabad', '/pg-in-gowlidoddi-hyderabad',
   '/pg-near-q-city-wipro-circle-gachibowli-hyderabad', '/pg-near-waverock-amazon-microsoft-hyderabad',
   '/coliving-for-working-professionals-hyderabad', '/pg-with-food-in-hyderabad',
-  '/pg-under-15000-hyderabad', '/coliving-vs-pg-hyderabad',
+  '/pg-under-15000-hyderabad', '/coliving-vs-pg-hyderabad', '/pg-rent-hyderabad-it-corridor',
 ];
 const urls = paths.map((p) => `https://${HOST}${p}`);
 const res = await fetch('https://api.indexnow.org/indexnow', {

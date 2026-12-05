@@ -200,6 +200,7 @@ export function guideJsonLd(g: Guide, ctx: SeoCtx): string {
         name: g.title,
         description: g.description,
         inLanguage: 'en-IN',
+        dateModified: new Date().toISOString().slice(0, 10),
         isPartOf: { '@id': `${ORIGIN}/#website` },
         about: g.branches.map((id) => ({ '@id': `${ORIGIN}/${BRANCH_INFO[id].slug}#lodging` })),
       },
@@ -220,7 +221,11 @@ export function guidePrerender(g: Guide): string {
   return `<main style="${FACTS_STYLE}"><p><a href="/">NestLife Co-Living</a> › ${esc(g.label)}</p><h1>${esc(g.h1)}</h1><p>${esc(g.intro)}</p>${g.sections
     .map(
       (s) =>
-        `<h2>${esc(s.h2)}</h2>${(s.p ?? []).map((t) => `<p>${esc(t)}</p>`).join('')}${s.ul ? `<ul>${s.ul.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`
+        `<h2>${esc(s.h2)}</h2>${(s.p ?? []).map((t) => `<p>${esc(t)}</p>`).join('')}${s.ul ? `<ul>${s.ul.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${
+          s.table
+            ? `<table><thead><tr>${s.table.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+            : ''
+        }${s.links ? `<ul>${s.links.map((l) => `<li><a href="${esc(l.url)}">${esc(l.label)}</a></li>`).join('')}</ul>` : ''}`
     )
     .join('')}${renderFaqs(g.faqs)}</main>`;
 }
