@@ -104,3 +104,10 @@ Still to do whenever: rotate the admin key (GitHub → Settings → Developer se
 - Fixed 5 Dec: home title now "NestLife Co-Living PG in Hyderabad – Financial District & Gowlidoddi"; branch titles include "PG"; "Nest Life" spelling added to the FAQ; `alternateName` added in structured data (NestLife, Nest Life Co-Living, Nestlife Co-living PG, and the names used on Google). Home recrawl requested; Google quota was used up before the branch pages (they recrawl on their own).
 - **Brand pages that rank quickly and we do not have yet:** Instagram, Facebook, YouTube, LinkedIn, X pages named exactly "NestLife Co-Living". Create them, add the links in Admin → Links (footer and `sameAs` pick them up), and use the same name and logo.
 - Re-check this search on **8–9 Dec** and again on **~19 Dec**; expect the home page to climb as titles refresh and the profiles/links appear.
+
+---
+
+## X (@nestlife_hyd), 5 Dec 2026
+- Profile live: name, bio, Hyderabad, tagged website link, logo. First tweet posted and **pinned**.
+- **To do:** upload `brand/social/x-header-1500x500.jpg` as the header; complete X's "Unlock more on X" human check (phone) so the account is searchable and can DM; post tweets #3 to #6 from `docs/SOCIAL-DRAFTS.md`, one a day.
+- The pinned tweet's link card was cached with the old preview image (price "from Rs. 8,000" and "309+ reviews"). The image is fixed on the site (`public/images/og-share.jpg`); X refreshes cached cards within days. All new shares show the corrected image.
