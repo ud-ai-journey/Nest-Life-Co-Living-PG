@@ -32,7 +32,7 @@ export function homeFaqs(content: Content): Faq[] {
   return [
     {
       q: 'What is NestLife Co-Living?',
-      a: 'NestLife Co-Living offers fully furnished co-living (PG) residences for working professionals, men and women, in Hyderabad. There are two branches: Financial District (Nanakramguda, behind WaveRock) and Gowlidoddi (near Q-City and Wipro Circle).',
+      a: 'NestLife Co-Living (also written Nest Life or Nestlife Co-living PG) offers fully furnished co-living (PG) residences for working professionals, men and women, in Hyderabad. There are two branches: Financial District (Nanakramguda, behind WaveRock) and Gowlidoddi (near Q-City and Wipro Circle).',
     },
     {
       q: 'How much does co-living at NestLife cost?',

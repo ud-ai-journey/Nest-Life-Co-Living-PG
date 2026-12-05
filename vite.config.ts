@@ -121,7 +121,7 @@ export default defineConfig(() => {
           const formatINR = (n: number) => '₹' + n.toLocaleString('en-IN');
           for (const p of Object.values(BRANCH_INFO)) {
             const price = Math.min(...Object.values(content[p.id].prices));
-            const title = `${p.name} – Rooms, Rent & Photos | Co-living`;
+            const title = `${p.name} PG – Rooms, Rent & Photos`;
             const desc = `Starts from ${formatINR(price)}/mo · ${p.audience} · Meals, Wi-Fi & housekeeping included. ${p.address}`;
             const url = `${origin}/${p.slug}`;
             const image = `${origin}/images/og-${p.slug}.jpg`;

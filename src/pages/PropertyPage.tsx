@@ -70,7 +70,7 @@ export function PropertyPage({ property }: { property: Property }) {
   ];
 
   useEffect(() => {
-    document.title = `${property.name} – Rooms, Rent & Photos | Co-living`;
+    document.title = `${property.name} PG – Rooms, Rent & Photos`;
   }, [property]);
 
   useEffect(() => {

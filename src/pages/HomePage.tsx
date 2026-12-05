@@ -23,7 +23,7 @@ export function HomePage() {
   const [callbackOpen, setCallbackOpen] = useState(false);
 
   useEffect(() => {
-    document.title = 'NestLife Co-Living – Gowlidoddi & Financial District, Hyderabad';
+    document.title = 'NestLife Co-Living PG in Hyderabad – Financial District & Gowlidoddi';
     // The browser tries to jump to #anchors before React has rendered them;
     // scroll once the page exists (e.g. breadcrumb "Hyderabad" → /#residences).
     const id = window.location.hash.slice(1);
