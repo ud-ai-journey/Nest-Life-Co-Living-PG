@@ -60,3 +60,36 @@ Pin tweet 1. Reply to anyone asking about PGs in Hyderabad **only if the questio
 - Do not post the same text in many subreddits.
 - Do not write fake resident quotes or reviews.
 - Do not claim things the site cannot back (e.g. "cheapest", "best", "couples allowed" without confirmation).
+
+---
+
+## Article draft (LinkedIn article, Medium, Quora answer)
+
+**Title:** Financial District or Gowlidoddi? How to choose a PG or co-living in Hyderabad's IT corridor
+
+*Disclosure: I run NestLife Co-living, which has one branch in each area, so I know both well. I have tried to keep this useful whichever place you pick.*
+
+If you work in Hyderabad's western IT corridor, two areas come up again and again for PG and co-living: **the Financial District (Nanakramguda)** and **Gowlidoddi**. They are close on the map but suit different people.
+
+**Financial District / Nanakramguda**
+This is the cluster around WaveRock, with offices of Amazon, Microsoft and ICICI nearby. If your office is here, the biggest saving is time: a place right behind WaveRock is about a 6-minute walk, so you skip the ORR traffic entirely. The trade-off is that it is mostly an office district, so choose a place with food and housekeeping included.
+
+**Gowlidoddi**
+Gowlidoddi sits beside Gachibowli and Wipro Circle Road. For people working around Q-City or Wipro Circle it is about a 5-minute commute. It is more residential, and places here often add room for extras like a kitchen, work tables or parking.
+
+**What to compare, wherever you go**
+1. What the rent includes (meals, Wi-Fi, housekeeping, washing machine).
+2. Deposit amount and how it is refunded.
+3. Notice period and minimum stay.
+4. How electricity is billed.
+5. Brokerage (some listings still charge it).
+6. The food: ask for the weekly menu and meal timings.
+7. Security: CCTV, lift, gate timings, visitor policy.
+8. The real commute at your office start time. Test it once.
+9. Visit, and ask to speak to a current resident.
+
+**Rough rents** (our own, for reference): double sharing ₹13,000 and single ₹25,000 per month in the Financial District, and ₹10,000 / ₹13,000 / ₹25,000 for triple / double / single in Gowlidoddi, with three meals, Wi-Fi and housekeeping included. Rents vary by AC and sharing, so always confirm.
+
+If you want to see either place, the details and photos are at nestlifecoliving.com. Questions about PGs near Nanakramguda or Q-City are welcome in the comments.
+
+*(Link the article to: https://www.nestlifecoliving.com/coliving-vs-pg-hyderabad?utm_source=linkedin&utm_medium=article)*
