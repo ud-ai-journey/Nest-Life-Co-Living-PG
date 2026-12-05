@@ -117,3 +117,7 @@ Still to do whenever: rotate the admin key (GitHub → Settings → Developer se
 - Article: https://medium.com/@nestlifecoliving2/financial-district-or-gowlidoddi-how-to-choose-a-pg-or-co-living-in-hyderabads-it-corridor-626eca2b96e8
 - Topics: Coliving, Real Estate, Hyderabad, Housing. Links to /coliving-vs-pg-hyderabad with utm tags.
 - Image captions did not persist after publishing; re-add via Edit story if wanted.
+
+## Analytics (set up 5 Dec 2026)
+- GA4 account "NestLife Co-Living" under nestlifecoliving2@gmail.com, property `nestlifecoliving.com`, web stream `www.nestlifecoliving.com`, Measurement ID `G-NSNDW4N7PT` (in `content/site.yaml`). `/admin` and `/qr` are not tracked.
+- Open: analytics.google.com (account authuser for nestlifecoliving2). Data can take up to 48 hours to appear; Realtime works within minutes.

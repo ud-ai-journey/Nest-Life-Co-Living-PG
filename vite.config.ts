@@ -148,7 +148,10 @@ export default defineConfig(() => {
           // Owner tools: real files so they load even if the SPA rewrite
           // doesn't apply (plain SPA shell, no SEO content).
           for (const tool of ['admin', 'qr']) {
-            fs.writeFileSync(path.join(distDir, `${tool}.html`), base);
+            const noTrack = base
+              .replace(/<script async src="https:\/\/www\.googletagmanager\.com[^>]*><\/script>\s*/, '')
+              .replace(/<script>window\.dataLayer[^<]*<\/script>\s*/, '');
+            fs.writeFileSync(path.join(distDir, `${tool}.html`), noTrack);
           }
           // Search-intent landing pages (see src/data/guides.ts).
           for (const g of guidesFor(ctx)) {
