@@ -46,6 +46,9 @@ Security deposit, notice period, minimum stay, electricity billing, visitor poli
 ## Photos
 Use the same photos as the site: `content/photos/<branch>/<room-type>/`. The site serves resized copies, but upload from the originals (JPG, landscape, at least 1200px wide). Use real photos only.
 
+## Decision (5 Dec 2026)
+Property portals (Housing.com, MagicBricks, 99acres, NoBroker, Square Yards) are **skipped for now**: they need capacity and policy fields that change, and their links add little ranking power. Focus on our own site, the Google and Bing profiles, reviews, and the directory listings that need no inventory data (Justdial claim, Sulekha, CoFynd). Revisit if Search Console shows the narrow local searches are not moving after about 8 weeks.
+
 ## Portals (tick when live; paste the live URL)
 | # | Portal | Needs | Status | Live URL |
 |---|---|---|---|---|
