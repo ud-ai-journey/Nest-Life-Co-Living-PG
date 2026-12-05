@@ -1,5 +1,6 @@
 import { ArrowUpRight, Facebook, Instagram, Linkedin, Youtube, Star, type LucideIcon } from 'lucide-react';
-import { site } from 'virtual:nestlife-content';
+import CONTENT, { site } from 'virtual:nestlife-content';
+import { buildGuides } from '../data/guides';
 import { PROPERTY_LIST } from '../data/nestlife';
 import { displayPhone, telHref, whatsappHref } from '../lib/contact';
 import { WhatsAppIcon } from './Icons';
@@ -7,6 +8,8 @@ import { WhatsAppIcon } from './Icons';
 const DESIGNER_PHONE = '9392837729';
 const DESIGNER_SITE = 'https://udayboya.com';
 import { NestLifeLogoBadge } from './NestLifeLogo';
+
+const GUIDE_LINKS = buildGuides(CONTENT);
 
 const SOCIALS: { key: keyof typeof site.socials; label: string; Icon: LucideIcon }[] = [
   { key: 'instagram', label: 'Instagram', Icon: Instagram },
@@ -21,7 +24,7 @@ export function SiteFooter() {
   const reviews = PROPERTY_LIST.filter((p) => site.reviews[p.id]);
   return (
     <footer className="border-t mac-hairline mt-10 pt-8 pb-28 lg:pb-10 text-[13px] text-ink-2 dark:text-[#aeaeb2]">
-      <div className="max-w-[1320px] mx-auto px-4 lg:px-6 grid gap-8 sm:grid-cols-3">
+      <div className="max-w-[1320px] mx-auto px-4 lg:px-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex items-start gap-3.5">
           <NestLifeLogoBadge size={64} />
           <div>
@@ -58,6 +61,16 @@ export function SiteFooter() {
                 <a href={`/${p.slug}`} className="hover:text-ink dark:hover:text-white">
                   {p.name}
                 </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="mac-label mb-2">Popular searches</p>
+          <ul className="space-y-1.5">
+            {GUIDE_LINKS.map((g) => (
+              <li key={g.slug}>
+                <a href={`/${g.slug}`} className="hover:text-ink dark:hover:text-white">{g.label}</a>
               </li>
             ))}
           </ul>

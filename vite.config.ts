@@ -8,6 +8,9 @@ import {
   ORIGIN,
   branchJsonLd,
   branchPrerender,
+  guideJsonLd,
+  guidePrerender,
+  guidesFor,
   headExtras,
   homeJsonLd,
   homePrerender,
@@ -118,7 +121,7 @@ export default defineConfig(() => {
           const formatINR = (n: number) => '₹' + n.toLocaleString('en-IN');
           for (const p of Object.values(BRANCH_INFO)) {
             const price = Math.min(...Object.values(content[p.id].prices));
-            const title = `${p.name} – Co-living in ${p.locality}, Hyderabad`;
+            const title = `${p.name} – Rooms, Rent & Photos | Co-living`;
             const desc = `Starts from ${formatINR(price)}/mo · ${p.audience} · Meals, Wi-Fi & housekeeping included. ${p.address}`;
             const url = `${origin}/${p.slug}`;
             const image = `${origin}/images/og-${p.slug}.jpg`;
@@ -141,6 +144,23 @@ export default defineConfig(() => {
             });
             // Served at /<slug> via `cleanUrls` in vercel.json.
             fs.writeFileSync(path.join(distDir, `${p.slug}.html`), html);
+          }
+          // Search-intent landing pages (see src/data/guides.ts).
+          for (const g of guidesFor(ctx)) {
+            const url = `${origin}/${g.slug}`;
+            let html = base.replace(/<title>[^<]*<\/title>/, `<title>${esc(g.title)}</title>`);
+            html = setMeta(html, 'name', 'description', g.description);
+            html = setMeta(html, 'property', 'og:title', g.title);
+            html = setMeta(html, 'property', 'og:description', g.description);
+            html = setMeta(html, 'property', 'og:url', url);
+            html = setMeta(html, 'name', 'twitter:title', g.title);
+            html = setMeta(html, 'name', 'twitter:description', g.description);
+            html = fill(html, {
+              head: headExtras(url, undefined, preloadImages(ctx, [g.branches[0]], false)),
+              ld: guideJsonLd(g, ctx),
+              root: guidePrerender(g),
+            });
+            fs.writeFileSync(path.join(distDir, `${g.slug}.html`), html);
           }
         },
       },

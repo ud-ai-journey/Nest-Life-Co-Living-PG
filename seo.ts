@@ -9,6 +9,7 @@
  */
 import { BRANCH_INFO, type BranchId, type BranchInfo } from './src/data/branchInfo';
 import { SITE_NAME, SITE_URL } from './src/data/site';
+import { buildGuides, type Guide } from './src/data/guides';
 import { ROOM_LABELS, branchFaqs as bf, homeFaqs as hf, inr, lowest, phoneShow, roomLines, type Faq } from './src/data/faq';
 import type { BranchContent, SiteContent } from './content-plugin';
 
@@ -184,6 +185,46 @@ ${b.description.map((d) => `<p>${esc(d)}</p>`).join('')}
 <p>Call or WhatsApp: ${phoneShow(c.phone)}</p>${renderFaqs(bf(b, ctx.content[b.id]))}</main>`;
 }
 
+export const guidesFor = (ctx: SeoCtx): Guide[] => buildGuides(ctx.content);
+
+export function guideJsonLd(g: Guide, ctx: SeoCtx): string {
+  const url = `${ORIGIN}/${g.slug}`;
+  return ld({
+    '@context': 'https://schema.org',
+    '@graph': [
+      orgNode(ctx),
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#page`,
+        url,
+        name: g.title,
+        description: g.description,
+        inLanguage: 'en-IN',
+        isPartOf: { '@id': `${ORIGIN}/#website` },
+        about: g.branches.map((id) => ({ '@id': `${ORIGIN}/${BRANCH_INFO[id].slug}#lodging` })),
+      },
+      ...g.branches.map((id) => branchNode(BRANCH_INFO[id], ctx)),
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: ORIGIN + '/' },
+          { '@type': 'ListItem', position: 2, name: g.label, item: url },
+        ],
+      },
+      faqNode(g.faqs),
+    ],
+  });
+}
+
+export function guidePrerender(g: Guide): string {
+  return `<main style="${FACTS_STYLE}"><p><a href="/">NestLife Co-Living</a> › ${esc(g.label)}</p><h1>${esc(g.h1)}</h1><p>${esc(g.intro)}</p>${g.sections
+    .map(
+      (s) =>
+        `<h2>${esc(s.h2)}</h2>${(s.p ?? []).map((t) => `<p>${esc(t)}</p>`).join('')}${s.ul ? `<ul>${s.ul.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`
+    )
+    .join('')}${renderFaqs(g.faqs)}</main>`;
+}
+
 export function sitemapXml(ctx: SeoCtx): string {
   const today = new Date().toISOString().slice(0, 10);
   const imgs = (id: BranchId, b: BranchInfo) =>
@@ -197,6 +238,11 @@ export function sitemapXml(ctx: SeoCtx): string {
         `<url><loc>${ORIGIN}/${b.slug}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority>${imgs(b.id, b)}</url>`
     ),
   ];
+  urls.push(
+    ...guidesFor(ctx).map(
+      (g) => `<url><loc>${ORIGIN}/${g.slug}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`
+    )
+  );
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
@@ -228,6 +274,9 @@ ${BRANCHES()
         `- [${b.name}](${ORIGIN}/${b.slug}): ${roomLines(ctx.content[b.id]).join(', ')}. ${b.address}. Phone ${phoneShow(ctx.content[b.id].phone)}.`
     )
     .join('\n')}
+
+## Guides
+${guidesFor(ctx).map((g) => `- [${g.h1}](${ORIGIN}/${g.slug}): ${g.description}`).join('\n')}
 
 ## More detail
 - [Full facts, prices, amenities, menu and FAQs](${ORIGIN}/llms-full.txt)

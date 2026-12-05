@@ -70,7 +70,7 @@ export function PropertyPage({ property }: { property: Property }) {
   ];
 
   useEffect(() => {
-    document.title = `${property.name} – Co-living in ${property.locality}, Hyderabad | NestLife`;
+    document.title = `${property.name} – Rooms, Rent & Photos | Co-living`;
   }, [property]);
 
   useEffect(() => {

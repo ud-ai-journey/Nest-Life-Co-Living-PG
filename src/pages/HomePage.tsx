@@ -8,6 +8,7 @@ import { CallbackModal } from '../components/CallbackModal';
 import { PropertyCard } from '../components/PropertyCard';
 import { Feedback } from '../components/Feedback';
 import { FaqSection } from '../components/FaqSection';
+import { GUIDES } from './GuidePage';
 import { GlyphTile } from '../components/Icons';
 
 const PERKS = [
@@ -87,6 +88,17 @@ export function HomePage() {
           <h2 className="text-[20px] font-semibold">Feedback</h2>
           <p className="text-[14px] text-ink-2 dark:text-[#aeaeb2] mt-0.5 mb-3">What our residents say</p>
           <Feedback />
+        </section>
+
+        <section className="pt-10">
+          <h2 className="text-[20px] font-semibold mb-3">Find the right PG for you</h2>
+          <ul className="flex flex-wrap gap-2">
+            {GUIDES.map((g) => (
+              <li key={g.slug}>
+                <a href={`/${g.slug}`} className="mac-btn !h-9 !px-3.5 !text-[13px]">{g.label}</a>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="pt-10">
