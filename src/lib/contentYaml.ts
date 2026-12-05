@@ -79,6 +79,7 @@ export const SOCIAL_FIELDS = [
   { path: ['socials', 'instagram'], label: 'Instagram', placeholder: 'https://instagram.com/nestlife…' },
   { path: ['socials', 'facebook'], label: 'Facebook', placeholder: 'https://facebook.com/…' },
   { path: ['socials', 'youtube'], label: 'YouTube', placeholder: 'https://youtube.com/@…' },
+  { path: ['socials', 'x'], label: 'X (Twitter)', placeholder: 'https://x.com/nestlife_hyd' },
   { path: ['socials', 'whatsapp-channel'], label: 'WhatsApp channel', placeholder: 'https://whatsapp.com/channel/…' },
   { path: ['socials', 'linkedin'], label: 'LinkedIn', placeholder: 'https://linkedin.com/company/…' },
   { path: ['analytics', 'google-id'], label: 'Google Analytics ID', placeholder: 'G-AB12CD34EF' },

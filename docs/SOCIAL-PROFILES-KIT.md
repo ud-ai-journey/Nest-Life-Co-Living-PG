@@ -13,7 +13,7 @@ Images are in `brand/social/` (regenerate with `node scripts/make-social-assets.
 
 ## Names and handles
 - **Display name everywhere:** `NestLife Co-Living`
-- **Handle, in order of preference:** `nestlifecoliving`, `nestlife.coliving`, `nestlife_hyderabad`, `nestlifecoliving_hyd`. Use the same one everywhere that allows it. (Availability can only be checked at sign-up.)
+- **Handle:** **`nestlife_hyd`** (X limits handles to 15 characters, so `nestlifecoliving` does not fit). Use `nestlife_hyd` or `nestlifehyd` on every platform where it is free.
 - **Website link:** `https://www.nestlifecoliving.com` (use the tagged links below so Analytics shows where visits come from)
 
 | Platform | Link to paste |

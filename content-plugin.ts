@@ -51,7 +51,7 @@ export interface SiteContent {
   analyticsId?: string;
 }
 
-const SOCIAL_KEYS = ['instagram', 'facebook', 'youtube', 'whatsapp-channel', 'linkedin'] as const;
+const SOCIAL_KEYS = ['instagram', 'facebook', 'youtube', 'x', 'whatsapp-channel', 'linkedin'] as const;
 
 class ContentError extends Error {}
 
