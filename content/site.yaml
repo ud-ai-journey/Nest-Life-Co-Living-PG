@@ -18,7 +18,7 @@ socials:
 # "reviews" = the "Write a review" link (Google Business → Get more reviews → Share review form).
 google:
   gowlidoddi-reviews: "https://g.page/r/CfpVFUbNYVnLEBM/review"
-  financial-district-reviews:
+  financial-district-reviews: "https://search.google.com/local/writereview?placeid=ChIJy15KbUWVyzsRC0nzYerADxw"
 
 # Google Analytics 4 "Measurement ID" (looks like G-AB12CD34EF). Leave empty to switch tracking off.
 # With it on, you can see how many visitors came from the QR code, NFC sticker and Google profile.
