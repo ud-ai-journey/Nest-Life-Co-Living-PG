@@ -111,3 +111,9 @@ Still to do whenever: rotate the admin key (GitHub → Settings → Developer se
 - Profile live: name, bio, Hyderabad, tagged website link, logo. First tweet posted and **pinned**.
 - **To do:** upload `brand/social/x-header-1500x500.jpg` as the header; complete X's "Unlock more on X" human check (phone) so the account is searchable and can DM; post tweets #3 to #6 from `docs/SOCIAL-DRAFTS.md`, one a day.
 - The pinned tweet's link card was cached with the old preview image (price "from Rs. 8,000" and "309+ reviews"). The image is fixed on the site (`public/images/og-share.jpg`); X refreshes cached cards within days. All new shares show the corrected image.
+
+## Medium (published 5 Dec 2026)
+- Profile: https://medium.com/@nestlifecoliving2
+- Article: https://medium.com/@nestlifecoliving2/financial-district-or-gowlidoddi-how-to-choose-a-pg-or-co-living-in-hyderabads-it-corridor-626eca2b96e8
+- Topics: Coliving, Real Estate, Hyderabad, Housing. Links to /coliving-vs-pg-hyderabad with utm tags.
+- Image captions did not persist after publishing; re-add via Edit story if wanted.
