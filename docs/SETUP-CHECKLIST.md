@@ -73,7 +73,7 @@ Accounts: Search Console, Bing Webmaster and Bing Places are under **nestlifecol
 
 | Item | Status | Next step |
 |---|---|---|
-| Google Search Console | Domain property verified, sitemap submitted, 5 pages queued for indexing | Check Sitemaps page again; later read Performance → Queries and update `docs/KEYWORD-STRATEGY.md` |
+| Google Search Console | Domain property verified; sitemap **read successfully, 11 pages discovered** (5 Dec 2026); all 11 pages requested for indexing | Later: Performance → Queries, update `docs/KEYWORD-STRATEGY.md` |
 | Bing Webmaster Tools | Site verified (meta tag), sitemap submitted, IndexNow key live (`npm run indexnow`) | Re-run `npm run indexnow` after big content changes |
 | Google Business Profile: Gowlidoddi | Verified, 88 reviews, review link on site | Owner: set amenities (Wi-Fi, parking, free breakfast), check name/address match site |
 | Google Business Profile: Financial District | **Exists** ("NestLife Co-living PG Men & Women", 4.9★, 312 reviews, 083419 05059) but managed by the `sr…@gmail.com` account. **Access requested** from `nestlifecoliving2` (Management) on 5 Dec 2026; Google may grant access if unanswered by 8 Dec 2026 | Approve the request from the `sr…` account (Business Profile Manager → Access requests, or its email), or add `nestlifecoliving2@gmail.com` under People and access. Then fill in amenities. A suggested edit adding the website was submitted 5 Dec; the review link is already on the site |
@@ -88,7 +88,7 @@ Phone numbers (decided 5 Dec 2026): **Financial District 83419 05059** (Google, 
 
 | Date | What Claude checks |
 |---|---|
-| **8–9 Dec 2026** | Google Business Profile: did the Financial District access request get approved, or is the self-service claim open? Did the suggested website edit appear on the listing? Search Console: sitemap status (was "Couldn't fetch"), pages indexed. |
+| **8–9 Dec 2026** | Google Business Profile: did the Financial District access request get approved, or is the self-service claim open? Did the suggested website edit appear on the listing? Search Console: how many of the 11 pages are indexed (Pages report). |
 | **~12 Dec 2026** | Bing Places: has the postcard PIN for the Financial District listing arrived? Enter it, then add photos, description and amenities. |
 | **~19 Dec 2026** | If no PIN yet: request a new one. Search Console Performance → Queries: first real keywords; update `docs/KEYWORD-STRATEGY.md`. Bing Webmaster: first impressions. |
 | **~5 Jan 2027** | Ask ChatGPT / Perplexity / Gemini "best PG near Financial District Hyderabad" and "PG near Q-City Hyderabad". Note whether NestLife appears and what is said. Check Gowlidoddi Bing listing published. |
