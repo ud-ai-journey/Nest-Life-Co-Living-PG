@@ -89,6 +89,7 @@ Phone numbers (decided 5 Dec 2026): **Financial District 83419 05059** (Google, 
 | Date | What Claude checks |
 |---|---|
 | **8–9 Dec 2026** | Google Business Profile: did the Financial District access request get approved, or is the self-service claim open? Did the suggested website edit appear on the listing? Search Console: how many of the 11 pages are indexed (Pages report). |
+| **8–9 Dec 2026 (Bing)** | Bing Webmaster: Site Scan results (Launch audit 5 Dec 2026), Site Explorer indexed count, URL Inspection of the 11 pages, sitemap URL count (should be 11), **AI Performance** citations. |
 | **~12 Dec 2026** | Bing Places: has the postcard PIN for the Financial District listing arrived? Enter it, then add photos, description and amenities. |
 | **~19 Dec 2026** | If no PIN yet: request a new one. Search Console Performance → Queries: first real keywords; update `docs/KEYWORD-STRATEGY.md`. Bing Webmaster: first impressions. |
 | **~5 Jan 2027** | Ask ChatGPT / Perplexity / Gemini "best PG near Financial District Hyderabad" and "PG near Q-City Hyderabad". Note whether NestLife appears and what is said. Check Gowlidoddi Bing listing published. |
