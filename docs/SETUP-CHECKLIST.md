@@ -81,3 +81,16 @@ Accounts: Search Console, Bing Webmaster and Bing Places are under **nestlifecol
 | Bing Places: Gowlidoddi | Imported from Google Business Profile (one-time, recurring sync **off**); verified, **pending publish** (7–12 days); 22 photos and hours imported; description added | Wait for publish. Address still reads "Zolo Lane" as on Google; fix it on **Google first**, then re-import (an address edit on Bing restarts verification) |
 
 Phone numbers (decided 5 Dec 2026): **Financial District 83419 05059** (Google, Bing and site all match); **Gowlidoddi 83410 35059** (Google, Bing and site all match). The old Financial District number 79894 05059 is no longer shown. Change the number in `content/*.yaml` (or Admin → Rent) and update Google/Bing to match.
+
+---
+
+## Checks due (say "check" in Claude on these dates)
+
+| Date | What Claude checks |
+|---|---|
+| **8–9 Dec 2026** | Google Business Profile: did the Financial District access request get approved, or is the self-service claim open? Did the suggested website edit appear on the listing? Search Console: sitemap status (was "Couldn't fetch"), pages indexed. |
+| **~12 Dec 2026** | Bing Places: has the postcard PIN for the Financial District listing arrived? Enter it, then add photos, description and amenities. |
+| **~19 Dec 2026** | If no PIN yet: request a new one. Search Console Performance → Queries: first real keywords; update `docs/KEYWORD-STRATEGY.md`. Bing Webmaster: first impressions. |
+| **~5 Jan 2027** | Ask ChatGPT / Perplexity / Gemini "best PG near Financial District Hyderabad" and "PG near Q-City Hyderabad". Note whether NestLife appears and what is said. Check Gowlidoddi Bing listing published. |
+
+Still to do whenever: rotate the admin key (GitHub → Settings → Developer settings → delete `nestlife-admin-panel`, create a new one) before giving the owner access.
