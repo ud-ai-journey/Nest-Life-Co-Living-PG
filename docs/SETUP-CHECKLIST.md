@@ -95,3 +95,12 @@ Phone numbers (decided 5 Dec 2026): **Financial District 83419 05059** (Google, 
 | **~5 Jan 2027** | Ask ChatGPT / Perplexity / Gemini "best PG near Financial District Hyderabad" and "PG near Q-City Hyderabad". Note whether NestLife appears and what is said. Check Gowlidoddi Bing listing published. |
 
 Still to do whenever: rotate the admin key (GitHub → Settings → Developer settings → delete `nestlife-admin-panel`, create a new one) before giving the owner access.
+
+---
+
+## Brand search: "nest life coliving pg" (checked 5 Dec 2026)
+- Google already indexes the site (home, both branches and several search pages). The home page was first indexed as the old `http://` address and is consolidating to `https://www`.
+- For that search Google shows: both Google Business profiles in the map results, then Justdial, CoFynd, Instagram, GoPG, GoPG Hostels, SocialBunkr, and **our "PG with Food" page at about position 9**. The home page was not on page 1.
+- Fixed 5 Dec: home title now "NestLife Co-Living PG in Hyderabad – Financial District & Gowlidoddi"; branch titles include "PG"; "Nest Life" spelling added to the FAQ; `alternateName` added in structured data (NestLife, Nest Life Co-Living, Nestlife Co-living PG, and the names used on Google). Home recrawl requested; Google quota was used up before the branch pages (they recrawl on their own).
+- **Brand pages that rank quickly and we do not have yet:** Instagram, Facebook, YouTube, LinkedIn, X pages named exactly "NestLife Co-Living". Create them, add the links in Admin → Links (footer and `sameAs` pick them up), and use the same name and logo.
+- Re-check this search on **8–9 Dec** and again on **~19 Dec**; expect the home page to climb as titles refresh and the profiles/links appear.
