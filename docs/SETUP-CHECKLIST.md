@@ -64,3 +64,20 @@ Needs: the best photos per branch, 2–3 short voiceovers. Post on Instagram + Y
 - **GEO:** `llms.txt` and `llms-full.txt` (prices, amenities, menu, FAQs), and `robots.txt` that explicitly allows GPTBot, ClaudeBot, PerplexityBot, Google-Extended and others.
 - All of the above rebuild from `content/` on each deploy, so a price change in Admin updates the SEO files too.
 - `/admin` and `/qr` are hidden from search (robots + `X-Robots-Tag`).
+
+---
+
+## Listings status (5 Dec 2026)
+
+Accounts: Search Console, Bing Webmaster and Bing Places are under **nestlifecoliving2@gmail.com** (never the chilsandco account).
+
+| Item | Status | Next step |
+|---|---|---|
+| Google Search Console | Domain property verified, sitemap submitted, 5 pages queued for indexing | Check Sitemaps page again; later read Performance → Queries and update `docs/KEYWORD-STRATEGY.md` |
+| Bing Webmaster Tools | Site verified (meta tag), sitemap submitted, IndexNow key live (`npm run indexnow`) | Re-run `npm run indexnow` after big content changes |
+| Google Business Profile: Gowlidoddi | Verified, 88 reviews, review link on site | Owner: set amenities (Wi-Fi, parking, free breakfast), check name/address match site |
+| Google Business Profile: Financial District | **Missing** | Owner: claim or create, verify |
+| Bing Places: Financial District | Claimed; address and website corrected; **waiting for mailed PIN** (5–6 business days) to the Nanakramguda address | Enter the PIN on the listing page (Bing Places → listing → "Enter your verification PIN"). Do **not** edit the address again: it restarts verification |
+| Bing Places: Gowlidoddi | Not created | Create after the above (import from Google Business Profile is the quickest) |
+
+Phone numbers: Financial District listing uses 83419 05059; the site uses 79894 05059 for Financial District. Pick one per branch and use it everywhere.
