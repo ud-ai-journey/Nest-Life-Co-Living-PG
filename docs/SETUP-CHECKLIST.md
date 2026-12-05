@@ -78,6 +78,6 @@ Accounts: Search Console, Bing Webmaster and Bing Places are under **nestlifecol
 | Google Business Profile: Gowlidoddi | Verified, 88 reviews, review link on site | Owner: set amenities (Wi-Fi, parking, free breakfast), check name/address match site |
 | Google Business Profile: Financial District | **Missing** | Owner: claim or create, verify |
 | Bing Places: Financial District | Claimed; address and website corrected; **waiting for mailed PIN** (5–6 business days) to the Nanakramguda address | Enter the PIN on the listing page (Bing Places → listing → "Enter your verification PIN"). Do **not** edit the address again: it restarts verification |
-| Bing Places: Gowlidoddi | Not created | Create after the above (import from Google Business Profile is the quickest) |
+| Bing Places: Gowlidoddi | Imported from Google Business Profile (one-time, recurring sync **off**); verified, **pending publish** (7–12 days); 22 photos and hours imported; description added | Wait for publish. Address still reads "Zolo Lane" as on Google; fix it on **Google first**, then re-import (an address edit on Bing restarts verification) |
 
 Phone numbers: Financial District listing uses 83419 05059; the site uses 79894 05059 for Financial District. Pick one per branch and use it everywhere.
