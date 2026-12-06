@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ArrowDown, ArrowUp, Camera, Check, ExternalLink, Loader2, LogOut, Pencil, Trash2, X } from 'lucide-react';
 import { NestLifeLogoBadge } from '../components/NestLifeLogo';
 import { BRANCH_INFO, type BranchId } from '../data/branchInfo';
-import { Repo, friendlyError, type Change, type TreeEntry } from '../lib/github';
+import { GitHubError, Repo, friendlyError, type Change, type TreeEntry } from '../lib/github';
 import { resizeForWeb } from '../lib/imageResize';
 import { smallSrc } from '../lib/photoSrc';
 import { IMAGE_EXT, buildPhotoName, parsePhotoName } from '../lib/photoNames';
@@ -39,16 +39,28 @@ export function AdminPage() {
   const [booting, setBooting] = useState(() => !!localStorage.getItem(TOKEN_KEY));
   const [error, setError] = useState('');
 
-  const connect = useCallback(async (token: string) => {
-    const r = new Repo(REPO, token.trim());
+  const connect = useCallback(async (input: string) => {
     try {
+      let token = input.trim();
+      // A GitHub key starts with github_pat_ / ghp_; anything else is the owner's password.
+      if (!/^(github_pat_|ghp_)/.test(token)) {
+        const resp = await fetch('/api/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: token }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.error || 'Could not sign in.');
+        token = data.token;
+      }
+      const r = new Repo(REPO, token);
       await r.connect();
-      localStorage.setItem(TOKEN_KEY, token.trim());
+      localStorage.setItem(TOKEN_KEY, token);
       setRepo(r);
       setError('');
     } catch (e) {
       localStorage.removeItem(TOKEN_KEY);
-      setError(friendlyError(e));
+      setError(e instanceof Error && !(e instanceof GitHubError) ? e.message : friendlyError(e));
     } finally {
       setBooting(false);
     }
@@ -117,7 +129,7 @@ function Login({ onConnect, error }: { onConnect: (t: string) => Promise<void>; 
       <div>
         <h1 className="text-[20px] font-semibold">Sign in</h1>
         <p className="text-[14px] text-ink-2 dark:text-[#aeaeb2] mt-1">
-          Paste the admin key Uday gave you. You only do this once on this phone.
+          Type the admin password (or paste the admin key). You only do this once on this phone.
         </p>
       </div>
       <input
@@ -126,10 +138,10 @@ function Login({ onConnect, error }: { onConnect: (t: string) => Promise<void>; 
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}
-        placeholder="Admin key"
+        placeholder="Password or admin key"
         value={token}
         onChange={(e) => setToken(e.target.value)}
-        aria-label="Admin key"
+        aria-label="Admin password or key"
       />
       {error && <p role="alert" className="text-[14px] text-[#d70015]">{error}</p>}
       <button type="submit" className="mac-btn-primary !h-11 w-full" disabled={!token.trim() || busy}>

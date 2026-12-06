@@ -121,3 +121,13 @@ Still to do whenever: rotate the admin key (GitHub → Settings → Developer se
 ## Analytics (set up 5 Dec 2026)
 - GA4 account "NestLife Co-Living" under nestlifecoliving2@gmail.com, property `nestlifecoliving.com`, web stream `www.nestlifecoliving.com`, Measurement ID `G-NSNDW4N7PT` (in `content/site.yaml`). `/admin` and `/qr` are not tracked.
 - Open: analytics.google.com (account authuser for nestlifecoliving2). Data can take up to 48 hours to appear; Realtime works within minutes.
+
+## Admin password login (added 6 Dec 2026)
+`/admin` accepts either the GitHub key (paste, as before) or a **password**. The password check runs in `api/admin-login.js` on Vercel, and the real key stays in Vercel's private settings.
+
+To switch it on: Vercel → the project → Settings → Environment Variables → add (Production):
+- `ADMIN_PASSWORD` = the password the owner will type (use 12+ characters; a short password can be guessed).
+- `ADMIN_GITHUB_TOKEN` = the fine-grained GitHub key for this repo (Contents: Read and write).
+Then redeploy (Deployments → ⋯ → Redeploy). Until both are set, the page says "Password login is not set up yet" and pasting the key still works.
+
+Limits: 5 wrong tries per 10 minutes per network, then a 10-minute wait. To change the password, edit `ADMIN_PASSWORD` and redeploy. After the key expires, replace `ADMIN_GITHUB_TOKEN`; the owner's password stays the same.
