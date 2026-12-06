@@ -423,8 +423,8 @@ export function preloadImages(ctx: SeoCtx, ids: BranchId[], big: boolean): strin
 /** The home page's first picture (the building), fetched while the JavaScript loads. */
 export function homeHeroPreload(): string {
   return [
-    `<link rel="preload" as="image" media="(max-width:1023px)" href="/images/home/building-sm.jpg" imagesrcset="/images/home/building-sm.jpg 640w, /images/home/building.jpg 1200w" imagesizes="100vw" fetchpriority="high" />`,
-    `<link rel="preload" as="image" media="(min-width:1024px)" href="/images/home/hero-wide.jpg" fetchpriority="high" />`,
+    `<link rel="preload" as="image" media="(max-width:639px)" href="/images/home/building-sm.jpg" imagesrcset="/images/home/building-sm.jpg 640w, /images/home/building.jpg 1200w" imagesizes="100vw" fetchpriority="high" />`,
+    `<link rel="preload" as="image" media="(min-width:640px)" href="/images/home/hero-wide.jpg" fetchpriority="high" />`,
   ].join('\n    ');
 }
 
