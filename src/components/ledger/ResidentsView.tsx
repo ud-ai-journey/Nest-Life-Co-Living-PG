@@ -4,7 +4,7 @@ import { Modal } from '../Modal';
 import { Chip, DietMark, DietPicker, Empty, Field, StatusPill, muted, type Notify } from './ui';
 import { fmtAadhaar } from './CheckInSheet';
 import {
-  addDays, addMonths, api, daysBetween, fmtDate, fmtShort, inr, roomKind, stayEnd, suggestAmount, todayISO, typeOf,
+  addDays, addMonths, api, daysBetween, fmtDate, fmtShort, inr, rateOf, roomKind, stayEnd, suggestAmount, todayISO, typeOf,
   type Diet, type Invoice, type Pricing, type Resident, type Room,
 } from '../../lib/ledger';
 import type { BranchId } from '../../data/branchInfo';
@@ -154,8 +154,9 @@ export function ResidentSheet({
   }, [p, from, to]);
   const suggestion = useMemo(() => {
     if (!res) return 0;
-    if (p.kind === 'month') return pricing[res.branch].monthly[type] * p.n;
-    return suggestAmount(pricing, res.branch, type, span.days);
+    const ac = !!res.room_ac;
+    if (p.kind === 'month') return rateOf(pricing, res.branch, 'monthly', type, ac) * p.n;
+    return suggestAmount(pricing, res.branch, type, span.days, ac);
   }, [res, p, pricing, type, span.days]);
   useEffect(() => { if (!amtTouched) setAmt(suggestion ? String(suggestion) : ''); }, [suggestion, amtTouched]);
   const autoDesc = `Room rent · ${p.kind === 'custom' ? `${span.days} day${span.days > 1 ? 's' : ''}` : p.label}${res ? ` · Room ${res.room_number}` : ''}`;
@@ -221,7 +222,7 @@ export function ResidentSheet({
               </div>
               <div className="flex items-center gap-3">
                 <p className={`text-[12px] flex-1 ${muted}`}>
-                  {suggestion ? <>From your rates: {inr(suggestion)}{amtTouched && Number(amt) !== suggestion && <> · <button type="button" className="text-brand font-medium" onClick={() => setAmtTouched(false)}>use it</button></>}</> : 'No rate set yet — type the amount.'}
+                  {suggestion ? <>From your {res.room_ac ? 'AC' : 'non-AC'} rates: {inr(suggestion)}{amtTouched && Number(amt) !== suggestion && <> · <button type="button" className="text-brand font-medium" onClick={() => setAmtTouched(false)}>use it</button></>}</> : 'No rate set yet — type the amount.'}
                 </p>
                 <button type="button" className="mac-btn-primary" disabled={!Number(amt) || !desc.trim() || busy === 'inv'} onClick={makeInvoice}>
                   {busy === 'inv' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />} Generate

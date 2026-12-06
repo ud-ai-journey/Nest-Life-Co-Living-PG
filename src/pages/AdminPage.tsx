@@ -377,19 +377,52 @@ function IconBtn({ label, disabled, onClick, children }: { label: string; disabl
   );
 }
 
+/** Full-screen view of one photo. Tap anywhere, press Esc or tap the X to close. */
+function PhotoViewer({ src, caption, onClose }: { src: string; caption?: string; onClose: () => void }) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [onClose]);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={caption || 'Photo'} className="fixed inset-0 z-[60] bg-black/90 flex flex-col items-center justify-center p-3" onClick={onClose}>
+      <button type="button" aria-label="Close photo" className="absolute right-3 top-3 w-11 h-11 rounded-full bg-white/15 text-white inline-flex items-center justify-center" onClick={onClose}>
+        <X className="w-5 h-5" />
+      </button>
+      <img src={src} alt={caption || ''} className="max-w-full max-h-[85vh] object-contain rounded-lg" onClick={(e) => e.stopPropagation()} />
+      {caption && <p className="mt-3 text-white/90 text-[14px] text-center max-w-xl">{caption}</p>}
+    </div>
+  );
+}
+
+/** A small photo that opens full size when tapped. */
+function ZoomImg({ src, full, caption, className, onError }: { src: string; full?: string; caption?: string; className: string; onError?: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" aria-label={`View photo${caption ? `: ${caption}` : ''}`} className="shrink-0 cursor-zoom-in" onClick={() => setOpen(true)}>
+        <img src={src} alt="" loading="lazy" className={className} onError={onError} />
+      </button>
+      {open && <PhotoViewer src={full ?? src} caption={caption} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 /** Live-site copy if it exists; otherwise (not deployed yet) the file straight from GitHub. */
 function Thumb({ repo, item, branch }: { repo: Repo; item: PhotoItem; branch: BranchId }) {
   const live = smallSrc(`/photos/${branch}/${item.folder}/${encodeURIComponent(item.file)}`);
+  const liveFull = `/photos/${branch}/${item.folder}/${encodeURIComponent(item.file)}`;
   const [src, setSrc] = useState(live);
-  useEffect(() => setSrc(live), [live]);
+  const [blob, setBlob] = useState<string | null>(null);
+  useEffect(() => { setSrc(live); setBlob(null); }, [live]);
   return (
-    <img
+    <ZoomImg
       src={src}
-      alt=""
-      loading="lazy"
-      className="w-14 h-14 rounded-lg object-cover bg-black/5 shrink-0"
+      full={blob ?? (src === live ? liveFull : src)}
+      caption={item.caption}
+      className="w-14 h-14 rounded-lg object-cover bg-black/5"
       onError={() => {
-        if (src === live) repo.blobUrl(item.sha).then(setSrc).catch(() => {});
+        if (src === live) repo.blobUrl(item.sha).then((u) => { setBlob(u); setSrc(u); }).catch(() => {});
       }}
     />
   );
@@ -425,7 +458,7 @@ function Uploader({ defaultCaption, onPublish, notify }: { defaultCaption: strin
           <p className="text-[13px] text-ink-2">Check the caption of each new photo, then publish.</p>
           {staged.map((s) => (
             <div key={s.id} className="flex items-center gap-3">
-              <img src={s.previewUrl} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
+              <ZoomImg src={s.previewUrl} caption={s.caption} className="w-14 h-14 rounded-lg object-cover" />
               <input
                 className="mac-field flex-1"
                 value={s.caption}

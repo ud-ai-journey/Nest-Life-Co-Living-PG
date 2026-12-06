@@ -43,7 +43,7 @@ export function RoomsView({
 
   const steps = [
     { done: rooms.length > 0, title: 'Add your rooms', body: 'Type the room numbers once, for example 101-108.', cta: 'Add rooms', go: () => setAddOpen(true) },
-    { done: pricingSaved, title: 'Check your rates', body: 'Daily and monthly rent per room type. They pre-fill every amount.', cta: 'Open Pricing', go: onGoPricing },
+    { done: pricingSaved, title: 'Check your rates', body: 'Daily and monthly rent per room type, for AC and non-AC. They pre-fill every amount.', cta: 'Open Pricing', go: onGoPricing },
     { done: taken > 0, title: 'Check in your first guest', body: 'Or just tap any free room on the map below.', cta: 'Check in', go: () => onCheckIn() },
   ];
   const showChecklist = !dismissed && steps.some((s) => !s.done);

@@ -274,7 +274,7 @@ function Editor({
             <Label hint="optional">Cover photo</Label>
             {cover ? (
               <div className="mac-panel p-2.5 flex items-center gap-3">
-                <img src={cover} alt="" className="w-24 h-16 rounded-lg object-cover bg-black/5" />
+                <a href={cover} target="_blank" rel="noopener" aria-label="View the cover photo full size"><img src={cover} alt="" className="w-24 h-16 rounded-lg object-cover bg-black/5" /></a>
                 <div className="flex-1 flex gap-2">
                   <button type="button" className="mac-btn !h-9" onClick={() => fileInput.current?.click()}><Camera className="w-4 h-4" /> Change</button>
                   <button type="button" className="mac-btn !h-9" onClick={() => set({ image: undefined, newImage: undefined })}>Remove</button>

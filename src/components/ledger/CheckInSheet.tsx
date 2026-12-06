@@ -70,7 +70,10 @@ export function CheckInSheet({
     setGuests((g) => Array.from({ length: n }, (_, i) => g[i] ?? blank()));
   };
 
-  const suggested = useMemo(() => suggestAmount(pricing, branch, type, Math.max(1, days)), [pricing, branch, type, days]);
+  // AC rooms cost more: price by the chosen room, or by the AC filter until a room is picked.
+  const chosen = rooms.find((r) => r.id === roomId);
+  const isAc = chosen ? !!chosen.ac : acPref === 'ac';
+  const suggested = useMemo(() => suggestAmount(pricing, branch, type, Math.max(1, days), isAc), [pricing, branch, type, days, isAc]);
   useEffect(() => {
     if (!touched) setAmount(suggested ? String(suggested) : '');
   }, [suggested, touched]);
@@ -221,13 +224,13 @@ export function CheckInSheet({
             <p className={`text-[12px] ${muted}`}>
               {touched && suggested ? (
                 <>
-                  Suggested {inr(suggested)} from your rates.{' '}
+                  Suggested {inr(suggested)} from your {isAc ? 'AC' : 'non-AC'} rates.{' '}
                   <button type="button" className="text-brand font-medium" onClick={() => setTouched(false)}>Use it</button>
                 </>
               ) : suggested ? (
-                `Filled from your ${days < 30 ? 'daily' : 'monthly'} rate. You can change it.`
+                `Filled from your ${isAc ? 'AC' : 'non-AC'} ${days < 30 ? 'daily' : 'monthly'} rate. You can change it.`
               ) : (
-                'No rate set for this room type yet. Type the amount, or set rates in Pricing.'
+                `No ${isAc ? 'AC' : 'non-AC'} rate set for this room type yet. Type the amount, or set rates in Pricing.`
               )}
             </p>
           </div>

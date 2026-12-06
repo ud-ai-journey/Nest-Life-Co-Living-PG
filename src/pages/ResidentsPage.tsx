@@ -10,7 +10,7 @@ import { InvoiceModal } from '../components/ledger/InvoiceModal';
 import { PricingView } from '../components/ledger/PricingView';
 import { CheckInDone, HelpSheet } from '../components/ledger/HelpSheet';
 import { muted, type Notify } from '../components/ledger/ui';
-import { SessionError, api, defaultPricing, getToken, setToken, type Invoice, type Pricing, type Room } from '../lib/ledger';
+import { SessionError, api, defaultPricing, getToken, normalizePricing, setToken, type Invoice, type Pricing, type Room } from '../lib/ledger';
 
 const BRANCHES = Object.values(BRANCH_INFO);
 type Tab = 'rooms' | 'residents' | 'invoices' | 'pricing';
@@ -127,7 +127,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   }, [onSignOut]);
   useEffect(() => { reload(); }, [reload]);
 
-  const pricing = useMemo(() => saved ?? defaultPricing(), [saved]);
+  const pricing = useMemo(() => (saved ? normalizePricing(saved) : defaultPricing()), [saved]);
   const branchRooms = useMemo(() => (rooms ?? []).filter((r) => r.branch === branch), [rooms, branch]);
 
   const [checkIn, setCheckIn] = useState<{ open: boolean; room: Room | null }>({ open: false, room: null });

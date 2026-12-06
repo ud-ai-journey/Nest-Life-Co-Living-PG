@@ -86,8 +86,11 @@ export class Repo {
 
   /** Writes all changes as a single commit. Retries once if someone else committed meanwhile. */
   async commit(message: string, changes: (Change | { path: string; text: string })[]): Promise<void> {
+    // GitHub answers "not a fast-forward" (422) when the site changed between our read and our write,
+    // or when an older answer for the branch tip was served from its cache. Re-read and retry a few times.
     for (let attempt = 0; ; attempt++) {
-      const ref = await this.call(`/repos/${this.repo}/git/ref/heads/${this.branch}`);
+      if (attempt > 0) await new Promise((r) => setTimeout(r, 600 * attempt));
+      const ref = await this.call(`/repos/${this.repo}/git/ref/heads/${this.branch}?nocache=${Date.now()}`, { cache: 'no-store' });
       const head = ref.object.sha as string;
       const commit = await this.call(`/repos/${this.repo}/git/commits/${head}`);
       const entries = [];
@@ -120,7 +123,7 @@ export class Repo {
         });
         return;
       } catch (e) {
-        if (attempt === 0 && e instanceof GitHubError && e.status === 422) continue;
+        if (attempt < 4 && e instanceof GitHubError && e.status === 422) continue;
         throw e;
       }
     }
@@ -130,6 +133,7 @@ export class Repo {
 /** Plain-English version of common failures. */
 export function friendlyError(e: unknown): string {
   if (e instanceof GitHubError) {
+    if (e.status === 422 && /fast.?forward/i.test(e.message)) return 'The website was being updated at the same moment. Nothing was lost. Please tap Save again.';
     if (e.status === 401) return 'The key was not accepted. It may have expired. Ask Uday for a new one.';
     if (e.status === 403 || e.status === 404) return 'This key is not allowed to change the website. Ask Uday to check it.';
     return `GitHub said: ${e.message}`;

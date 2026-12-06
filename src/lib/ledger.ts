@@ -7,7 +7,7 @@ export const DIETS: { id: Diet; label: string }[] = [{ id: 'veg', label: 'Veg' }
 export interface Guest { id: number; name: string; phone: string; diet: Diet | ''; check_in: string; days: number; amount: number }
 export interface Room { id: number; branch: BranchId; number: string; capacity: number; ac: 0 | 1; residents: Guest[] }
 export interface Resident {
-  id: number; branch: BranchId; room_id: number; room_number: string; room_capacity: number;
+  id: number; branch: BranchId; room_id: number; room_number: string; room_capacity: number; room_ac?: 0 | 1;
   name: string; phone: string; aadhaar: string; diet: Diet | ''; check_in: string; days: number; amount: number;
   status: 'active' | 'ended'; checked_out_on: string | null; notes: string | null;
   invoice_count?: number; unpaid?: number;
@@ -19,7 +19,9 @@ export interface Invoice {
 }
 export type RoomType = 'single' | 'double' | 'triple';
 export type Plan = 'monthly' | 'daily';
-export type Pricing = Record<BranchId, Record<Plan, Record<RoomType, number>>>;
+/** Rent for one room type: AC and non-AC differ. */
+export interface Rate { ac: number; non: number }
+export type Pricing = Record<BranchId, Record<Plan, Record<RoomType, Rate>>>;
 
 export const TYPES: { id: RoomType; cap: number; label: string; short: string }[] = [
   { id: 'single', cap: 1, label: 'Single', short: '1 person' },
@@ -81,19 +83,37 @@ export function defaultPricing(): Pricing {
   const out = {} as Pricing;
   for (const b of Object.keys(BRANCH_INFO) as BranchId[]) {
     const prop = PROPERTY_LIST.find((p) => p.id === b);
-    const monthly = { single: 0, double: 0, triple: 0 } as Record<RoomType, number>;
-    for (const o of prop?.occupancies ?? []) if (o.price) monthly[o.id] = o.price;
-    const daily = { single: 0, double: 0, triple: 0 } as Record<RoomType, number>;
-    for (const t of TYPES) daily[t.id] = monthly[t.id] ? round50((monthly[t.id] / 30) * 1.4) : 0;
+    const monthly = {} as Record<RoomType, Rate>;
+    const daily = {} as Record<RoomType, Rate>;
+    for (const t of TYPES) {
+      const m = prop?.occupancies.find((o) => o.id === t.id)?.price ?? 0;
+      const d = m ? round50((m / 30) * 1.4) : 0;
+      // The website shows the non-AC starting rent; AC starts equal until the owner sets it.
+      monthly[t.id] = { ac: m, non: m };
+      daily[t.id] = { ac: d, non: d };
+    }
     out[b] = { monthly, daily };
   }
   return out;
 }
 
 /** Suggested per-person price for a stay: daily rate under a month, otherwise pro-rata monthly. */
-export function suggestAmount(p: Pricing, branch: BranchId, type: RoomType, days: number): number {
-  const rates = p[branch];
-  return days < 30 ? rates.daily[type] * days : Math.round((rates.monthly[type] * days) / 30);
+export const rateOf = (p: Pricing, branch: BranchId, plan: Plan, type: RoomType, ac: boolean): number =>
+  p[branch][plan][type][ac ? 'ac' : 'non'];
+
+export function suggestAmount(p: Pricing, branch: BranchId, type: RoomType, days: number, ac = false): number {
+  return days < 30 ? rateOf(p, branch, 'daily', type, ac) * days : Math.round((rateOf(p, branch, 'monthly', type, ac) * days) / 30);
+}
+
+/** Older saved rates were a single number per room type; they apply to both AC and non-AC. */
+export function normalizePricing(raw: any): Pricing {
+  const base = defaultPricing();
+  const rate = (v: unknown, fb: Rate): Rate =>
+    typeof v === 'number' ? { ac: v, non: v } : v && typeof v === 'object' ? { ac: Number((v as Rate).ac) || 0, non: Number((v as Rate).non) || 0 } : fb;
+  for (const b of Object.keys(base) as BranchId[])
+    for (const plan of ['monthly', 'daily'] as Plan[])
+      for (const t of TYPES) base[b][plan][t.id] = rate(raw?.[b]?.[plan]?.[t.id], base[b][plan][t.id]);
+  return base;
 }
 
 // ── invoices ─────────────────────────────────────────────────────────────

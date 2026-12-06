@@ -195,7 +195,7 @@ const actions = {
   async 'residents.list'({ branch, status }) {
     branchOf(branch);
     const rows = await all(
-      `SELECT r.*, rm.number AS room_number, rm.capacity AS room_capacity,
+      `SELECT r.*, rm.number AS room_number, rm.capacity AS room_capacity, rm.ac AS room_ac,
               (SELECT COUNT(*) FROM invoices i WHERE i.resident_id = r.id) AS invoice_count,
               (SELECT COALESCE(SUM(amount), 0) FROM invoices i WHERE i.resident_id = r.id AND i.status = 'unpaid') AS unpaid
          FROM residents r JOIN rooms rm ON rm.id = r.room_id
@@ -208,7 +208,7 @@ const actions = {
 
   async 'resident.get'({ id }) {
     const r = await get(
-      `SELECT r.*, rm.number AS room_number, rm.capacity AS room_capacity FROM residents r JOIN rooms rm ON rm.id = r.room_id WHERE r.id = ?`,
+      `SELECT r.*, rm.number AS room_number, rm.capacity AS room_capacity, rm.ac AS room_ac FROM residents r JOIN rooms rm ON rm.id = r.room_id WHERE r.id = ?`,
       [int(id, 'Resident', 1)]
     );
     if (!r) throw new Bad('Resident not found.', 404);
@@ -266,7 +266,16 @@ const actions = {
       out[b] = {};
       for (const plan of ['monthly', 'daily']) {
         out[b][plan] = {};
-        for (const t of ['single', 'double', 'triple']) out[b][plan][t] = int(p[plan]?.[t], `${b} ${plan} ${t} rate`, 0, 1_000_000);
+        for (const t of ['single', 'double', 'triple']) {
+          const v = p[plan]?.[t];
+          // A plain number (older format) means the same rate for AC and non-AC.
+          const ac = v && typeof v === 'object' ? v.ac : v;
+          const non = v && typeof v === 'object' ? v.non : v;
+          out[b][plan][t] = {
+            ac: int(ac, `${b} ${plan} ${t} AC rate`, 0, 1_000_000),
+            non: int(non, `${b} ${plan} ${t} non-AC rate`, 0, 1_000_000),
+          };
+        }
       }
     }
     await run(`INSERT INTO settings (key, value) VALUES ('pricing', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [

@@ -8,7 +8,7 @@ const ITEMS: [string, string][] = [
   ['Check in', 'The big green button. Pick the room type (1, 2 or 3 sharing), enter each guest’s name, mobile and Aadhaar, the days they stay and the amount, then pick a room. Rates fill in automatically; you can change them.'],
   ['Residents', '“Staying” are people in rooms now, “Past” have left. Tap a person to edit details, move them to another room, check them out, or make an invoice. Orange and red tags tell you whose stay is ending or has ended.'],
   ['Invoices', 'Everything you have billed. Open one to Download the PDF, copy its link, or Send on WhatsApp. Mark it paid when money arrives.'],
-  ['Pricing', 'Your daily and monthly rate per room type. Under 30 days uses the daily rate, 30 days or more uses the monthly rate. Change them any time; old invoices do not change.'],
+  ['Pricing', 'Your daily and monthly rate per room type, separately for AC and non-AC rooms. Under 30 days uses the daily rate, 30 days or more uses the monthly rate. Change them any time; old invoices do not change.'],
   ['Check out', 'In the room, tap “Out” next to the person. Or open the person and choose a different leaving date.'],
   ['Privacy', 'Aadhaar numbers show as XXXX XXXX 1234 in lists. Open a person and tap the eye to see the full number. Never share screenshots of that screen.'],
 ];
