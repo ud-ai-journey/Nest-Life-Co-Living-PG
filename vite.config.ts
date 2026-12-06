@@ -3,9 +3,13 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig, loadEnv} from 'vite';
-import {loadAllContent, loadSite, nestlifeContent} from './content-plugin';
+import {loadAllContent, loadArticles, loadSite, nestlifeContent} from './content-plugin';
 import {
   ORIGIN,
+  articleJsonLd,
+  articlePrerender,
+  articlesIndexJsonLd,
+  articlesIndexPrerender,
   branchJsonLd,
   branchPrerender,
   guideJsonLd,
@@ -22,9 +26,10 @@ import {
   type SeoCtx,
 } from './seo';
 import {GITHUB_REPO} from './src/data/site';
+import {articleImageUrl} from './src/lib/articleView';
 import {BRANCH_INFO} from './src/data/branchInfo';
 
-const seoCtx = (): SeoCtx => ({ content: loadAllContent(() => {}), site: loadSite(), origin: ORIGIN });
+const seoCtx = (): SeoCtx => ({ content: loadAllContent(() => {}), site: loadSite(), articles: loadArticles(() => {}), origin: ORIGIN });
 
 /** Fills the <!--seo:x--> slots in index.html (replaces any previous fill). */
 function fill(html: string, v: { head: string; ld: string; root: string }): string {
@@ -207,6 +212,44 @@ export default defineConfig(({mode}) => {
               root: guidePrerender(g),
             });
             fs.writeFileSync(path.join(distDir, `${g.slug}.html`), html);
+          }
+          // SEO articles (content/articles/*.md): a list page and one page per article.
+          const withMeta = (title: string, desc: string, url: string, image: string) => {
+            let h = base.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+            h = setMeta(h, 'name', 'description', desc);
+            h = setMeta(h, 'property', 'og:title', title);
+            h = setMeta(h, 'property', 'og:description', desc);
+            h = setMeta(h, 'property', 'og:url', url);
+            h = setMeta(h, 'property', 'og:image', image);
+            h = setMeta(h, 'property', 'og:image:secure_url', image);
+            h = setMeta(h, 'name', 'twitter:title', title);
+            h = setMeta(h, 'name', 'twitter:description', desc);
+            h = setMeta(h, 'name', 'twitter:image', image);
+            return h;
+          };
+          if (ctx.articles.length) {
+            fs.mkdirSync(path.join(distDir, 'articles'), { recursive: true });
+            const listUrl = `${origin}/articles`;
+            fs.writeFileSync(
+              path.join(distDir, 'articles.html'),
+              fill(withMeta('Articles: living and working in Hyderabad | NestLife', 'Practical guides on PGs, co-living, rent and daily life around Financial District, Gowlidoddi and the Hyderabad IT corridor.', listUrl, `${origin}/images/og-share.jpg`), {
+                head: headExtras(listUrl),
+                ld: articlesIndexJsonLd(ctx),
+                root: articlesIndexPrerender(ctx),
+              })
+            );
+            for (const a of ctx.articles) {
+              const url = `${origin}/articles/${a.slug}`;
+              const image = a.image ? `${origin}${articleImageUrl(a.image)}` : `${origin}/images/og-share.jpg`;
+              fs.writeFileSync(
+                path.join(distDir, 'articles', `${a.slug}.html`),
+                fill(withMeta(`${a.title} | NestLife`, a.description, url, image), {
+                  head: headExtras(url),
+                  ld: articleJsonLd(a, ctx),
+                  root: articlePrerender(a),
+                })
+              );
+            }
           }
         },
       },

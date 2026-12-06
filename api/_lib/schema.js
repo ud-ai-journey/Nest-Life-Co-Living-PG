@@ -45,12 +45,26 @@ const STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
 ];
 
+// Columns added after the first release. SQLite has no "ADD COLUMN IF NOT EXISTS",
+// so each one is tried on every cold start and a "duplicate column" error is ignored.
+const MIGRATIONS = [
+  `ALTER TABLE rooms ADD COLUMN ac INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE residents ADD COLUMN diet TEXT NOT NULL DEFAULT ''`,
+];
+
 let ready;
 /** Creates the tables on first use (safe to run every cold start). */
 export function ensureSchema() {
   if (!ready) {
     ready = (async () => {
       for (const sql of STATEMENTS) await run(sql);
+      for (const sql of MIGRATIONS) {
+        try {
+          await run(sql);
+        } catch (e) {
+          if (!/duplicate column/i.test(String(e && e.message))) throw e;
+        }
+      }
     })().catch((e) => {
       ready = undefined;
       throw e;

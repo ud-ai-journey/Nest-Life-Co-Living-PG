@@ -3,7 +3,7 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/((?!assets/|images/|photos/).*)",
+      "source": "/((?!assets/|images/|photos/|article-images/).*)",
       "destination": "/index.html"
     }
   ],

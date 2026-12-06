@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Loader2, Plus } from 'lucide-react';
+import { Loader2, Plus, Snowflake } from 'lucide-react';
 import { Modal } from '../Modal';
-import { Field, Chip, RoomTile, muted, type Notify } from './ui';
+import { Field, Chip, DietPicker, RoomTile, muted, type Notify } from './ui';
 import {
   TYPES, api, inr, suggestAmount, todayISO, typeOf,
-  type Invoice, type Pricing, type Room, type RoomType,
+  type Diet, type Invoice, type Pricing, type Room, type RoomType,
 } from '../../lib/ledger';
 import type { BranchId } from '../../data/branchInfo';
 
-interface GuestForm { name: string; phone: string; aadhaar: string }
-const blank = (): GuestForm => ({ name: '', phone: '', aadhaar: '' });
+interface GuestForm { name: string; phone: string; aadhaar: string; diet: Diet | '' }
+const blank = (): GuestForm => ({ name: '', phone: '', aadhaar: '', diet: '' });
+type AcPref = 'any' | 'ac' | 'non';
 const DAY_CHIPS = [1, 2, 3, 7, 15, 30, 60, 90];
 
+/** Aadhaar is optional: empty is fine, otherwise it must be 12 digits. */
+const aadhaarOk = (v: string) => { const n = v.replace(/\D/g, '').length; return n === 0 || n === 12; };
 export const fmtAadhaar = (v: string) => v.replace(/\D/g, '').slice(0, 12).replace(/(\d{4})(?=\d)/g, '$1 ');
 
 export function CheckInSheet({
@@ -37,6 +40,7 @@ export function CheckInSheet({
   const [roomId, setRoomId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [withInvoice, setWithInvoice] = useState(true);
+  const [acPref, setAcPref] = useState<AcPref>('any');
 
   const cap = TYPES.find((t) => t.id === type)!.cap;
 
@@ -52,6 +56,7 @@ export function CheckInSheet({
     setDays(30);
     setTouched(false);
     setRoomId(presetRoom ? presetRoom.id : null);
+    setAcPref('any');
   }, [open, presetRoom]);
 
   const pickType = (t: RoomType) => {
@@ -70,7 +75,10 @@ export function CheckInSheet({
     if (!touched) setAmount(suggested ? String(suggested) : '');
   }, [suggested, touched]);
 
-  const eligible = rooms.filter((r) => r.capacity === cap && r.capacity - r.residents.length >= count);
+  const fits = rooms.filter((r) => r.capacity === cap && r.capacity - r.residents.length >= count);
+  const hasAc = fits.some((r) => r.ac);
+  const hasNon = fits.some((r) => !r.ac);
+  const eligible = fits.filter((r) => acPref === 'any' || (acPref === 'ac') === !!r.ac);
   // Keep the chosen room only while it still fits the type and number of guests.
   useEffect(() => {
     if (roomId !== null && !eligible.some((r) => r.id === roomId)) setRoomId(null);
@@ -80,15 +88,15 @@ export function CheckInSheet({
     roomId !== null &&
     Number(amount) > 0 &&
     days >= 1 &&
-    filled.every((g) => g.name.trim() && g.phone.replace(/\D/g, '').length >= 10 && g.aadhaar.replace(/\D/g, '').length === 12);
+    filled.every((g) => g.name.trim() && g.phone.replace(/\D/g, '').length >= 10 && aadhaarOk(g.aadhaar) && g.diet);
 
   /** Tells the admin exactly what is still missing instead of a vague message. */
   const missing = () => {
-    const bad = filled.findIndex((g) => !g.name.trim() || g.phone.replace(/\D/g, '').length < 10 || g.aadhaar.replace(/\D/g, '').length !== 12);
+    const bad = filled.findIndex((g) => !g.name.trim() || g.phone.replace(/\D/g, '').length < 10 || !aadhaarOk(g.aadhaar) || !g.diet);
     if (bad >= 0) {
       const g = filled[bad];
       const who = count > 1 ? `guest ${bad + 1}` : 'the guest';
-      return !g.name.trim() ? `Enter ${who}'s name` : g.phone.replace(/\D/g, '').length < 10 ? `Enter ${who}'s 10-digit mobile` : `Enter ${who}'s 12-digit Aadhaar`;
+      return !g.name.trim() ? `Enter ${who}'s name` : g.phone.replace(/\D/g, '').length < 10 ? `Enter ${who}'s 10-digit mobile` : !aadhaarOk(g.aadhaar) ? `${who}'s Aadhaar must be 12 digits (or empty)` : `Choose Veg or Non-veg for ${who}`;
     }
     if (!(days >= 1)) return 'Enter how many days';
     if (!(Number(amount) > 0)) return 'Enter the amount';
@@ -179,8 +187,9 @@ export function CheckInSheet({
                 <input className="mac-field" placeholder="Full name" value={g.name} autoComplete="off" onChange={(e) => setG(i, { name: e.target.value })} aria-label={`Guest ${i + 1} name`} />
                 <div className="grid sm:grid-cols-2 gap-2.5">
                   <input className="mac-field" placeholder="Mobile number" inputMode="numeric" autoComplete="off" value={g.phone} onChange={(e) => setG(i, { phone: e.target.value.replace(/[^\d+\s]/g, '').slice(0, 14) })} aria-label={`Guest ${i + 1} mobile`} />
-                  <input className="mac-field tabular-nums" placeholder="Aadhaar number" inputMode="numeric" autoComplete="off" value={g.aadhaar} onChange={(e) => setG(i, { aadhaar: fmtAadhaar(e.target.value) })} aria-label={`Guest ${i + 1} Aadhaar`} />
+                  <input className="mac-field tabular-nums" placeholder="Aadhaar (optional)" inputMode="numeric" autoComplete="off" value={g.aadhaar} onChange={(e) => setG(i, { aadhaar: fmtAadhaar(e.target.value) })} aria-label={`Guest ${i + 1} Aadhaar`} />
                 </div>
+                <DietPicker value={g.diet} onChange={(d) => setG(i, { diet: d })} label={`Guest ${i + 1} food preference`} />
               </div>
             ))}
           </div>
@@ -225,7 +234,18 @@ export function CheckInSheet({
         </section>
 
         <section>
-          <p className="mac-label mb-2">4 · Room</p>
+          <div className="flex items-center justify-between mb-2">
+            <p className="mac-label">4 · Room</p>
+            {hasAc && hasNon && (
+              <div className="mac-segmented" role="group" aria-label="Filter rooms by AC">
+                {([['any', 'All'], ['ac', 'AC'], ['non', 'Non-AC']] as const).map(([id, l]) => (
+                  <button key={id} type="button" aria-pressed={acPref === id} onClick={() => setAcPref(id)} className="mac-segment !px-3">
+                    {id === 'ac' && <Snowflake className="w-3.5 h-3.5 mr-1 inline" aria-hidden="true" />}{l}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           {eligible.length ? (
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
               {eligible.map((r) => (
@@ -235,7 +255,7 @@ export function CheckInSheet({
           ) : (
             <div className="mac-panel p-4 text-[14px]">
               <p className={muted}>
-                No {typeOf(cap).label.toLowerCase()} room has {count} free bed{count > 1 ? 's' : ''}.
+                No {acPref === 'ac' ? 'AC ' : acPref === 'non' ? 'non-AC ' : ''}{typeOf(cap).label.toLowerCase()} room has {count} free bed{count > 1 ? 's' : ''}.
                 {rooms.every((r) => r.capacity !== cap) && ' None added yet.'}
               </p>
               <button type="button" className="mac-btn mt-3 !h-9" onClick={() => { onClose(); onAddRooms(); }}>

@@ -19,12 +19,51 @@ export type AmenityIcon =
   | 'kitchen'
   | 'parking'
   | 'game'
-  | 'worktable';
+  | 'worktable'
+  | 'tv'
+  | 'water'
+  | 'fridge'
+  | 'gym'
+  | 'other';
+
+/** Icons the owner can pick from for an amenity, with the names shown in the admin. */
+export const AMENITY_ICON_CHOICES: { id: AmenityIcon; label: string }[] = [
+  { id: 'ac', label: 'AC' },
+  { id: 'washroom', label: 'Washroom' },
+  { id: 'desk', label: 'Desk / lamp' },
+  { id: 'wardrobe', label: 'Wardrobe' },
+  { id: 'meals', label: 'Meals' },
+  { id: 'wifi', label: 'Wi-Fi' },
+  { id: 'housekeeping', label: 'Housekeeping' },
+  { id: 'laundry', label: 'Washing machine' },
+  { id: 'power', label: 'Power backup' },
+  { id: 'cctv', label: 'CCTV' },
+  { id: 'lift', label: 'Lift' },
+  { id: 'kitchen', label: 'Kitchen' },
+  { id: 'parking', label: 'Parking' },
+  { id: 'game', label: 'Games' },
+  { id: 'worktable', label: 'Work table' },
+  { id: 'tv', label: 'TV' },
+  { id: 'water', label: 'Drinking water' },
+  { id: 'fridge', label: 'Fridge' },
+  { id: 'gym', label: 'Gym' },
+  { id: 'other', label: 'Other (star)' },
+];
 
 export interface Amenity {
   icon: AmenityIcon;
   label: string;
 }
+
+/** Owner-edited amenities (content/<branch>.yaml). When absent, the built-in lists below are used. */
+export interface AmenityOverride {
+  room: Amenity[];
+  services: Amenity[];
+}
+export const amenityLists = (b: { roomAmenities: Amenity[]; services: Amenity[] }, c?: { amenities?: AmenityOverride }): AmenityOverride => ({
+  room: c?.amenities?.room ?? b.roomAmenities,
+  services: c?.amenities?.services ?? b.services,
+});
 
 export interface NearbyPlace {
   name: string;

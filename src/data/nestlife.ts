@@ -1,5 +1,5 @@
 import CONTENT from 'virtual:nestlife-content';
-import { BRANCH_INFO, type Amenity, type AmenityIcon, type BranchId, type NearbyPlace } from './branchInfo';
+import { BRANCH_INFO, amenityLists, type Amenity, type AmenityIcon, type BranchId, type NearbyPlace } from './branchInfo';
 
 export type { Amenity, AmenityIcon, BranchId, NearbyPlace };
 
@@ -7,7 +7,7 @@ export interface Photo {
   src: string;
   alt: string;
   caption: string;
-  category: 'Rooms' | 'Common areas';
+  category: 'Rooms' | 'Common areas' | 'Game zone';
 }
 
 export interface Occupancy {
@@ -97,7 +97,7 @@ function photosFor(id: BranchId): Photo[] {
     src: p.src,
     caption: p.caption,
     alt: `${p.caption} at ${name}`,
-    category: p.folder === 'common-areas' ? 'Common areas' : 'Rooms',
+    category: p.folder === 'common-areas' ? 'Common areas' : p.folder === 'game-zone' ? 'Game zone' : 'Rooms',
   }));
 }
 
@@ -129,8 +129,11 @@ function foodMenuFor(id: BranchId): FoodMenu | undefined {
 
 function build(id: BranchId): Property {
   const photos = photosFor(id);
+  const lists = amenityLists(BRANCH_INFO[id], CONTENT[id]);
   return {
     ...BRANCH_INFO[id],
+    roomAmenities: lists.room,
+    services: lists.services,
     phone: CONTENT[id].phone,
     photos,
     occupancies: occupanciesFor(id),

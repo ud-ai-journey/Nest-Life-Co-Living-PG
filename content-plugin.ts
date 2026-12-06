@@ -12,18 +12,26 @@ import fs from 'fs';
 import path from 'path';
 import type { Plugin, ViteDevServer } from 'vite';
 import YAML from 'yaml';
+import { AMENITY_ICON_CHOICES, type AmenityOverride } from './src/data/branchInfo';
+import { parseArticleFile, splitFrontMatter } from './src/lib/articles';
+import { countWords, plainText, renderMarkdown } from './src/lib/markdown';
 
 export const CONTENT_DIR = path.resolve(__dirname, 'content');
 const PHOTO_DIR = path.join(CONTENT_DIR, 'photos');
 const VIRTUAL_ID = 'virtual:nestlife-content';
 const RESOLVED_ID = '\0' + VIRTUAL_ID;
+// Article bodies live in their own lazily loaded module so they never weigh down the main page.
+const BODIES_ID = 'virtual:nestlife-articles';
+const RESOLVED_BODIES_ID = '\0' + BODIES_ID;
+const ARTICLE_DIR = path.join(CONTENT_DIR, 'articles');
+const ARTICLE_IMG_DIR = path.join(ARTICLE_DIR, 'images');
 
 export const BRANCH_IDS = ['gowlidoddi', 'financial-district'] as const;
 export type ContentBranchId = (typeof BRANCH_IDS)[number];
 
 const ROOM_KEYS = { 'single-room': 'single', 'double-room': 'double', 'triple-room': 'triple' } as const;
 type RoomFolder = keyof typeof ROOM_KEYS;
-const PHOTO_FOLDERS = [...Object.keys(ROOM_KEYS), 'common-areas'] as const;
+const PHOTO_FOLDERS = [...Object.keys(ROOM_KEYS), 'common-areas', 'game-zone'] as const;
 type PhotoFolder = (typeof PHOTO_FOLDERS)[number];
 
 const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
@@ -41,7 +49,25 @@ export interface BranchContent {
   prices: Partial<Record<'single' | 'double' | 'triple', number>>;
   mealTimings?: { breakfast: string; lunch: string; dinner: string };
   menu?: { day: (typeof DAYS)[number]; breakfast: string[]; lunch: string[]; dinner: string[] }[];
+  /** Owner-edited amenities; absent = the built-in lists. */
+  amenities?: AmenityOverride;
   photos: ContentPhoto[];
+}
+
+export interface ArticleMeta {
+  slug: string;
+  title: string;
+  description: string;
+  /** YYYY-MM-DD, from the file name. */
+  date: string;
+  /** File name of the optional cover picture (served from /article-images/). */
+  image?: string;
+  words: number;
+  minutes: number;
+}
+export interface Article extends ArticleMeta {
+  html: string;
+  text: string;
 }
 
 export interface SiteContent {
@@ -64,6 +90,7 @@ const DEFAULT_CAPTION: Record<PhotoFolder, string> = {
   'double-room': 'Double sharing room',
   'triple-room': 'Triple sharing room',
   'common-areas': 'Common area',
+  'game-zone': 'Game zone',
 };
 
 /** "03-Double-sharing-room-with-WFH-desk.jpg" → order 3, "Double sharing room with WFH desk". */
@@ -165,10 +192,30 @@ export function loadBranch(branch: ContentBranchId, warn: (m: string) => void = 
     mealTimings = Object.fromEntries(MEALS.map((k) => [k, String(t[k] ?? '').trim()])) as BranchContent['mealTimings'];
   }
 
+  let amenities: BranchContent['amenities'];
+  if (data.amenities) {
+    const raw = data.amenities as Record<string, unknown>;
+    const read = (key: 'room' | 'services') => {
+      const list = raw[key];
+      if (!Array.isArray(list)) fail(file, `"amenities" needs a "${key}:" list. Each item has an icon and a label.`);
+      return list.map((item, i) => {
+        const o = (item ?? {}) as Record<string, unknown>;
+        const label = String(o.label ?? '').trim();
+        const icon = String(o.icon ?? 'other').trim().toLowerCase();
+        if (!label) fail(file, `Amenity number ${i + 1} under "${key}" has no label.`);
+        if (!AMENITY_ICON_CHOICES.some((c) => c.id === icon)) {
+          fail(file, `"${icon}" is not a known icon for "${label}". Use one of: ${AMENITY_ICON_CHOICES.map((c) => c.id).join(', ')}.`);
+        }
+        return { icon: icon as AmenityOverride['room'][number]['icon'], label };
+      });
+    };
+    amenities = { room: read('room'), services: read('services') };
+  }
+
   const photos = readPhotos(branch, warn);
   if (photos.length === 0) fail(`photos/${branch}`, 'There are no photos for this branch. At least one is needed.');
 
-  return { phone, prices, mealTimings, menu, photos };
+  return { phone, prices, mealTimings, menu, amenities, photos };
 }
 
 function toUrl(file: string, key: string, v: unknown): string | undefined {
@@ -207,6 +254,38 @@ export function loadSite(): SiteContent {
   return site;
 }
 
+/** All articles, newest first. A mistake in one fails the build with a plain-English message. */
+export function loadArticles(warn: (m: string) => void = console.warn): Article[] {
+  if (!fs.existsSync(ARTICLE_DIR)) return [];
+  const out: Article[] = [];
+  const seen = new Set<string>();
+  for (const name of fs.readdirSync(ARTICLE_DIR)) {
+    if (name.startsWith('.') || !fs.statSync(path.join(ARTICLE_DIR, name)).isFile()) continue;
+    const file = `articles/${name}`;
+    if (!name.endsWith('.md')) continue;
+    const parsed = parseArticleFile(name);
+    if (!parsed) fail(file, 'Name articles like 2026-12-07-my-article-title.md (date, then lowercase words joined by dashes).');
+    if (seen.has(parsed.slug)) fail(file, `Another article already uses the web address "${parsed.slug}".`);
+    seen.add(parsed.slug);
+    const { front, body } = splitFrontMatter(fs.readFileSync(path.join(ARTICLE_DIR, name), 'utf8'));
+    const title = String(front.title ?? '').trim();
+    const description = String(front.description ?? '').trim();
+    if (!title) fail(file, 'The article has no "title:" at the top.');
+    if (!description) fail(file, 'The article has no "description:" at the top (the short text shown in Google).');
+    if (!body.trim()) fail(file, 'The article has no text.');
+    let image = String(front.image ?? '').trim() || undefined;
+    if (image && !fs.existsSync(path.join(ARTICLE_IMG_DIR, image))) {
+      warn(`content/${file}: the cover image "${image}" was not found in content/articles/images, so it was left out.`);
+      image = undefined;
+    }
+    const html = renderMarkdown(body);
+    const text = plainText(html);
+    const words = countWords(text);
+    out.push({ slug: parsed.slug, title, description, date: parsed.date, image, words, minutes: Math.max(1, Math.round(words / 200)), html, text });
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+}
+
 export function loadAllContent(warn?: (m: string) => void): Record<ContentBranchId, BranchContent> {
   return Object.fromEntries(BRANCH_IDS.map((b) => [b, loadBranch(b, warn)])) as Record<ContentBranchId, BranchContent>;
 }
@@ -219,22 +298,37 @@ export function nestlifeContent(): Plugin {
     name: 'nestlife-content',
     resolveId(id) {
       if (id === VIRTUAL_ID) return RESOLVED_ID;
+      if (id === BODIES_ID) return RESOLVED_BODIES_ID;
     },
     load(id) {
+      if (id === RESOLVED_BODIES_ID) {
+        const bodies = Object.fromEntries(loadArticles((m) => this.warn(m)).map((a) => [a.slug, a.html]));
+        return `export default ${JSON.stringify(bodies)};`;
+      }
       if (id !== RESOLVED_ID) return;
       const data = loadAllContent((m) => this.warn(m));
-      return `export default ${JSON.stringify(data)};\nexport const site = ${JSON.stringify(loadSite())};`;
+      const index = loadArticles((m) => this.warn(m)).map(({ html: _h, text: _t, ...meta }) => meta);
+      return `export default ${JSON.stringify(data)};\nexport const site = ${JSON.stringify(loadSite())};\nexport const articles = ${JSON.stringify(index)};`;
     },
     configureServer(s) {
       server = s;
       s.watcher.add(CONTENT_DIR);
       const reload = (file: string) => {
         if (!file.startsWith(CONTENT_DIR)) return;
-        const mod = s.moduleGraph.getModuleById(RESOLVED_ID);
-        if (mod) s.moduleGraph.invalidateModule(mod);
+        for (const rid of [RESOLVED_ID, RESOLVED_BODIES_ID]) {
+          const mod = s.moduleGraph.getModuleById(rid);
+          if (mod) s.moduleGraph.invalidateModule(mod);
+        }
         s.ws.send({ type: 'full-reload' });
       };
       s.watcher.on('change', reload).on('add', reload).on('unlink', reload);
+      s.middlewares.use('/article-images', (req, res, next) => {
+        const rel = decodeURIComponent((req.url ?? '').split('?')[0]);
+        const file = path.join(ARTICLE_IMG_DIR, rel);
+        if (!file.startsWith(ARTICLE_IMG_DIR) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next();
+        res.setHeader('Content-Type', MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream');
+        fs.createReadStream(file).pipe(res);
+      });
       // Serve /photos/... straight from content/photos in dev.
       s.middlewares.use('/photos', (req, res, next) => {
         // /photos/w800/... is the small copy; in dev it is just the original.
@@ -250,6 +344,14 @@ export function nestlifeContent(): Plugin {
       const outRoot = path.resolve(__dirname, 'dist', 'photos');
       if (!fs.existsSync(path.resolve(__dirname, 'dist'))) return;
       const sharp = (await import('sharp')).default;
+      if (fs.existsSync(ARTICLE_IMG_DIR)) {
+        const outDir = path.resolve(__dirname, 'dist', 'article-images');
+        fs.mkdirSync(outDir, { recursive: true });
+        for (const file of fs.readdirSync(ARTICLE_IMG_DIR)) {
+          if (!IMAGE_EXT.test(file)) continue;
+          await sharp(path.join(ARTICLE_IMG_DIR, file)).rotate().resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 80, mozjpeg: true }).toFile(path.join(outDir, file.replace(IMAGE_EXT, '.jpg')));
+        }
+      }
       for (const branch of BRANCH_IDS) {
         for (const folder of PHOTO_FOLDERS) {
           const dir = path.join(PHOTO_DIR, branch, folder);

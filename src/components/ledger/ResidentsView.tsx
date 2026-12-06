@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Eye, EyeOff, FileText, Loader2, LogOut, RotateCcw, Search } from 'lucide-react';
 import { Modal } from '../Modal';
-import { Chip, Empty, Field, StatusPill, muted, type Notify } from './ui';
+import { Chip, DietMark, DietPicker, Empty, Field, StatusPill, muted, type Notify } from './ui';
 import { fmtAadhaar } from './CheckInSheet';
 import {
-  addDays, addMonths, api, daysBetween, fmtDate, fmtShort, inr, stayEnd, suggestAmount, todayISO, typeOf,
-  type Invoice, type Pricing, type Resident, type Room,
+  addDays, addMonths, api, daysBetween, fmtDate, fmtShort, inr, roomKind, stayEnd, suggestAmount, todayISO, typeOf,
+  type Diet, type Invoice, type Pricing, type Resident, type Room,
 } from '../../lib/ledger';
 import type { BranchId } from '../../data/branchInfo';
 
@@ -53,7 +53,7 @@ export function ResidentsView({ branch, refreshKey, onOpen }: { branch: BranchId
               <button key={r.id} type="button" onClick={() => onOpen(r.id)} className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-black/[0.03] dark:hover:bg-white/5">
                 <span className={`w-10 h-10 rounded-full font-semibold inline-flex items-center justify-center shrink-0 ${r.status === 'active' ? 'bg-brand-soft text-brand' : 'bg-black/[0.06] text-ink-2'}`}>{r.name[0]?.toUpperCase()}</span>
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[15px] font-medium truncate">{r.name}</span>
+                  <span className="flex items-center gap-1.5 text-[15px] font-medium"><span className="truncate">{r.name}</span><DietMark diet={r.diet} /></span>
                   <span className={`block text-[12px] truncate ${muted}`}>
                     Room {r.room_number} · {fmtShort(r.check_in)} → {fmtShort(r.checked_out_on ?? stayEnd(r))} · {r.phone}
                   </span>
@@ -106,7 +106,7 @@ export function ResidentSheet({
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [busy, setBusy] = useState('');
   const [showAadhaar, setShowAadhaar] = useState(false);
-  const [f, setF] = useState({ name: '', phone: '', aadhaar: '', check_in: '', days: '', amount: '', notes: '', room_id: 0 });
+  const [f, setF] = useState({ name: '', phone: '', aadhaar: '', diet: '', check_in: '', days: '', amount: '', notes: '', room_id: 0 });
   const [out, setOut] = useState(todayISO());
   // invoice builder
   const [period, setPeriod] = useState<(typeof PERIODS)[number]['id']>('m1');
@@ -123,7 +123,7 @@ export function ResidentSheet({
     setRes(r.resident);
     setInvoices(r.invoices);
     const x = r.resident;
-    setF({ name: x.name, phone: x.phone, aadhaar: fmtAadhaar(x.aadhaar), check_in: x.check_in, days: String(x.days), amount: String(x.amount), notes: x.notes ?? '', room_id: x.room_id });
+    setF({ name: x.name, phone: x.phone, aadhaar: fmtAadhaar(x.aadhaar), diet: x.diet, check_in: x.check_in, days: String(x.days), amount: String(x.amount), notes: x.notes ?? '', room_id: x.room_id });
     setFrom(r.invoices[0] ? addDays(r.invoices[0].period_to, 1) : x.check_in);
     if (x.days < 30 && r.invoices.length === 0) {
       // Short stay, not billed yet: default to the whole stay at the agreed amount.
@@ -255,14 +255,18 @@ export function ResidentSheet({
               <Field label="Name"><input className="mac-field" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
               <div className="grid sm:grid-cols-2 gap-3">
                 <Field label="Mobile"><input className="mac-field" inputMode="numeric" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/[^\d+\s]/g, '').slice(0, 14) })} /></Field>
-                <Field label="Aadhaar">
+                <Field label="Aadhaar (optional)">
                   <div className="mac-field flex items-center gap-2 !pr-2">
-                    <input className="flex-1 bg-transparent outline-none min-w-0 tabular-nums" inputMode="numeric" type={showAadhaar ? 'text' : 'password'} value={showAadhaar ? f.aadhaar : f.aadhaar.replace(/\d/g, '•')} readOnly={!showAadhaar} onChange={(e) => setF({ ...f, aadhaar: fmtAadhaar(e.target.value) })} />
+                    <input className="flex-1 bg-transparent outline-none min-w-0 tabular-nums" inputMode="numeric" type={showAadhaar ? 'text' : 'password'} value={showAadhaar ? f.aadhaar : f.aadhaar.replace(/\d/g, '•')} readOnly={!showAadhaar && !!f.aadhaar} onChange={(e) => setF({ ...f, aadhaar: fmtAadhaar(e.target.value) })} />
                     <button type="button" className="mac-icon-btn !w-8 !h-8" aria-label={showAadhaar ? 'Hide Aadhaar' : 'Show Aadhaar'} onClick={() => setShowAadhaar((v) => !v)}>
                       {showAadhaar ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                 </Field>
+              </div>
+              <div>
+                <span className="block text-[13px] font-medium text-ink-2 dark:text-[#aeaeb2] mb-1.5">Food</span>
+                <DietPicker value={f.diet as Diet | ''} onChange={(d) => setF({ ...f, diet: d })} label="Food preference" />
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div className="col-span-2 sm:col-span-1"><Field label="Check-in"><input type="date" className="mac-field" value={f.check_in} onChange={(e) => e.target.value && setF({ ...f, check_in: e.target.value })} /></Field></div>
@@ -272,7 +276,7 @@ export function ResidentSheet({
               {res.status === 'active' && (
                 <Field label="Room">
                   <select className="mac-field" value={f.room_id} onChange={(e) => setF({ ...f, room_id: Number(e.target.value) })}>
-                    {freeRooms.map((r) => <option key={r.id} value={r.id}>Room {r.number} · {typeOf(r.capacity).label}</option>)}
+                    {freeRooms.map((r) => <option key={r.id} value={r.id}>Room {r.number} · {roomKind(r)}</option>)}
                   </select>
                 </Field>
               )}

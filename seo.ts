@@ -7,18 +7,25 @@
  * plus sitemap.xml, robots.txt and llms.txt. All facts come from the same
  * content/ folder and branchInfo.ts the website uses, so they never drift.
  */
-import { BRANCH_INFO, type BranchId, type BranchInfo } from './src/data/branchInfo';
+import { BRANCH_INFO, amenityLists, type BranchId, type BranchInfo } from './src/data/branchInfo';
 import { SITE_NAME, SITE_URL } from './src/data/site';
 import { buildGuides, type Guide } from './src/data/guides';
 import { ROOM_LABELS, branchFaqs as bf, homeFaqs as hf, inr, lowest, phoneShow, roomLines, type Faq } from './src/data/faq';
-import type { BranchContent, SiteContent } from './content-plugin';
+import type { Article, BranchContent, SiteContent } from './content-plugin';
+import { articleImageUrl } from './src/lib/articleView';
 
 type Content = Record<BranchId, BranchContent>;
 export interface SeoCtx {
   content: Content;
   site: SiteContent;
+  articles: Article[];
   origin: string;
 }
+
+const allAmenities = (b: BranchInfo, c: BranchContent) => {
+  const l = amenityLists(b, c);
+  return [...l.services, ...l.room];
+};
 
 export const ORIGIN = (process.env.SITE_URL || SITE_URL).replace(/\/+$/, '');
 const BRANCHES = (): BranchInfo[] => [BRANCH_INFO.gowlidoddi, BRANCH_INFO['financial-district']];
@@ -74,7 +81,7 @@ function branchNode(b: BranchInfo, ctx: SeoCtx) {
     hasMap: b.mapsLink,
     areaServed: 'Hyderabad',
     parentOrganization: { '@id': `${ORIGIN}/#org` },
-    amenityFeature: [...b.services, ...b.roomAmenities].map((a) => ({
+    amenityFeature: allAmenities(b, ctx.content[b.id]).map((a) => ({
       '@type': 'LocationFeatureSpecification',
       name: a.label,
       value: true,
@@ -183,7 +190,7 @@ export function branchPrerender(b: BranchInfo, ctx: SeoCtx): string {
   return `<main style="${FACTS_STYLE}"><p><a href="/">NestLife Co-Living</a> › ${esc(b.locality)}</p><h1>${esc(b.name)}: co-living in ${esc(b.locality)}, Hyderabad</h1>
 ${b.description.map((d) => `<p>${esc(d)}</p>`).join('')}
 <h2>Rooms and prices</h2><ul>${roomLines(c).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-<h2>Amenities</h2><ul>${[...b.services, ...b.roomAmenities].map((a) => `<li>${esc(a.label)}</li>`).join('')}</ul>
+<h2>Amenities</h2><ul>${allAmenities(b, c).map((a) => `<li>${esc(a.label)}</li>`).join('')}</ul>
 <h2>Location</h2><p>${esc(b.address)}</p><ul>${b.nearby.map((n) => `<li>${esc(n.name)}${n.distance ? ' (' + esc(n.distance) + ')' : ''}</li>`).join('')}</ul>
 <p>Call or WhatsApp: ${phoneShow(c.phone)}</p>${renderFaqs(bf(b, ctx.content[b.id]))}</main>`;
 }
@@ -233,6 +240,65 @@ export function guidePrerender(g: Guide): string {
     .join('')}${renderFaqs(g.faqs)}</main>`;
 }
 
+export function articleJsonLd(a: Article, ctx: SeoCtx): string {
+  const url = `${ORIGIN}/articles/${a.slug}`;
+  return ld({
+    '@context': 'https://schema.org',
+    '@graph': [
+      orgNode(ctx),
+      {
+        '@type': 'Article',
+        '@id': `${url}#article`,
+        mainEntityOfPage: url,
+        headline: a.title,
+        description: a.description,
+        datePublished: a.date,
+        dateModified: a.date,
+        inLanguage: 'en-IN',
+        wordCount: a.words,
+        image: [`${ORIGIN}${a.image ? articleImageUrl(a.image) : '/images/og-share.jpg'}`],
+        author: { '@id': `${ORIGIN}/#org` },
+        publisher: { '@id': `${ORIGIN}/#org` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: ORIGIN + '/' },
+          { '@type': 'ListItem', position: 2, name: 'Articles', item: `${ORIGIN}/articles` },
+          { '@type': 'ListItem', position: 3, name: a.title, item: url },
+        ],
+      },
+    ],
+  });
+}
+
+export function articlePrerender(a: Article): string {
+  return `<main style="${FACTS_STYLE}"><p><a href="/">NestLife Co-Living</a> › <a href="/articles">Articles</a> › ${esc(a.title)}</p><h1>${esc(a.title)}</h1><p>${esc(a.description)}</p>${a.html}</main>`;
+}
+
+export function articlesIndexPrerender(ctx: SeoCtx): string {
+  return `<main style="${FACTS_STYLE}"><p><a href="/">NestLife Co-Living</a> › Articles</p><h1>NestLife articles: living and working in Hyderabad</h1><ul>${ctx.articles
+    .map((a) => `<li><a href="/articles/${esc(a.slug)}">${esc(a.title)}</a>: ${esc(a.description)}</li>`)
+    .join('')}</ul></main>`;
+}
+
+export function articlesIndexJsonLd(ctx: SeoCtx): string {
+  return ld({
+    '@context': 'https://schema.org',
+    '@graph': [
+      orgNode(ctx),
+      {
+        '@type': 'CollectionPage',
+        '@id': `${ORIGIN}/articles#page`,
+        url: `${ORIGIN}/articles`,
+        name: 'NestLife articles',
+        inLanguage: 'en-IN',
+        isPartOf: { '@id': `${ORIGIN}/#website` },
+      },
+    ],
+  });
+}
+
 export function sitemapXml(ctx: SeoCtx): string {
   const today = new Date().toISOString().slice(0, 10);
   const imgs = (id: BranchId, b: BranchInfo) =>
@@ -251,6 +317,17 @@ export function sitemapXml(ctx: SeoCtx): string {
       (g) => `<url><loc>${ORIGIN}/${g.slug}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`
     )
   );
+  if (ctx.articles.length) {
+    urls.push(`<url><loc>${ORIGIN}/articles</loc><lastmod>${ctx.articles[0].date}</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>`);
+    urls.push(
+      ...ctx.articles.map(
+        (a) =>
+          `<url><loc>${ORIGIN}/articles/${a.slug}</loc><lastmod>${a.date}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority>${
+            a.image ? `<image:image><image:loc>${ORIGIN}${articleImageUrl(a.image)}</image:loc></image:image>` : ''
+          }</url>`
+      )
+    );
+  }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
@@ -286,7 +363,7 @@ ${BRANCHES()
 ## Guides
 ${guidesFor(ctx).map((g) => `- [${g.h1}](${ORIGIN}/${g.slug}): ${g.description}`).join('\n')}
 
-## More detail
+${ctx.articles.length ? `## Articles\n${ctx.articles.slice(0, 50).map((a) => `- [${a.title}](${ORIGIN}/articles/${a.slug}): ${a.description}`).join('\n')}\n\n` : ''}## More detail
 - [Full facts, prices, amenities, menu and FAQs](${ORIGIN}/llms-full.txt)
 - [Sitemap](${ORIGIN}/sitemap.xml)
 `;
@@ -308,7 +385,7 @@ Rooms and prices:
 ${roomLines(c).map((l) => `- ${l}`).join('\n')}
 
 Amenities:
-${[...b.services, ...b.roomAmenities].map((a) => `- ${a.label}`).join('\n')}
+${allAmenities(b, c).map((a) => `- ${a.label}`).join('\n')}
 
 Nearby:
 ${b.nearby.map((n) => `- ${n.name}${n.distance ? ' (' + n.distance + ')' : ''}`).join('\n')}

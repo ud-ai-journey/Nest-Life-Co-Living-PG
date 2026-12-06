@@ -1,9 +1,10 @@
 import { ArrowUpRight, Facebook, Instagram, Linkedin, Youtube, Star, type LucideIcon } from 'lucide-react';
-import CONTENT, { site } from 'virtual:nestlife-content';
+import CONTENT, { articles, site } from 'virtual:nestlife-content';
 import { buildGuides } from '../data/guides';
 import { PROPERTY_LIST } from '../data/nestlife';
 import { displayPhone, telHref, whatsappHref } from '../lib/contact';
 import { WhatsAppIcon } from './Icons';
+import { CONTACT_NUMBERS } from '../data/site';
 
 const DESIGNER_PHONE = '9392837729';
 const DESIGNER_SITE = 'https://udayboya.com';
@@ -84,18 +85,34 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
+          {articles.length > 0 && (
+            <>
+              <p className="mac-label mt-4 mb-2">Latest articles</p>
+              <ul className="space-y-1.5">
+                {articles.slice(0, 3).map((a) => (
+                  <li key={a.slug}>
+                    <a href={`/articles/${a.slug}`} className="hover:text-ink dark:hover:text-white line-clamp-2">{a.title}</a>
+                  </li>
+                ))}
+                <li>
+                  <a href="/articles" className="font-medium text-ink dark:text-white hover:underline">All articles →</a>
+                </li>
+              </ul>
+            </>
+          )}
         </div>
         <div>
           <p className="mac-label mb-2">Contact</p>
           <ul className="space-y-1.5 tabular-nums">
-            {PROPERTY_LIST.map((p) => (
-              <li key={p.id}>
-                <a href={telHref(p.phone)} className="hover:text-ink dark:hover:text-white">
-                  {p.locality} · {displayPhone(p.phone)}
+            {CONTACT_NUMBERS.map((n) => (
+              <li key={n}>
+                <a href={telHref(n)} className="hover:text-ink dark:hover:text-white">
+                  {displayPhone(n)}
                 </a>
               </li>
             ))}
           </ul>
+          <p className="mt-1.5 text-[12px] text-ink-3">Call or WhatsApp, any time.</p>
           {reviews.length > 0 && (
             <ul className="mt-3 space-y-1.5">
               {reviews.map((p) => (

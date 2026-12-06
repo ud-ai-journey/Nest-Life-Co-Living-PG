@@ -55,3 +55,41 @@ menu:
     breakfast: Tomato Bath & Poha, Chutney, Podi
     lunch: Chicken Biryani, Veg Biryani, Kurma, Raitha
     dinner: Veg Macaroni Pasta, Ketchup, Flavoured Rice, Pickle, Sweet, Curd
+
+# Amenities shown on the branch page (the admin "Amenities" tab edits this).
+# Each item has an icon and a label. Icons: ac, washroom, desk, wardrobe, meals, wifi,
+# housekeeping, laundry, power, cctv, lift, kitchen, parking, game, worktable, tv, water,
+# fridge, gym, other.
+amenities:
+  room:
+    - icon: ac
+      label: AC & Non-AC Rooms
+    - icon: washroom
+      label: Attached Washroom with Geyser
+    - icon: desk
+      label: Study / WFH Desk
+    - icon: wardrobe
+      label: Personal Wardrobe
+  services:
+    - icon: meals
+      label: 3 Daily Meals
+    - icon: wifi
+      label: High-Speed Wi-Fi
+    - icon: housekeeping
+      label: Daily Housekeeping
+    - icon: laundry
+      label: Washing Machine
+    - icon: power
+      label: Power Backup
+    - icon: cctv
+      label: 24×7 CCTV Security
+    - icon: lift
+      label: Lift Access
+    - icon: kitchen
+      label: Self-Cooking Kitchen
+    - icon: worktable
+      label: Work Tables
+    - icon: game
+      label: Game Zone
+    - icon: parking
+      label: Two-Wheeler Parking

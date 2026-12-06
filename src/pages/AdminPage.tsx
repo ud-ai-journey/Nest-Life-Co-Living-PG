@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Camera, Check, ExternalLink, Loader2, LogOut, Pencil, Trash2, X } from 'lucide-react';
+import { ArticlesAdmin } from './AdminArticles';
 import { NestLifeLogoBadge } from '../components/NestLifeLogo';
-import { BRANCH_INFO, type BranchId } from '../data/branchInfo';
+import { AMENITY_ICON_CHOICES, BRANCH_INFO, amenityLists, type BranchId } from '../data/branchInfo';
 import { GitHubError, Repo, friendlyError, type Change, type TreeEntry } from '../lib/github';
 import { resizeForWeb } from '../lib/imageResize';
 import { smallSrc } from '../lib/photoSrc';
@@ -11,13 +12,17 @@ import {
   MEALS,
   ROOMS,
   SOCIAL_FIELDS,
+  applyAmenities,
   applyBranch,
   applySite,
   fieldKey,
+  readAmenities,
   readBranch,
   readSite,
+  validateAmenities,
   validateBranch,
   validateSite,
+  type AmenitySettings,
   type BranchSettings,
 } from '../lib/contentYaml';
 
@@ -29,9 +34,10 @@ const FOLDERS = [
   { id: 'double-room', label: 'Double sharing rooms', defaultCaption: 'Double sharing room' },
   { id: 'triple-room', label: 'Triple sharing rooms', defaultCaption: 'Triple sharing room' },
   { id: 'common-areas', label: 'Common areas (dining, lobby, building…)', defaultCaption: 'Common area' },
+  { id: 'game-zone', label: 'Game zone', defaultCaption: 'Game zone' },
 ] as const;
 
-type Tab = 'photos' | 'rent' | 'menu' | 'links';
+type Tab = 'photos' | 'rent' | 'menu' | 'amenities' | 'seo' | 'links';
 type Notify = (kind: 'ok' | 'error', text: string) => void;
 
 export function AdminPage() {
@@ -197,7 +203,7 @@ function Panel({ repo }: { repo: Repo }) {
         ))}
       </div>
       <div className="mac-segmented w-full mt-2.5">
-        {([['photos', 'Photos'], ['rent', 'Rent'], ['menu', 'Menu'], ['links', 'Links']] as const).map(([id, label]) => (
+        {([['photos', 'Photos'], ['rent', 'Rent'], ['menu', 'Menu'], ['amenities', 'Amenities'], ['seo', 'SEO'], ['links', 'Links']] as const).map(([id, label]) => (
           <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className="mac-segment flex-1 px-2">
             {label}
           </button>
@@ -208,6 +214,8 @@ function Panel({ repo }: { repo: Repo }) {
         {tab === 'photos' && <Photos repo={repo} branch={branch} files={files} savedOk={savedOk} notify={notify} />}
         {tab === 'rent' && <BranchForm key={`rent-${branch}`} repo={repo} branch={branch} mode="rent" savedOk={savedOk} notify={notify} />}
         {tab === 'menu' && <BranchForm key={`menu-${branch}`} repo={repo} branch={branch} mode="menu" savedOk={savedOk} notify={notify} />}
+        {tab === 'amenities' && <AmenitiesForm key={`am-${branch}`} repo={repo} branch={branch} savedOk={savedOk} notify={notify} />}
+        {tab === 'seo' && <ArticlesAdmin repo={repo} files={files} savedOk={savedOk} notify={notify} />}
         {tab === 'links' && <Links repo={repo} savedOk={savedOk} notify={notify} />}
       </div>
 
@@ -469,6 +477,80 @@ function SaveBar({ dirty, busy, onSave }: { dirty: boolean; busy: boolean; onSav
     <button type="button" className="mac-btn-primary !h-11 w-full" disabled={!dirty || busy} onClick={onSave}>
       {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {dirty ? 'Save changes' : 'No changes yet'}
     </button>
+  );
+}
+
+function AmenitiesForm({ repo, branch, savedOk, notify }: { repo: Repo; branch: BranchId; savedOk: (m: string) => Promise<void>; notify: Notify }) {
+  const path = `content/${branch}.yaml`;
+  const [text, setText] = useYamlFile(repo, path, notify);
+  const [form, setForm] = useState<AmenitySettings | null>(null);
+  const [orig, setOrig] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (text == null) return;
+    const base = amenityLists(BRANCH_INFO[branch]);
+    const s = readAmenities(text, { room: base.room, services: base.services });
+    setForm(s);
+    setOrig(JSON.stringify(s));
+  }, [text, branch]);
+
+  if (!form || text == null) return <p className="text-center text-ink-2 py-10"><Loader2 className="w-5 h-5 animate-spin inline" /> Loading…</p>;
+
+  const dirty = JSON.stringify(form) !== orig;
+  const save = async () => {
+    const problem = validateAmenities(form);
+    if (problem) return notify('error', problem);
+    setBusy(true);
+    try {
+      const next = applyAmenities(text, form);
+      await repo.commit(`Admin: update amenities (${branch})`, [{ path, text: next }]);
+      setText(next);
+      await savedOk('Amenities updated.');
+    } catch (e) {
+      notify('error', friendlyError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const list = (key: 'room' | 'services', title: string, hint: string) => {
+    const rows = form[key];
+    const set = (next: typeof rows) => setForm({ ...form, [key]: next });
+    const swap = (i: number, j: number) => {
+      if (j < 0 || j >= rows.length) return;
+      const n = [...rows];
+      [n[i], n[j]] = [n[j], n[i]];
+      set(n);
+    };
+    return (
+      <Card title={title} hint={hint}>
+        <div className="mac-panel overflow-hidden mac-rows">
+          {rows.map((r, i) => (
+            <div key={i} className="px-3 py-2.5 space-y-2">
+              <input className="mac-field w-full" value={r.label} placeholder="Name, e.g. Gym" aria-label="Amenity name" onChange={(e) => set(rows.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)))} />
+              <div className="flex items-center gap-2">
+                <select className="mac-field flex-1 min-w-0" value={r.icon} aria-label={`Icon for ${r.label || 'item'}`} onChange={(e) => set(rows.map((x, k) => (k === i ? { ...x, icon: e.target.value } : x)))}>
+                  {AMENITY_ICON_CHOICES.map((c) => <option key={c.id} value={c.id}>Icon: {c.label}</option>)}
+                </select>
+                <button type="button" className="mac-icon-btn !w-9 !h-9" aria-label="Move up" disabled={i === 0} onClick={() => swap(i, i - 1)}><ArrowUp className="w-4 h-4" /></button>
+                <button type="button" className="mac-icon-btn !w-9 !h-9" aria-label="Move down" disabled={i === rows.length - 1} onClick={() => swap(i, i + 1)}><ArrowDown className="w-4 h-4" /></button>
+                <button type="button" className="mac-icon-btn !w-9 !h-9 text-[#d70015]" aria-label={`Remove ${r.label || 'item'}`} onClick={() => set(rows.filter((_, k) => k !== i))}><Trash2 className="w-4 h-4" /></button>
+              </div>
+            </div>
+          ))}
+        </div>
+        <button type="button" className="mac-btn mt-2.5" onClick={() => set([...rows, { icon: 'other', label: '' }])}>+ Add</button>
+      </Card>
+    );
+  };
+
+  return (
+    <>
+      {list('room', 'In your room', 'What every room has.')}
+      {list('services', 'Services', 'Shared facilities and services.')}
+      <SaveBar dirty={dirty} busy={busy} onSave={save} />
+    </>
   );
 }
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import type { Room } from '../../lib/ledger';
-import { typeOf } from '../../lib/ledger';
+import { Check, Snowflake } from 'lucide-react';
+import type { Diet, Room } from '../../lib/ledger';
+import { DIETS, roomKind } from '../../lib/ledger';
 
 export type Notify = (kind: 'ok' | 'error', text: string) => void;
 
@@ -71,6 +72,67 @@ export function Beds({ total, used, onDark }: { total: number; used: number; onD
   );
 }
 
+/** Indian packaging-style food mark: green = veg, red = non-veg. */
+export function DietMark({ diet, label }: { diet: Diet | ''; label?: boolean }) {
+  if (!diet) return null;
+  const c = diet === 'veg' ? '#1f9d3a' : '#c4271b';
+  return (
+    <span className="inline-flex items-center gap-1" title={diet === 'veg' ? 'Vegetarian' : 'Non-vegetarian'}>
+      <span className="w-3 h-3 rounded-[3px] border-[1.5px] inline-flex items-center justify-center" style={{ borderColor: c }} aria-hidden="true">
+        <span className="w-1.5 h-1.5 rounded-full" style={{ background: c }} />
+      </span>
+      {label ? <span>{diet === 'veg' ? 'Veg' : 'Non-veg'}</span> : <span className="sr-only">{diet === 'veg' ? 'Vegetarian' : 'Non-vegetarian'}</span>}
+    </span>
+  );
+}
+
+/**
+ * Veg / Non-veg picker. Two separate cards, each with its own food mark and a radio circle,
+ * so "nothing chosen yet" looks empty and a choice is unmistakable (filled colour + tick).
+ */
+export function DietPicker({ value, onChange, label }: { value: Diet | ''; onChange: (d: Diet) => void; label: string }) {
+  return (
+    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={label}>
+      {DIETS.map((d) => {
+        const on = value === d.id;
+        const c = d.id === 'veg' ? '#1f9d3a' : '#c4271b';
+        return (
+          <button
+            key={d.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(d.id)}
+            className="h-11 rounded-xl px-3 flex items-center gap-2.5 text-[14px] font-semibold border-2 transition-colors bg-white dark:bg-[#2c2c2e] text-ink dark:text-white"
+            style={on ? { borderColor: c, background: d.id === 'veg' ? 'rgb(31 157 58 / 0.12)' : 'rgb(196 39 27 / 0.10)' } : { borderColor: 'rgb(60 60 67 / 0.18)' }}
+          >
+            <span className="w-4 h-4 rounded-[4px] border-[1.5px] inline-flex items-center justify-center shrink-0" style={{ borderColor: c }} aria-hidden="true">
+              <span className="w-2 h-2 rounded-full" style={{ background: c }} />
+            </span>
+            <span className="flex-1 text-left">{d.label}</span>
+            <span className="w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0" style={on ? { background: c } : { boxShadow: 'inset 0 0 0 1.5px rgb(60 60 67 / 0.3)' }} aria-hidden="true">
+              {on && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** AC / Non-AC picker used when adding or editing rooms. */
+export function AcToggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="mac-segmented w-full" role="group" aria-label="Air conditioning">
+      {([[false, 'Non-AC'], [true, 'AC']] as const).map(([v, l]) => (
+        <button key={l} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className="mac-segment flex-1">
+          {v && <Snowflake className="w-3.5 h-3.5 mr-1 inline" aria-hidden="true" />}{l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export const roomState = (r: Room) => {
   const n = r.residents.length;
   return n === 0 ? 'free' : n >= r.capacity ? 'full' : 'partly';
@@ -107,10 +169,13 @@ export function RoomTile({
       <button
         type="button"
         onClick={onClick}
-        aria-label={`Room ${room.number}, ${typeOf(room.capacity).label}, ${used} of ${room.capacity} beds taken`}
+        aria-label={`Room ${room.number}, ${roomKind(room)}, ${used} of ${room.capacity} beds taken`}
         className={`w-full aspect-[5/4] rounded-xl px-3 py-2.5 flex flex-col justify-between text-left transition-transform active:scale-[0.97] shadow-[0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12)] ${skin}`}
       >
-        <span className="text-[20px] font-semibold tracking-tight leading-none">{room.number}</span>
+        <span className="flex items-start justify-between gap-1">
+          <span className="text-[20px] font-semibold tracking-tight leading-none">{room.number}</span>
+          {room.ac ? <Snowflake className={`w-3.5 h-3.5 shrink-0 ${full || selected ? 'text-white/85' : 'text-[#0a84ff]'}`} aria-hidden="true" /> : null}
+        </span>
         <span className="flex items-end justify-between gap-1">
           <Beds total={room.capacity} used={used} onDark={full || selected} />
           <span className={`text-[11px] font-medium ${full || selected ? 'text-white/85' : muted}`}>
@@ -124,11 +189,11 @@ export function RoomTile({
           className="hidden md:block pointer-events-none absolute z-30 left-1/2 -translate-x-1/2 bottom-[calc(100%+8px)] w-56 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition duration-150 mac-panel !bg-[#1d1d1f] text-white px-3 py-2.5 shadow-xl"
         >
           <p className="text-[11px] uppercase tracking-wide text-white/55 mb-1">
-            Room {room.number} · {typeOf(room.capacity).label}
+            Room {room.number} · {roomKind(room)}
           </p>
           {room.residents.map((g) => (
             <p key={g.id} className="text-[13px] leading-5 truncate">
-              {g.name} <span className="text-white/55">· {g.phone}</span>
+              <DietMark diet={g.diet} /> {g.name} <span className="text-white/55">· {g.phone}</span>
             </p>
           ))}
           {room.residents.length < room.capacity && (

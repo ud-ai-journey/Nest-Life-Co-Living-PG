@@ -3,12 +3,13 @@
  * Pure functions (no build-time imports) so the page and the SEO files
  * (seo.ts) show exactly the same text.
  */
-import { BRANCH_INFO, type BranchId, type BranchInfo } from './branchInfo';
+import { BRANCH_INFO, amenityLists, type AmenityOverride, type BranchId, type BranchInfo } from './branchInfo';
 
 export interface BranchPrices {
   phone: string;
   prices: Partial<Record<'single' | 'double' | 'triple', number>>;
   mealTimings?: { breakfast: string; lunch: string; dinner: string };
+  amenities?: AmenityOverride;
 }
 type Content = Record<BranchId, BranchPrices>;
 
@@ -81,7 +82,7 @@ export function branchFaqs(b: BranchInfo, c: BranchPrices): Faq[] {
     { q: `Where is ${b.name} located?`, a: `${b.address}. Nearby: ${near}.` },
     {
       q: `What facilities does ${b.name} offer?`,
-      a: `${[...b.services, ...b.roomAmenities].map((s) => s.label).join(', ')}.`,
+      a: `${(({ services, room }) => [...services, ...room])(amenityLists(b, c)).map((s) => s.label).join(', ')}.`,
     },
     {
       q: `Does ${b.name} provide food?`,

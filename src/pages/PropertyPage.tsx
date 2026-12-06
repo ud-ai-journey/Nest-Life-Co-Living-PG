@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   BedDouble,
   ChevronRight,
+  Gamepad2,
   Info,
   MapPin,
   MessageSquareQuote,
@@ -28,6 +29,7 @@ import { Feedback } from '../components/Feedback';
 import { FaqSection } from '../components/FaqSection';
 import { PropertyCard } from '../components/PropertyCard';
 import { AmenityTile, GlyphTile, bedsLabel } from '../components/Icons';
+import { smallSrc } from '../lib/photoSrc';
 
 interface SectionDef {
   id: string;
@@ -58,12 +60,14 @@ export function PropertyPage({ property }: { property: Property }) {
   const [activeSection, setActiveSection] = useState('overview');
 
   const price = startingPrice(property);
+  const gameZone = property.photos.map((p, index) => ({ p, index })).filter((x) => x.p.category === 'Game zone');
   const other = PROPERTY_LIST.find((p) => p.id !== property.id)!;
 
   const sections: SectionDef[] = [
     { id: 'overview', label: 'Overview', Icon: Info, color: '#8e8e93' },
     { id: 'rooms', label: 'Rooms & Prices', Icon: BedDouble, color: '#007aff' },
     { id: 'amenities', label: 'Amenities', Icon: Sparkles, color: '#af52de' },
+    ...(gameZone.length ? [{ id: 'game-zone', label: 'Game zone', Icon: Gamepad2, color: '#5856d6' }] : []),
     ...(property.foodMenu ? [{ id: 'food', label: 'Food Menu', Icon: UtensilsCrossed, color: '#ff9500' }] : []),
     { id: 'location', label: 'Location', Icon: MapPin, color: '#ff3b30' },
     { id: 'feedback', label: 'Feedback', Icon: MessageSquareQuote, color: '#34c759' },
@@ -295,6 +299,19 @@ export function PropertyPage({ property }: { property: Property }) {
               ))}
             </div>
           </Section>
+
+          {gameZone.length > 0 && (
+            <Section id="game-zone" title="Game zone" subtitle="Unwind after work with the other residents.">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {gameZone.map(({ p, index }) => (
+                  <button key={p.src} type="button" onClick={() => setLightbox(index)} className="group relative aspect-[4/3] rounded-xl overflow-hidden mac-panel">
+                    <img src={smallSrc(p.src)} alt={p.alt} loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-2.5 pb-2 pt-6 text-left text-[12px] text-white">{p.caption}</span>
+                  </button>
+                ))}
+              </div>
+            </Section>
+          )}
 
           {property.foodMenu && (
             <Section id="food" title="Food Menu" subtitle="Three home-style meals, every day.">

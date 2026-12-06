@@ -73,6 +73,34 @@ export function applyBranch(text: string, s: BranchSettings): string {
   return doc.toString({ lineWidth: 0 });
 }
 
+// ── amenities (per branch yaml) ────────────────────────────────────────
+
+export interface AmenityRow { icon: string; label: string }
+export interface AmenitySettings { room: AmenityRow[]; services: AmenityRow[] }
+
+export function readAmenities(text: string, fallback: AmenitySettings): AmenitySettings {
+  const d = (YAML.parse(text) ?? {}) as Record<string, any>;
+  const list = (v: unknown, fb: AmenityRow[]) =>
+    Array.isArray(v) ? v.map((x: any) => ({ icon: str(x?.icon) || 'other', label: str(x?.label) })) : fb;
+  return { room: list(d.amenities?.room, fallback.room), services: list(d.amenities?.services, fallback.services) };
+}
+
+export function validateAmenities(s: AmenitySettings): string | null {
+  for (const [name, rows] of [['In your room', s.room], ['Services', s.services]] as const) {
+    if (rows.some((r) => !r.label.trim())) return `${name}: every item needs a name. Fill it in or remove the empty row.`;
+    if (rows.some((r) => r.label.length > 60)) return `${name}: keep each name under 60 letters.`;
+  }
+  return null;
+}
+
+export function applyAmenities(text: string, s: AmenitySettings): string {
+  const doc = YAML.parseDocument(text);
+  const clean = (rows: AmenityRow[]) => rows.map((r) => ({ icon: r.icon, label: r.label.trim().replace(/\s+/g, ' ') }));
+  doc.setIn(['amenities', 'room'], doc.createNode(clean(s.room)));
+  doc.setIn(['amenities', 'services'], doc.createNode(clean(s.services)));
+  return doc.toString({ lineWidth: 0 });
+}
+
 // ── site.yaml (socials + Google links) ──────────────────────────────────
 
 export const SOCIAL_FIELDS = [

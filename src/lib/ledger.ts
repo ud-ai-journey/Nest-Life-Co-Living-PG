@@ -2,11 +2,13 @@ import { PROPERTY_LIST } from '../data/nestlife';
 import { BRANCH_INFO, type BranchId } from '../data/branchInfo';
 
 // ── types ────────────────────────────────────────────────────────────────
-export interface Guest { id: number; name: string; phone: string; check_in: string; days: number; amount: number }
-export interface Room { id: number; branch: BranchId; number: string; capacity: number; residents: Guest[] }
+export type Diet = 'veg' | 'non-veg';
+export const DIETS: { id: Diet; label: string }[] = [{ id: 'veg', label: 'Veg' }, { id: 'non-veg', label: 'Non-veg' }];
+export interface Guest { id: number; name: string; phone: string; diet: Diet | ''; check_in: string; days: number; amount: number }
+export interface Room { id: number; branch: BranchId; number: string; capacity: number; ac: 0 | 1; residents: Guest[] }
 export interface Resident {
   id: number; branch: BranchId; room_id: number; room_number: string; room_capacity: number;
-  name: string; phone: string; aadhaar: string; check_in: string; days: number; amount: number;
+  name: string; phone: string; aadhaar: string; diet: Diet | ''; check_in: string; days: number; amount: number;
   status: 'active' | 'ended'; checked_out_on: string | null; notes: string | null;
   invoice_count?: number; unpaid?: number;
 }
@@ -24,6 +26,7 @@ export const TYPES: { id: RoomType; cap: number; label: string; short: string }[
   { id: 'double', cap: 2, label: 'Double sharing', short: '2 people' },
   { id: 'triple', cap: 3, label: 'Triple sharing', short: '3 people' },
 ];
+export const roomKind = (r: { capacity: number; ac: number }) => `${typeOf(r.capacity).label} · ${r.ac ? 'AC' : 'Non-AC'}`;
 export const typeOf = (cap: number) => TYPES.find((t) => t.cap === cap) ?? TYPES[0];
 
 // ── api ──────────────────────────────────────────────────────────────────

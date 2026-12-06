@@ -38,10 +38,15 @@ const phone = (v) => {
 };
 const aadhaar = (v) => {
   const d = String(v ?? '').replace(/\D/g, '');
-  if (!/^\d{12}$/.test(d)) throw new Bad('Aadhaar number must be 12 digits.');
+  if (!d) return ''; // optional
+  if (!/^\d{12}$/.test(d)) throw new Bad('Aadhaar number must be 12 digits, or leave it empty.');
   return d;
 };
-const maskAadhaar = (a) => `XXXX XXXX ${String(a).slice(-4)}`;
+const diet = (v) => {
+  if (v !== 'veg' && v !== 'non-veg') throw new Bad('Choose Veg or Non-veg for every guest.');
+  return v;
+};
+const maskAadhaar = (a) => !a ? '' : `XXXX XXXX ${String(a).slice(-4)}`;
 const int = (v, label, min = 0, max = 10_000_000) => {
   const n = Math.round(Number(v));
   if (!Number.isFinite(n) || n < min || n > max) throw new Bad(`${label} is not valid.`);
@@ -92,7 +97,7 @@ const actions = {
   async load() {
     const rooms = await all(`SELECT * FROM rooms ORDER BY branch, CAST(number AS INTEGER), number`);
     const active = await all(
-      `SELECT id, room_id, name, phone, check_in, days, amount FROM residents WHERE status = 'active' ORDER BY id`
+      `SELECT id, room_id, name, phone, diet, check_in, days, amount FROM residents WHERE status = 'active' ORDER BY id`
     );
     const byRoom = new Map();
     for (const r of active) {
@@ -111,7 +116,7 @@ const actions = {
     };
   },
 
-  async 'rooms.add'({ branch, capacity, numbers }) {
+  async 'rooms.add'({ branch, capacity, numbers, ac }) {
     branchOf(branch);
     const cap = int(capacity, 'Room type', 1, 3);
     if (!Array.isArray(numbers) || !numbers.length || numbers.length > 200) throw new Bad('Add at least one room number.');
@@ -124,20 +129,21 @@ const actions = {
         skipped.push(number);
         continue;
       }
-      await run(`INSERT INTO rooms (branch, number, capacity) VALUES (?, ?, ?)`, [branch, number, cap]);
+      await run(`INSERT INTO rooms (branch, number, capacity, ac) VALUES (?, ?, ?, ?)`, [branch, number, cap, ac ? 1 : 0]);
       added++;
     }
     return { added, skipped };
   },
 
-  async 'rooms.update'({ id, number, capacity }) {
+  async 'rooms.update'({ id, number, capacity, ac }) {
     const room = await roomOf(id);
     const next = number === undefined ? room.number : text(number, 'Room number', 12);
     const cap = capacity === undefined ? room.capacity : int(capacity, 'Room type', 1, 3);
     if (cap < (await occupantsOf(room.id))) throw new Bad('More people are staying here than that room type holds.');
     const clash = await get(`SELECT id FROM rooms WHERE branch = ? AND number = ? AND id != ?`, [room.branch, next, room.id]);
     if (clash) throw new Bad('Another room already has that number.');
-    await run(`UPDATE rooms SET number = ?, capacity = ? WHERE id = ?`, [next, cap, room.id]);
+    const cool = ac === undefined ? room.ac : ac ? 1 : 0;
+    await run(`UPDATE rooms SET number = ?, capacity = ?, ac = ? WHERE id = ?`, [next, cap, cool, room.id]);
     return {};
   },
 
@@ -157,6 +163,7 @@ const actions = {
       name: text(g.name, `Guest ${i + 1} name`),
       phone: phone(g.phone),
       aadhaar: aadhaar(g.aadhaar),
+      diet: diet(g.diet),
       amount: int(g.amount, `Guest ${i + 1} amount`, 0),
     }));
     const when = dateOf(check_in, 'Check-in date');
@@ -166,8 +173,8 @@ const actions = {
     const invoices = [];
     for (const g of clean) {
       const ins = await run(
-        `INSERT INTO residents (branch, room_id, name, phone, aadhaar, check_in, days, amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [branch, room.id, g.name, g.phone, g.aadhaar, when, stay, g.amount]
+        `INSERT INTO residents (branch, room_id, name, phone, aadhaar, diet, check_in, days, amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [branch, room.id, g.name, g.phone, g.aadhaar, g.diet, when, stay, g.amount]
       );
       if (invoice && g.amount > 0) {
         const label = stay % 30 === 0 ? `${stay / 30} month${stay === 30 ? '' : 's'}` : `${stay} day${stay === 1 ? '' : 's'}`;
@@ -209,7 +216,7 @@ const actions = {
     return { resident: r, invoices };
   },
 
-  async 'resident.update'({ id, name, phone: ph, aadhaar: aa, check_in, days, amount, notes, room_id }) {
+  async 'resident.update'({ id, name, phone: ph, aadhaar: aa, diet: dt, check_in, days, amount, notes, room_id }) {
     const r = await get(`SELECT * FROM residents WHERE id = ?`, [int(id, 'Resident', 1)]);
     if (!r) throw new Bad('Resident not found.', 404);
     let roomId = r.room_id;
@@ -220,11 +227,12 @@ const actions = {
       roomId = room.id;
     }
     await run(
-      `UPDATE residents SET name=?, phone=?, aadhaar=?, check_in=?, days=?, amount=?, notes=?, room_id=? WHERE id=?`,
+      `UPDATE residents SET name=?, phone=?, aadhaar=?, diet=?, check_in=?, days=?, amount=?, notes=?, room_id=? WHERE id=?`,
       [
         text(name, 'Name'),
         phone(ph),
         aadhaar(aa),
+        dt === '' || dt === undefined || dt === null ? r.diet : diet(dt),
         dateOf(check_in, 'Check-in date'),
         int(days, 'Days', 1, 3650),
         int(amount, 'Amount', 0),

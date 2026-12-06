@@ -8,7 +8,9 @@ import { CallbackModal } from '../components/CallbackModal';
 import { PropertyCard } from '../components/PropertyCard';
 import { Feedback } from '../components/Feedback';
 import { FaqSection } from '../components/FaqSection';
+import { articles } from 'virtual:nestlife-content';
 import { GUIDES } from './GuidePage';
+import { ArticleList } from '../components/ArticleList';
 import { GlyphTile } from '../components/Icons';
 
 const PERKS = [
@@ -100,6 +102,16 @@ export function HomePage() {
             ))}
           </ul>
         </section>
+
+        {articles.length > 0 && (
+          <section className="pt-10">
+            <div className="flex items-baseline justify-between mb-3">
+              <h2 className="text-[20px] font-semibold">Latest articles</h2>
+              <a href="/articles" className="text-[14px] font-medium text-brand dark:text-[#6fd34f]">All articles</a>
+            </div>
+            <ArticleList items={articles.slice(0, 3)} />
+          </section>
+        )}
 
         <section className="pt-10">
           <h2 className="text-[20px] font-semibold mb-3">Frequently asked questions</h2>

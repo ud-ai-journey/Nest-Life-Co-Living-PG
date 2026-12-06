@@ -27,6 +27,7 @@ Menu dishes are separated by commas. Don't use a colon ( : ) inside a dish name.
 1. Open `photos` → the branch → the right folder:
    - `single-room`, `double-room`, `triple-room` – shown under that room type
    - `common-areas` – dining hall, lobby, corridors, building, etc.
+   - `game-zone` – shown in its own “Game zone” section on the branch page
 2. Click **Add file → Upload files**, drag the photo in, click **Commit changes**.
 
 **Name the photo before uploading.** The name decides its order and its caption:
@@ -51,3 +52,16 @@ To rename (e.g. change its position), you'll need to delete it and upload it aga
 If a change has a mistake, the website **keeps showing the previous version**.
 Nothing breaks. On GitHub you'll see a red ✗ next to your change; click it to see
 the reason in plain English, fix the file, and commit again.
+
+## Change the amenities
+
+Open `/admin` → **Amenities**. Add, rename, remove or reorder what is listed under
+“In your room” and “Services”. The list is also used for Google (search results and AI assistants),
+so keep it accurate.
+
+## Write an SEO article
+
+Open `/admin` → **SEO** → **Write a new article**. Paste the text (from ChatGPT or your own),
+add a title and a short description, and publish. Each article gets its own page at
+`/articles/<web-address>`, is added to the sitemap for Google, and the latest three show in the footer.
+Cover photo is optional. Files are stored as `articles/YYYY-MM-DD-web-address.md`.

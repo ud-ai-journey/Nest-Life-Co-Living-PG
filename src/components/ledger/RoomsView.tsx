@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Check, Loader2, LogOut, Pencil, Plus, Trash2, UserPlus, X } from 'lucide-react';
 import { Modal } from '../Modal';
-import { Empty, Field, RoomTile, muted, roomState, type Notify } from './ui';
-import { TYPES, api, fmtShort, inr, stayEnd, todayISO, typeOf, type Room } from '../../lib/ledger';
+import { AcToggle, DietMark, Empty, Field, RoomTile, muted, roomState, type Notify } from './ui';
+import { TYPES, api, fmtShort, inr, roomKind, stayEnd, todayISO, type Room } from '../../lib/ledger';
 import type { BranchId } from '../../data/branchInfo';
 
 /** "101, 102, 110-115" → ["101","102","110",…,"115"] */
@@ -139,7 +139,7 @@ export function RoomsView({
         return (
           <section key={t.id} className="mt-5">
             <h2 className="text-[15px] font-semibold mb-2.5">
-              {t.label} <span className={`font-normal ${muted}`}>· {list.length} room{list.length > 1 ? 's' : ''}</span>
+              {t.label} <span className={`font-normal ${muted}`}>· {list.length} room{list.length > 1 ? 's' : ''}{list.some((r) => r.ac) ? ` · ${list.filter((r) => r.ac).length} AC` : ''}</span>
             </h2>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-2.5">
               {list.map((r) => <RoomTile key={r.id} room={r} onClick={() => tap(r)} />)}
@@ -187,7 +187,7 @@ function RoomSheet({
       open
       onClose={onClose}
       title={`Room ${room.number}`}
-      subtitle={`${typeOf(room.capacity).label} · ${free ? `${free} bed${free > 1 ? 's' : ''} free` : 'Full'}`}
+      subtitle={`${roomKind(room)} · ${free ? `${free} bed${free > 1 ? 's' : ''} free` : 'Full'}`}
       footer={
         free > 0 ? (
           <button type="button" className="mac-btn-primary !h-11" onClick={() => { onClose(); onCheckIn(room); }}>
@@ -203,7 +203,7 @@ function RoomSheet({
               <span className="w-9 h-9 rounded-full bg-brand-soft text-brand font-semibold inline-flex items-center justify-center shrink-0">{g.name[0]?.toUpperCase()}</span>
               <span className="flex-1 min-w-0">
                 <span className="block text-[15px] font-medium truncate">{g.name}</span>
-                <span className={`block text-[12px] ${muted}`}>{g.phone} · until {fmtShort(stayEnd(g))} · {inr(g.amount)}</span>
+                <span className={`flex items-center gap-1.5 text-[12px] ${muted}`}><DietMark diet={g.diet} />{g.phone} · until {fmtShort(stayEnd(g))} · {inr(g.amount)}</span>
               </span>
             </button>
             <button type="button" className="mac-btn !h-9 !px-3 !text-[13px]" disabled={busy === g.id} onClick={() => out(g.id, g.name)} title="Check out today">
@@ -220,9 +220,10 @@ function RoomSheet({
 function RoomSettings({ room, onClose, onChanged, notify }: { room: Room | null; onClose: () => void; onChanged: () => void; notify: Notify }) {
   const [number, setNumber] = useState('');
   const [cap, setCap] = useState(2);
+  const [ac, setAc] = useState(false);
   const [busy, setBusy] = useState(false);
   const [seen, setSeen] = useState<number | null>(null);
-  if (room && seen !== room.id) { setSeen(room.id); setNumber(room.number); setCap(room.capacity); }
+  if (room && seen !== room.id) { setSeen(room.id); setNumber(room.number); setCap(room.capacity); setAc(!!room.ac); }
   if (!room) return null;
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -240,7 +241,7 @@ function RoomSettings({ room, onClose, onChanged, notify }: { room: Room | null;
             onClick={() => window.confirm(`Delete room ${room.number}?`) && run(async () => { await api('rooms.delete', { id: room.id }); notify('ok', 'Room deleted.'); })}>
             <Trash2 className="w-4 h-4" /> Delete
           </button>
-          <button type="button" className="mac-btn-primary" disabled={busy || !number.trim()} onClick={() => run(async () => { await api('rooms.update', { id: room.id, number, capacity: cap }); notify('ok', 'Room updated.'); })}>
+          <button type="button" className="mac-btn-primary" disabled={busy || !number.trim()} onClick={() => run(async () => { await api('rooms.update', { id: room.id, number, capacity: cap, ac }); notify('ok', 'Room updated.'); })}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save'}
           </button>
         </>
@@ -253,6 +254,7 @@ function RoomSettings({ room, onClose, onChanged, notify }: { room: Room | null;
             <button key={t.id} type="button" aria-pressed={cap === t.cap} onClick={() => setCap(t.cap)} className={`rounded-xl px-3 py-2.5 text-[14px] font-semibold ${cap === t.cap ? 'bg-brand text-white' : 'bg-white dark:bg-[#2c2c2e] shadow-[0_0_0_0.5px_rgba(0,0,0,0.12)]'}`}>{t.label}</button>
           ))}
         </div>
+        <AcToggle value={ac} onChange={setAc} />
         <p className={`text-[12px] ${muted}`}>A room can be deleted only if nobody has ever stayed in it, because past stays are kept for invoices.</p>
       </div>
     </Modal>
@@ -261,13 +263,14 @@ function RoomSettings({ room, onClose, onChanged, notify }: { room: Room | null;
 
 function AddRooms({ open, onClose, branch, onDone, notify }: { open: boolean; onClose: () => void; branch: BranchId; onDone: () => void; notify: Notify }) {
   const [cap, setCap] = useState(2);
+  const [ac, setAc] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const numbers = expandNumbers(text);
   const submit = async () => {
     setBusy(true);
     try {
-      const r = await api<{ added: number; skipped: string[] }>('rooms.add', { branch, capacity: cap, numbers });
+      const r = await api<{ added: number; skipped: string[] }>('rooms.add', { branch, capacity: cap, numbers, ac });
       notify('ok', `${r.added} room${r.added === 1 ? '' : 's'} added${r.skipped.length ? ` (${r.skipped.join(', ')} already existed)` : ''}.`);
       setText('');
       onDone();
@@ -283,7 +286,7 @@ function AddRooms({ open, onClose, branch, onDone, notify }: { open: boolean; on
       open={open}
       onClose={onClose}
       title="Add rooms"
-      subtitle="Add rooms of one type at a time. Repeat for the other types."
+      subtitle="Add rooms of one kind at a time (type + AC or Non-AC). Repeat for the others."
       footer={
         <button type="button" className="mac-btn-primary !h-11" disabled={!numbers.length || busy} onClick={submit}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Add {numbers.length || ''} room{numbers.length === 1 ? '' : 's'}
@@ -299,10 +302,11 @@ function AddRooms({ open, onClose, branch, onDone, notify }: { open: boolean; on
             </button>
           ))}
         </div>
+        <AcToggle value={ac} onChange={setAc} />
         <Field label="Room numbers" hint="Commas or ranges: 101-108, 201, 203. Rooms that already exist are skipped.">
           <input className="mac-field" value={text} placeholder="101-108, 201" onChange={(e) => setText(e.target.value)} autoFocus />
         </Field>
-        {numbers.length > 0 && <p className={`text-[13px] ${muted}`}>Will add {numbers.length}: {numbers.slice(0, 30).join(', ')}{numbers.length > 30 ? ' …' : ''}</p>}
+        {numbers.length > 0 && <p className={`text-[13px] ${muted}`}>Will add {numbers.length} {ac ? 'AC' : 'Non-AC'}: {numbers.slice(0, 30).join(', ')}{numbers.length > 30 ? ' …' : ''}</p>}
       </div>
     </Modal>
   );
