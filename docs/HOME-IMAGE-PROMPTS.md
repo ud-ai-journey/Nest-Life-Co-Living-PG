@@ -1,0 +1,53 @@
+# Home-page pictures: ChatGPT prompts
+
+How to use: open ChatGPT (image generation), **attach the source photo**, paste the prompt, and
+ask for the size in the table. Save the result using the file name given and send it back (or put it in
+`brand/home-source/`). Then run `node scripts/make-home-images.mjs`.
+
+## One rule for every picture (important)
+
+These pictures are shown to people who may rent a room because of them. They must stay **true to the real
+building and rooms**. The prompts below only change light, sky, angle and tidiness. Do **not** accept a picture where:
+- floors, balconies, windows, furniture, wall colours or the number of beds are different from the real place,
+- a sign, logo or text was added or changed (the WaveRock and Accenture signs must stay as in the photo),
+- people or things that are not there were added.
+
+If the result looks "better than real", ask ChatGPT to redo it closer to the original photo.
+
+Add this line to **every** prompt:
+
+> Keep the architecture, layout, colours, furniture and signage exactly as in the attached photo. Only improve lighting, sky, camera angle and tidiness. Photorealistic architectural / interior photography, no text, no watermark, no people.
+
+---
+
+## 1. Building (hero) → `building`
+Source: `content/photos/financial-district/common-areas/12-Building.jpg` · Shape: portrait 4:5 (e.g. 1600 × 2000)
+
+> Re-shoot this exact residential building as a bright, premium daytime exterior photo. Same building, same beige and grey facade with the red-brick panels and orange accent. Bright clear blue sky with a few soft white clouds, warm sunlight on the facade, crisp and clean. Slightly wider three-quarter corner view from street level with verticals straightened. Remove the electric wires, poles and cables. Fresh, modern, welcoming.
+
+## 2. Surroundings (WaveRock) → `waverock-view`
+Source: `content/photos/financial-district/common-areas/02-View-towards-WaveRock.jpg` · Shape: landscape 3:2 (e.g. 2000 × 1333)
+
+> Show the same view from our building towards the WaveRock business park, with the glass towers and the WaveRock and Accenture signs exactly as they are. Bright blue sky with light clouds, sunny midday light, glass buildings reflecting the sky. Tidy the foreground: remove the green construction net and clutter, keep our neighbouring grey building with the red stripe. Clean, bright and premium.
+
+## 3. Rooms → `room-double-yellow`, `room-double-ac`, `room-triple-desk` (and optionally `room-double-bright`, `room-double-desk`, `room-double-pattern`)
+Sources: `content/photos/financial-district/double-room/01-Double-sharing-room.jpg`, `.../06-Double-sharing-room-with-AC.jpg`, `content/photos/gowlidoddi/triple-room/01-Triple-sharing-room-with-study-desk.jpg` · Shape: portrait 4:5 (e.g. 1600 × 2000)
+
+> Re-shoot this exact room as a polished, bright interior photo. Same room, same bed(s), furniture, wall colours, AC, desk and window. Soft natural daylight from the window, brighter and cleaner, crisp whites, straight vertical lines, neat bedding, spotless floor. Remove stray cables and clutter. Warm, inviting, premium but realistic.
+
+## 4. Lobby → `lobby`
+Source: `content/photos/financial-district/common-areas/04-Reception-and-lobby.jpg` · Shape: landscape 4:3 (e.g. 2000 × 1500)
+
+> Show this exact reception and lobby, brighter and cleaner: glossy polished floor with soft reflections, even bright light, straight lines, tidy desk and chairs. Same layout, pillars, doors and furniture. Premium, airy and welcoming.
+
+## 5. Corridor → `corridor`
+Source: `content/photos/gowlidoddi/common-areas/04-Private-room-wing-corridor.jpg` · Shape: portrait 4:5
+
+> Show this exact corridor brighter and cleaner: bright even lighting, shiny clean floor, straight perspective lines. Same doors, walls and layout, nothing added.
+
+---
+
+### Tip for the best result
+Ask for **2–3 variations** in one go and pick the one that looks closest to the real place.
+If a daytime photo of the building from the street can be taken on a bright day with a phone (landscape, from across the road),
+a real photo will always beat a generated one; send that too and I'll use it.

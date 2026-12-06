@@ -16,6 +16,7 @@ import {
   guidePrerender,
   guidesFor,
   headExtras,
+  homeHeroPreload,
   homeJsonLd,
   homePrerender,
   llmsFullTxt,
@@ -114,7 +115,7 @@ export default defineConfig(({mode}) => {
         transformIndexHtml(html: string): string {
           const ctx = seoCtx();
           return fill(analyticsTag(html, ctx.site.analyticsId), {
-            head: headExtras(`${ORIGIN}/`, undefined, preloadImages(ctx, ['gowlidoddi', 'financial-district'], false)),
+            head: headExtras(`${ORIGIN}/`, undefined, homeHeroPreload()),
             ld: homeJsonLd(ctx),
             root: homePrerender(ctx),
           })
