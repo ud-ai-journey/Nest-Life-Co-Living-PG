@@ -15,9 +15,14 @@ phone: 8341035059
 # To stop showing a room type, delete its line.
 # To bring one back, add the line again (single-room, double-room or triple-room).
 prices:
-  single-room: 25000
+  single-room: 22000
   double-room: 13000
   triple-room: 10000
+
+ac-prices:
+  single-room: 25000
+  double-room: 15000
+  triple-room: 12000
 
 # Meal times shown above the menu.
 meal-timings:
