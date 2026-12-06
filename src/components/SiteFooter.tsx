@@ -39,10 +39,10 @@ export function SiteFooter() {
         <div className="flex items-start gap-3.5">
           <NestLifeLogoBadge size={64} />
           <div>
-            <p className="text-[22px] font-bold tracking-tight leading-tight text-ink dark:text-white">
-              Nest<span className="text-brand dark:text-[#6fd34f]">Life</span>
+            <p className="text-[24px] font-bold tracking-tight leading-tight text-ink dark:text-white">
+              Nest<span className="text-brand dark:text-[#6fd34f]">Life</span> <span className="font-semibold">Co-Living</span>
             </p>
-            <p className="text-[13px] font-medium text-ink-2 dark:text-[#aeaeb2]">Co-Living · Hyderabad</p>
+            <p className="text-[12px] font-medium text-ink-2 dark:text-[#aeaeb2]">Spaces in Hyderabad</p>
             <p className="mt-2 max-w-xs">Fully furnished co-living for working professionals in Hyderabad.</p>
             {(socials.length > 0 || wa) && (
               <ul className="mt-3 flex flex-wrap gap-2" aria-label="NestLife on social media">

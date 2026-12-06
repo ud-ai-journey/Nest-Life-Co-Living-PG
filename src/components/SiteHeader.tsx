@@ -9,10 +9,10 @@ export function NestLifeWordmark() {
       <span className="sm:hidden"><NestLifeLogoBadge size={48} /></span>
       <span className="hidden sm:inline-flex"><NestLifeLogoBadge size={56} /></span>
       <span className="leading-tight">
-        <span className="block text-[20px] sm:text-[22px] font-bold tracking-tight text-ink dark:text-white">
-          Nest<span className="text-brand dark:text-[#6fd34f]">Life</span>
+        <span className="block text-[22px] sm:text-[26px] lg:text-[30px] font-bold tracking-tight text-ink dark:text-white whitespace-nowrap">
+          Nest<span className="text-brand dark:text-[#6fd34f]">Life</span> <span className="font-semibold">Co-Living</span>
         </span>
-        <span className="block text-[12px] sm:text-[13px] font-medium text-ink-2 dark:text-[#aeaeb2]">Co-Living · Hyderabad</span>
+        <span className="block text-[11px] sm:text-[12px] font-medium text-ink-2 dark:text-[#aeaeb2]">Spaces in Hyderabad</span>
       </span>
     </a>
   );
@@ -63,7 +63,7 @@ export function SiteHeader({
           <button
             type="button"
             onClick={onRequestCallback}
-            className="hidden md:inline-flex mac-btn-primary !h-8 !px-3 !text-[13px]"
+            className="hidden lg:inline-flex mac-btn-primary !h-8 !px-3 !text-[13px] whitespace-nowrap shrink-0"
           >
             <Phone className="w-3.5 h-3.5" />
             Request a Callback
@@ -72,7 +72,7 @@ export function SiteHeader({
             type="button"
             onClick={onRequestCallback}
             aria-label="Request a callback"
-            className="md:hidden mac-icon-btn !text-brand dark:!text-[#6fd34f]"
+            className="lg:hidden mac-icon-btn !text-brand dark:!text-[#6fd34f]"
           >
             <Phone className="w-[18px] h-[18px]" />
           </button>
