@@ -14,7 +14,8 @@ const FD = 'financial-district';
 const GD = 'gowlidoddi';
 
 const IMAGES = {
-  'building': [FD, 'common-areas/12-Building.jpg'],
+  'building': [FD, 'common-areas/12-Building.jpg'], // hero on phones and tablets (portrait)
+  'hero-wide': [FD, 'common-areas/12-Building.jpg'], // hero on laptops (wide, 2:1); falls back to 'building'
   'waverock-view': [FD, 'common-areas/02-View-towards-WaveRock.jpg'],
   'lobby': [FD, 'common-areas/04-Reception-and-lobby.jpg'],
   'room-double-yellow': [FD, 'double-room/01-Double-sharing-room.jpg'],
@@ -37,10 +38,13 @@ const override = (name) => {
   return f ? path.join(OVERRIDES, f) : null;
 };
 
+const WIDTHS = { 'hero-wide': [2000, 1000] };
+
 for (const [name, [branch, file]] of Object.entries(IMAGES)) {
-  const custom = override(name);
+  const custom = override(name) ?? (name === 'hero-wide' ? override('building') : null);
   const from = custom ?? path.join(SRC, branch, file);
-  for (const [suffix, width] of [['', 1200], ['-sm', 640]]) {
+  const [big, small] = WIDTHS[name] ?? [1200, 640];
+  for (const [suffix, width] of [['', big], ['-sm', small]]) {
     await (custom ? sharp(from).rotate() : polish(sharp(from)))
       .resize({ width, withoutEnlargement: true })
       .jpeg({ quality: 80, mozjpeg: true })

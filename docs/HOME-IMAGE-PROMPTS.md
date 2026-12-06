@@ -20,7 +20,34 @@ Add this line to **every** prompt:
 
 ---
 
-## 1. Building (hero) → `building`
+## 0. Hero (the top picture): premium version, replaces section 1
+
+The first attempt looked like a midday 3D render: saturated blue sky, orange brick against blue, flat light. Premium
+hospitality brands do the opposite: **dusk**, warm light glowing from inside, a calm muted colour grade, and a lot of
+quiet space for the headline. Make two files from the same idea.
+
+**Add this to both prompts first:** attach the REAL building photo (`content/photos/financial-district/common-areas/12-Building.jpg`) and say
+"Keep this exact building: the number of floors, the window grid, the facade panels and their colours."
+
+### 0a. Laptop hero → `hero-wide` (wide, 2:1, e.g. 2400 × 1200)
+
+> Photograph this exact residential building at blue hour, about 20 minutes after sunset, as a premium architectural photo for a luxury hospitality brand. Show only the right-hand corner and upper floors of the building, filling the right 40% of the frame, rising from the right edge. The left 55% of the frame is a calm, clean, smooth dusk sky gradient, deep teal-navy at the top easing to soft warm amber near the horizon, with no clouds, no trees, no wires, no clutter, so white headline text can sit there. Warm golden light glows from inside the windows and softly lights the facade. Shot on a 24mm tilt-shift lens, vertical lines perfectly straight, slight low angle, very sharp. Muted, filmic colour grade with low saturation, soft contrast, warm whites and deep blues. Keep the facade colours true but toned down, not neon. Photorealistic, not a 3D render, no HDR look, no lens flare. No people, no cars, no text, no logos, no watermark.
+
+### 0b. Phone hero → `building` (portrait, 4:5, e.g. 1600 × 2000)
+
+> Same building, same dusk mood, vertical composition. The building rises in the lower 60% of the frame with its upper floors and warmly lit windows; the top 40% is a smooth deep teal-navy to soft amber dusk sky with no clouds, empty for text. Tilt-shift 24mm, straight verticals, muted filmic colour grade, low saturation, warm light glowing from inside. Photorealistic, not a 3D render. No people, cars, wires, text, logos or watermark.
+
+**Ask for 3 variations of each** and choose the calmest, most realistic one. Reject any with neon colours, a glossy "CGI" look,
+or a different building.
+
+### Even better: shoot it for real
+A real photo at dusk beats any generated one and is 100% honest. Stand across the road at eye level, shoot on a phone
+(landscape, 0.5× or 1×) **15 to 30 minutes after sunset** with the room lights on and curtains open, hold the phone level so the
+building edges stay vertical, and take 5 to 10 shots. Send me the best two and I will grade them to match.
+
+---
+
+## 1. Building (older prompt, kept for reference) → `building`
 Source: `content/photos/financial-district/common-areas/12-Building.jpg` · Shape: portrait 4:5 (e.g. 1600 × 2000)
 
 > Re-shoot this exact residential building as a bright, premium daytime exterior photo. Same building, same beige and grey facade with the red-brick panels and orange accent. Bright clear blue sky with a few soft white clouds, warm sunlight on the facade, crisp and clean. Slightly wider three-quarter corner view from street level with verticals straightened. Remove the electric wires, poles and cables. Fresh, modern, welcoming.

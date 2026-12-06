@@ -87,26 +87,32 @@ export function HomePage() {
         {/* ── Hero: one corner of the building under a blue sky, with the headline laid on the sky ── */}
         <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#1561c4] via-[#3f9bec] to-[#a5d4f8]">
           <div className="hero-fade absolute inset-y-0 right-0 w-full lg:w-[66%]">
-            <HomeImg
-              name="building"
-              alt="NestLife Financial District building under a clear blue sky"
-              sizes="(min-width:1024px) 66vw, 100vw"
-              priority
-              className="absolute inset-0 w-full h-full object-cover object-[50%_6%] lg:object-[50%_14%]"
-            />
+            <picture>
+              <source media="(min-width:1024px)" srcSet="/images/home/hero-wide-sm.jpg 1000w, /images/home/hero-wide.jpg 2000w" sizes="100vw" />
+              <img
+                src="/images/home/building.jpg"
+                srcSet="/images/home/building-sm.jpg 640w, /images/home/building.jpg 1200w"
+                sizes="100vw"
+                alt="NestLife Financial District building"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                className="absolute inset-0 w-full h-full object-cover object-[50%_6%] lg:object-[50%_14%]"
+              />
+            </picture>
           </div>
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#041d3d]/95 via-[#0a3a73]/70 to-[#0a3a73]/5 lg:hidden" />
           <div aria-hidden="true" className="absolute inset-0 hidden lg:block bg-gradient-to-r from-[#0b4fa8]/45 via-transparent to-transparent" />
 
           <div className="relative z-10 max-w-[1120px] mx-auto px-4 lg:px-6 min-h-[620px] sm:min-h-[600px] lg:min-h-[640px] pt-10 pb-28 sm:pb-32 flex flex-col justify-end lg:justify-center text-white">
             <p className="inline-flex self-start items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md ring-1 ring-white/30 px-3 py-1.5 text-[12.5px] font-semibold">
-              <MapPin className="w-3.5 h-3.5" /> Co-living for working professionals · Hyderabad
+              <MapPin className="w-3.5 h-3.5" /> NestLife Co-Living · Hyderabad
             </p>
-            <h1 className="mt-4 text-[40px] sm:text-[58px] lg:text-[68px] font-bold leading-[1.02] tracking-[-0.035em] [text-shadow:0_2px_24px_rgba(0,40,100,0.35)] max-w-[11ch] sm:max-w-none lg:max-w-[10ch]">
-              Your second home, minutes from work.
+            <h1 className="mt-4 text-[40px] sm:text-[58px] lg:text-[68px] font-bold leading-[1.02] tracking-[-0.035em] [text-shadow:0_2px_24px_rgba(0,40,100,0.35)] max-w-[9ch] sm:max-w-none lg:max-w-[9ch]">
+              Live well. Walk to work.
             </h1>
             <p className="mt-4 text-[17px] sm:text-[19px] leading-relaxed text-white/90 max-w-xl lg:max-w-md [text-shadow:0_1px_12px_rgba(0,40,100,0.35)]">
-              Professionally managed co-living near WaveRock, Q-City and Wipro Circle. Furnished rooms, three home-cooked meals,
+              Furnished, professionally managed co-living beside WaveRock, Q-City and Wipro Circle. Three home-cooked meals,
               fast Wi-Fi and daily housekeeping, from {formatINR(lowestPrice)} a month.
             </p>
             <div className="mt-6 flex flex-wrap gap-2.5">

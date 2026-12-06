@@ -5,7 +5,8 @@ Put improved pictures here, named exactly like the slots below (.jpg, .png or .w
 
 | File name | Where it shows | Shape |
 |---|---|---|
-| building | Hero (the big picture at the top) | portrait, 4:5 |
+| hero-wide | Hero on laptops (the big picture at the top) | wide, 2:1 |
+| building | Hero on phones and tablets | portrait, 4:5 |
 | waverock-view | "Two spaces" card and "Walk to work" | landscape, 3:2 |
 | lobby | Around the space | landscape, 4:3 |
 | room-double-yellow | Rooms gallery | portrait, 4:5 |
