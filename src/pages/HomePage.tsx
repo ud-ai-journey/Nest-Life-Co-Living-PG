@@ -250,6 +250,7 @@ export function HomePage() {
               </figure>
             ))}
           </div>
+          <p className="mt-3 text-[11.5px] text-ink-3">Some pictures on this page are brightened or illustrated. Rooms and common areas may look slightly different in person.</p>
           <ul className="mt-5 flex flex-wrap gap-2">
             {LANDMARKS.map((l) => (
               <li key={l.label}>
