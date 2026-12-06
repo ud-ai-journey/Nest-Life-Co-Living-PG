@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, LogOut, UserPlus, X } from 'lucide-react';
+import { CircleHelp, Loader2, LogOut, UserPlus, X } from 'lucide-react';
 import { NestLifeLogoBadge } from '../components/NestLifeLogo';
 import { BRANCH_INFO, type BranchId } from '../data/branchInfo';
 import { RoomsView } from '../components/ledger/RoomsView';
@@ -8,6 +8,7 @@ import { ResidentSheet, ResidentsView } from '../components/ledger/ResidentsView
 import { InvoicesView } from '../components/ledger/InvoicesView';
 import { InvoiceModal } from '../components/ledger/InvoiceModal';
 import { PricingView } from '../components/ledger/PricingView';
+import { CheckInDone, HelpSheet } from '../components/ledger/HelpSheet';
 import { muted, type Notify } from '../components/ledger/ui';
 import { SessionError, api, defaultPricing, getToken, setToken, type Invoice, type Pricing, type Room } from '../lib/ledger';
 
@@ -17,6 +18,7 @@ const TABS: [Tab, string][] = [['rooms', 'Rooms'], ['residents', 'Residents'], [
 
 export function ResidentsPage() {
   const [authed, setAuthed] = useState(() => !!getToken());
+  const [help, setHelp] = useState(false);
   useEffect(() => {
     document.title = 'NestLife Residents';
     const m = document.createElement('meta');
@@ -38,6 +40,11 @@ export function ResidentsPage() {
           </div>
           <a href="/admin" className="text-[13px] font-medium text-brand px-2 whitespace-nowrap">Website admin</a>
           {authed && (
+            <button type="button" onClick={() => setHelp(true)} className="mac-icon-btn" aria-label="Help" title="How this works">
+              <CircleHelp className="w-[18px] h-[18px]" />
+            </button>
+          )}
+          {authed && (
             <button type="button" onClick={signOut} className="mac-icon-btn" aria-label="Sign out" title="Sign out">
               <LogOut className="w-[18px] h-[18px]" />
             </button>
@@ -47,6 +54,7 @@ export function ResidentsPage() {
       <main className="max-w-[1100px] mx-auto px-4 pt-5">
         {authed ? <Dashboard onSignOut={signOut} /> : <Login onDone={() => setAuthed(true)} />}
       </main>
+      <HelpSheet open={help} onClose={() => setHelp(false)} />
     </div>
   );
 }
@@ -91,6 +99,8 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   const [tab, setTab] = useState<Tab>('rooms');
   const [rooms, setRooms] = useState<Room[] | null>(null);
   const [saved, setSaved] = useState<Pricing | null>(null);
+  const [unpaid, setUnpaid] = useState<Record<string, { n: number; total: number }>>({});
+  const [done, setDone] = useState<{ room: string; invoices: Invoice[] } | null>(null);
   const [error, setError] = useState('');
   const [tick, setTick] = useState(0);
   const [toast, setToast] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -104,8 +114,9 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
 
   const reload = useCallback(async () => {
     try {
-      const d = await api<{ rooms: Room[]; pricing: Pricing | null }>('load');
+      const d = await api<{ rooms: Room[]; pricing: Pricing | null; unpaid: Record<string, { n: number; total: number }> }>('load');
       setRooms(d.rooms);
+      setUnpaid(d.unpaid ?? {});
       setSaved(d.pricing);
       setTick((t) => t + 1);
       setError('');
@@ -137,7 +148,10 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         </div>
         <div className="mac-segmented sm:w-auto sm:ml-2">
           {TABS.map(([id, l]) => (
-            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className="mac-segment px-3.5">{l}</button>
+            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className="mac-segment px-3.5 whitespace-nowrap">
+              {l}
+              {id === 'invoices' && unpaid[branch]?.n ? <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#ff9f0a] text-white text-[11px] font-bold leading-none">{unpaid[branch].n}</span> : null}
+            </button>
           ))}
         </div>
         <button type="button" className="mac-btn-primary sm:ml-auto !h-11 sm:!h-10" onClick={() => setCheckIn({ open: true, room: null })}>
@@ -147,7 +161,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
 
       <div className="mt-5">
         {tab === 'rooms' && (
-          <RoomsView branch={branch} rooms={branchRooms} onChanged={reload} onOpenResident={setResidentId} notify={notify} addOpen={addRooms} setAddOpen={setAddRooms}
+          <RoomsView key={branch} branch={branch} rooms={branchRooms} pricingSaved={!!saved} onGoPricing={() => setTab('pricing')} onChanged={reload} onOpenResident={setResidentId} notify={notify} addOpen={addRooms} setAddOpen={setAddRooms}
             onCheckIn={(room) => setCheckIn({ open: true, room: room ?? null })} />
         )}
         {tab === 'residents' && <ResidentsView branch={branch} refreshKey={tick} onOpen={setResidentId} />}
@@ -156,8 +170,9 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
       </div>
 
       <CheckInSheet open={checkIn.open} presetRoom={checkIn.room} onClose={() => setCheckIn({ open: false, room: null })} branch={branch} rooms={branchRooms} pricing={pricing}
-        onDone={reload} notify={notify} onAddRooms={() => { setTab('rooms'); setAddRooms(true); }} />
+        onDone={(r) => { reload(); setDone(r); }} notify={notify} onAddRooms={() => { setTab('rooms'); setAddRooms(true); }} />
       <ResidentSheet id={residentId} onClose={() => setResidentId(null)} rooms={rooms} pricing={pricing} onChanged={reload} onInvoice={setInvoice} notify={notify} />
+      <CheckInDone done={done} onClose={() => setDone(null)} onView={(i) => { setDone(null); setInvoice(i); }} />
       <InvoiceModal invoice={invoice} onClose={() => setInvoice(null)} onChanged={reload} notify={notify} />
 
       {toast && (

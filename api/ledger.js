@@ -66,6 +66,25 @@ async function roomOf(id, branch) {
   return room;
 }
 
+const addDaysISO = (iso, n) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
+async function makeInvoice(r, from, to, description, amount) {
+  const next = (await get(`SELECT COALESCE(MAX(id), 0) + 1 AS n FROM invoices`)).n;
+  const yymm = from.slice(2, 4) + from.slice(5, 7);
+  const number = `NL-${BRANCH_CODE[r.branch]}-${yymm}-${String(next).padStart(4, '0')}`;
+  const token = randomBytes(18).toString('base64url');
+  const res = await run(
+    `INSERT INTO invoices (number, token, resident_id, branch, bill_name, bill_phone, room_number, period_from, period_to, description, amount)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [number, token, r.id, r.branch, r.name, r.phone, r.room_number, from, to, description, amount]
+  );
+  return get(`SELECT * FROM invoices WHERE id = ?`, [res.lastId]);
+}
+
 const publicResident = (r) => ({ ...r, aadhaar: maskAadhaar(r.aadhaar) });
 
 // ── actions ──────────────────────────────────────────────────────────────
@@ -81,7 +100,11 @@ const actions = {
       byRoom.get(r.room_id).push(r);
     }
     const row = await get(`SELECT value FROM settings WHERE key = 'pricing'`);
+    const unpaid = {};
+    for (const u of await all(`SELECT branch, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total FROM invoices WHERE status = 'unpaid' GROUP BY branch`))
+      unpaid[u.branch] = { n: u.n, total: u.total };
     return {
+      unpaid,
       rooms: rooms.map((r) => ({ ...r, residents: byRoom.get(r.id) || [] })),
       pricing: row ? JSON.parse(row.value) : null,
       backend: backend(),
@@ -126,7 +149,7 @@ const actions = {
     return {};
   },
 
-  async checkin({ branch, room_id, check_in, days, guests }) {
+  async checkin({ branch, room_id, check_in, days, guests, invoice }) {
     branchOf(branch);
     const room = await roomOf(room_id, branch);
     if (!Array.isArray(guests) || !guests.length || guests.length > 3) throw new Bad('Add 1 to 3 guests.');
@@ -140,13 +163,26 @@ const actions = {
     const stay = int(days, 'Days', 1, 3650);
     const free = room.capacity - (await occupantsOf(room.id));
     if (clean.length > free) throw new Bad(`Room ${room.number} only has ${free} free bed${free === 1 ? '' : 's'}.`);
+    const invoices = [];
     for (const g of clean) {
-      await run(
+      const ins = await run(
         `INSERT INTO residents (branch, room_id, name, phone, aadhaar, check_in, days, amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         [branch, room.id, g.name, g.phone, g.aadhaar, when, stay, g.amount]
       );
+      if (invoice && g.amount > 0) {
+        const label = stay % 30 === 0 ? `${stay / 30} month${stay === 30 ? '' : 's'}` : `${stay} day${stay === 1 ? '' : 's'}`;
+        invoices.push(
+          await makeInvoice(
+            { id: ins.lastId, branch, name: g.name, phone: g.phone, room_number: room.number },
+            when,
+            addDaysISO(when, stay - 1),
+            `Room rent · ${label} · Room ${room.number}`,
+            g.amount
+          )
+        );
+      }
     }
-    return { room: room.number };
+    return { room: room.number, invoices };
   },
 
   async 'residents.list'({ branch, status }) {
@@ -240,16 +276,7 @@ const actions = {
     const from = dateOf(period_from, 'Start date');
     const to = dateOf(period_to, 'End date');
     if (to < from) throw new Bad('End date is before the start date.');
-    const next = (await get(`SELECT COALESCE(MAX(id), 0) + 1 AS n FROM invoices`)).n;
-    const yymm = from.slice(2, 4) + from.slice(5, 7);
-    const number = `NL-${BRANCH_CODE[r.branch]}-${yymm}-${String(next).padStart(4, '0')}`;
-    const token = randomBytes(18).toString('base64url');
-    const res = await run(
-      `INSERT INTO invoices (number, token, resident_id, branch, bill_name, bill_phone, room_number, period_from, period_to, description, amount)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [number, token, r.id, r.branch, r.name, r.phone, r.room_number, from, to, text(description, 'Description', 200), int(amount, 'Amount', 1)]
-    );
-    return { invoice: await get(`SELECT * FROM invoices WHERE id = ?`, [res.lastId]) };
+    return { invoice: await makeInvoice(r, from, to, text(description, 'Description', 200), int(amount, 'Amount', 1)) };
   },
 
   async 'invoice.list'({ branch }) {

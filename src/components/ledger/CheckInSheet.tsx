@@ -4,7 +4,7 @@ import { Modal } from '../Modal';
 import { Field, Chip, RoomTile, muted, type Notify } from './ui';
 import {
   TYPES, api, inr, suggestAmount, todayISO, typeOf,
-  type Pricing, type Room, type RoomType,
+  type Invoice, type Pricing, type Room, type RoomType,
 } from '../../lib/ledger';
 import type { BranchId } from '../../data/branchInfo';
 
@@ -23,7 +23,7 @@ export function CheckInSheet({
   rooms: Room[];
   pricing: Pricing;
   presetRoom?: Room | null;
-  onDone: () => void;
+  onDone: (result: { room: string; invoices: Invoice[] }) => void;
   notify: Notify;
   onAddRooms: () => void;
 }) {
@@ -36,6 +36,7 @@ export function CheckInSheet({
   const [touched, setTouched] = useState(false);
   const [roomId, setRoomId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [withInvoice, setWithInvoice] = useState(true);
 
   const cap = TYPES.find((t) => t.id === type)!.cap;
 
@@ -58,12 +59,10 @@ export function CheckInSheet({
     setType(t);
     setCount(c);
     setGuests((g) => Array.from({ length: c }, (_, i) => g[i] ?? blank()));
-    setRoomId(null);
   };
   const pickCount = (n: number) => {
     setCount(n);
     setGuests((g) => Array.from({ length: n }, (_, i) => g[i] ?? blank()));
-    setRoomId(null);
   };
 
   const suggested = useMemo(() => suggestAmount(pricing, branch, type, Math.max(1, days)), [pricing, branch, type, days]);
@@ -72,6 +71,10 @@ export function CheckInSheet({
   }, [suggested, touched]);
 
   const eligible = rooms.filter((r) => r.capacity === cap && r.capacity - r.residents.length >= count);
+  // Keep the chosen room only while it still fits the type and number of guests.
+  useEffect(() => {
+    if (roomId !== null && !eligible.some((r) => r.id === roomId)) setRoomId(null);
+  }, [eligible, roomId]);
   const filled = guests.slice(0, count);
   const ok =
     roomId !== null &&
@@ -79,18 +82,32 @@ export function CheckInSheet({
     days >= 1 &&
     filled.every((g) => g.name.trim() && g.phone.replace(/\D/g, '').length >= 10 && g.aadhaar.replace(/\D/g, '').length === 12);
 
+  /** Tells the admin exactly what is still missing instead of a vague message. */
+  const missing = () => {
+    const bad = filled.findIndex((g) => !g.name.trim() || g.phone.replace(/\D/g, '').length < 10 || g.aadhaar.replace(/\D/g, '').length !== 12);
+    if (bad >= 0) {
+      const g = filled[bad];
+      const who = count > 1 ? `guest ${bad + 1}` : 'the guest';
+      return !g.name.trim() ? `Enter ${who}'s name` : g.phone.replace(/\D/g, '').length < 10 ? `Enter ${who}'s 10-digit mobile` : `Enter ${who}'s 12-digit Aadhaar`;
+    }
+    if (!(days >= 1)) return 'Enter how many days';
+    if (!(Number(amount) > 0)) return 'Enter the amount';
+    if (roomId === null) return 'Pick a room below';
+    return '';
+  };
+
   const submit = async () => {
     setBusy(true);
     try {
-      const r = await api<{ room: string }>('checkin', {
+      const r = await api<{ room: string; invoices: Invoice[] }>('checkin', {
         branch,
         room_id: roomId,
         check_in: date,
         days,
+        invoice: withInvoice,
         guests: filled.map((g) => ({ ...g, amount: Number(amount) })),
       });
-      notify('ok', `Checked in to room ${r.room}.`);
-      onDone();
+      onDone(r);
       onClose();
     } catch (e) {
       notify('error', e instanceof Error ? e.message : 'Could not check in.');
@@ -111,7 +128,7 @@ export function CheckInSheet({
       footer={
         <>
           <p className={`text-[13px] sm:mr-auto self-center ${muted}`}>
-            {ok ? `${count} guest${count > 1 ? 's' : ''} · ${inr(Number(amount))} each` : 'Fill everything to continue'}
+            {ok ? `${count} guest${count > 1 ? 's' : ''} · ${inr(Number(amount))} each` : missing()}
           </p>
           <button type="button" className="mac-btn-primary !h-11 sm:min-w-40" disabled={!ok || busy} onClick={submit}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Check in'}
@@ -179,10 +196,12 @@ export function CheckInSheet({
                 </Chip>
               ))}
             </div>
-            <div className="grid grid-cols-3 gap-2.5">
-              <Field label="Check-in date">
-                <input type="date" className="mac-field" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
-              </Field>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div className="col-span-2 sm:col-span-1">
+                <Field label="Check-in date">
+                  <input type="date" className="mac-field" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+                </Field>
+              </div>
               <Field label="Days">
                 <input className="mac-field tabular-nums" inputMode="numeric" value={days || ''} onChange={(e) => setDays(Math.min(3650, Number(e.target.value.replace(/\D/g, '')) || 0))} />
               </Field>
@@ -225,6 +244,14 @@ export function CheckInSheet({
             </div>
           )}
         </section>
+
+        <label className="flex items-start gap-3 mac-panel p-3.5 cursor-pointer">
+          <input type="checkbox" className="mt-0.5 w-[18px] h-[18px] accent-[#2f7d1e]" checked={withInvoice} onChange={(e) => setWithInvoice(e.target.checked)} />
+          <span>
+            <span className="block text-[14px] font-medium">Also create the invoice now</span>
+            <span className={`block text-[12px] ${muted}`}>You can send it on WhatsApp right after check-in. Untick to bill later.</span>
+          </span>
+        </label>
       </div>
     </Modal>
   );

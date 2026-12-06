@@ -132,7 +132,7 @@ export function RoomTile({
             </p>
           ))}
           {room.residents.length < room.capacity && (
-            <p className="text-[12px] text-[#7bd163] mt-1">{room.capacity - room.residents.length} bed free</p>
+            <p className="text-[12px] text-[#7bd163] mt-1">{room.capacity - room.residents.length} bed{room.capacity - room.residents.length > 1 ? 's' : ''} free</p>
           )}
         </div>
       )}

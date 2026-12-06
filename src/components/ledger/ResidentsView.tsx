@@ -60,7 +60,15 @@ export function ResidentsView({ branch, refreshKey, onOpen }: { branch: BranchId
                 </span>
                 <span className="text-right shrink-0">
                   <span className="block text-[14px] tabular-nums">{inr(r.amount)}</span>
-                  {r.status === 'ended' ? <StatusPill tone="grey">Left</StatusPill> : r.unpaid ? <StatusPill tone="amber">{inr(r.unpaid)} due</StatusPill> : null}
+                  {r.status === 'ended' ? <StatusPill tone="grey">Left</StatusPill> : (
+                    <span className="flex flex-col items-end gap-1">
+                      {r.unpaid ? <StatusPill tone="amber">{inr(r.unpaid)} unpaid</StatusPill> : null}
+                      {(() => {
+                        const left = daysBetween(todayISO(), stayEnd(r));
+                        return left < 0 ? <StatusPill tone="red">Stay ended</StatusPill> : left <= 3 ? <StatusPill tone="amber">{left === 0 ? 'Ends today' : `Ends in ${left}d`}</StatusPill> : null;
+                      })()}
+                    </span>
+                  )}
                 </span>
               </button>
             ))}
@@ -117,8 +125,17 @@ export function ResidentSheet({
     const x = r.resident;
     setF({ name: x.name, phone: x.phone, aadhaar: fmtAadhaar(x.aadhaar), check_in: x.check_in, days: String(x.days), amount: String(x.amount), notes: x.notes ?? '', room_id: x.room_id });
     setFrom(r.invoices[0] ? addDays(r.invoices[0].period_to, 1) : x.check_in);
-    setPeriod(x.days >= 30 ? 'm1' : 'd1');
-    setAmtTouched(false);
+    if (x.days < 30 && r.invoices.length === 0) {
+      // Short stay, not billed yet: default to the whole stay at the agreed amount.
+      setPeriod('custom');
+      setFrom(x.check_in);
+      setTo(stayEnd(x));
+      setAmt(String(x.amount));
+      setAmtTouched(true);
+    } else {
+      setPeriod(x.days >= 30 ? 'm1' : 'd1');
+      setAmtTouched(false);
+    }
     setDescTouched(false);
     setShowAadhaar(false);
   }, [id]);
@@ -247,8 +264,8 @@ export function ResidentSheet({
                   </div>
                 </Field>
               </div>
-              <div className="grid grid-cols-3 gap-3">
-                <Field label="Check-in"><input type="date" className="mac-field" value={f.check_in} onChange={(e) => e.target.value && setF({ ...f, check_in: e.target.value })} /></Field>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="col-span-2 sm:col-span-1"><Field label="Check-in"><input type="date" className="mac-field" value={f.check_in} onChange={(e) => e.target.value && setF({ ...f, check_in: e.target.value })} /></Field></div>
                 <Field label="Days"><input className="mac-field tabular-nums" inputMode="numeric" value={f.days} onChange={(e) => setF({ ...f, days: e.target.value.replace(/\D/g, '') })} /></Field>
                 <Field label="₹ charged"><input className="mac-field tabular-nums" inputMode="numeric" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/\D/g, '') })} /></Field>
               </div>

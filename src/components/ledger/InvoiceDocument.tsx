@@ -66,18 +66,17 @@ export function InvoiceDocument({ inv }: { inv: InvoiceView }) {
         </tbody>
       </table>
 
-      <div className="flex justify-end mt-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mt-5">
+        {paid ? (
+          <div className="self-start -rotate-6 border-[3px] border-brand text-brand rounded-lg px-4 py-1 text-[22px] font-extrabold tracking-widest opacity-85">
+            PAID{inv.paid_on ? <span className="block text-[11px] tracking-normal font-semibold text-center">{fmtDate(inv.paid_on)}</span> : null}
+          </div>
+        ) : <span />}
         <div className="w-full sm:w-64 rounded-xl bg-[#f5f5f7] px-4 py-3.5 flex items-baseline justify-between">
           <span className="text-[13px] font-semibold text-[#6e6e73]">{paid ? 'Total paid' : 'Total due'}</span>
           <span className="text-[24px] font-bold tabular-nums tracking-tight">{inr(inv.amount)}</span>
         </div>
       </div>
-
-      {paid && (
-        <div className="absolute right-8 bottom-24 -rotate-12 border-[3px] border-brand text-brand rounded-lg px-4 py-1 text-[22px] font-extrabold tracking-widest opacity-80">
-          PAID{inv.paid_on ? <span className="block text-[11px] tracking-normal font-semibold text-center">{fmtDate(inv.paid_on)}</span> : null}
-        </div>
-      )}
 
       <footer className="mt-12 pt-5 border-t border-black/10 text-[12px] text-[#86868b] flex flex-wrap justify-between gap-2">
         <span>Thank you for staying with NestLife.</span>
