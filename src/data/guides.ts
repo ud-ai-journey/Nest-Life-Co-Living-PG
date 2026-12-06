@@ -7,7 +7,7 @@
  * the SEO files (seo.ts) always show the same text.
  */
 import { BRANCH_INFO, type BranchId } from './branchInfo';
-import { ROOM_LABELS, inr, lowest, phoneShow, roomLines, type BranchPrices, type Faq } from './faq';
+import { ROOM_LABELS, inr, lowest, phoneShow, rentText, roomLines, type BranchPrices, type Faq } from './faq';
 
 export interface GuideTable {
   head: string[];
@@ -69,7 +69,7 @@ const roomTable = (id: BranchId, c: Content): GuideTable => ({
   head: ['Room', 'Rent per person / month', 'What the room has'],
   rows: (Object.keys(ROOM_LABELS) as (keyof typeof ROOM_LABELS)[])
     .filter((k) => c[id].prices[k] != null)
-    .map((k) => [ROOM_LABELS[k], inr(c[id].prices[k]!), ROOM_FEATURES[id][k]]),
+    .map((k) => [ROOM_LABELS[k], rentText(c[id], k), ROOM_FEATURES[id][k]]),
 });
 
 const menuTable = (c: Content): GuideTable | undefined =>

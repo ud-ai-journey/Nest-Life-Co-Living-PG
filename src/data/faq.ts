@@ -8,6 +8,8 @@ import { BRANCH_INFO, amenityLists, type AmenityOverride, type BranchId, type Br
 export interface BranchPrices {
   phone: string;
   prices: Partial<Record<'single' | 'double' | 'triple', number>>;
+  /** AC rent where it differs from `prices` (the non-AC rent). */
+  acPrices?: Partial<Record<'single' | 'double' | 'triple', number>>;
   mealTimings?: { breakfast: string; lunch: string; dinner: string };
   amenities?: AmenityOverride;
 }
@@ -17,10 +19,16 @@ export const ROOM_LABELS = { single: 'Single occupancy', double: 'Double sharing
 export const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
 export const phoneShow = (p: string) => `+91 ${p.slice(0, 5)} ${p.slice(5)}`;
 export const lowest = (c: BranchPrices) => Math.min(...Object.values(c.prices).map(Number));
+/** "₹13,000" or, when AC costs differently, "₹13,000 non-AC / ₹15,000 AC". */
+export const rentText = (c: BranchPrices, k: keyof typeof ROOM_LABELS) => {
+  const non = c.prices[k]!;
+  const ac = c.acPrices?.[k];
+  return ac != null && ac !== non ? `${inr(non)} non-AC / ${inr(ac)} AC` : inr(non);
+};
 export const roomLines = (c: BranchPrices) =>
   (Object.keys(ROOM_LABELS) as (keyof typeof ROOM_LABELS)[])
     .filter((k) => c.prices[k] != null)
-    .map((k) => `${ROOM_LABELS[k]} ${inr(c.prices[k]!)}/month`);
+    .map((k) => `${ROOM_LABELS[k]} ${rentText(c, k)} per month`);
 const BRANCHES = (): BranchInfo[] => [BRANCH_INFO.gowlidoddi, BRANCH_INFO['financial-district']];
 
 export interface Faq {

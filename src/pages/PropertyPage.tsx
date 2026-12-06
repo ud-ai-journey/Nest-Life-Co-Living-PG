@@ -270,8 +270,18 @@ export function PropertyPage({ property }: { property: Property }) {
                     </span>
                   </span>
                   <span className="text-right shrink-0">
-                    <span className="block text-[15px] font-semibold">{priceLabel(o)}</span>
-                    {o.price !== null && <span className="block text-[12px] text-ink-3">per month</span>}
+                    {o.acPrice && o.price !== null ? (
+                      <>
+                        <span className="block text-[15px] font-semibold">{formatINR(o.price)} <span className="text-[12px] font-normal text-ink-3">non-AC</span></span>
+                        <span className="block text-[15px] font-semibold text-[#0a84ff]">{formatINR(o.acPrice)} <span className="text-[12px] font-normal text-ink-3">AC</span></span>
+                        <span className="block text-[12px] text-ink-3">per month</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="block text-[15px] font-semibold">{priceLabel(o)}</span>
+                        {o.price !== null && <span className="block text-[12px] text-ink-3">per month</span>}
+                      </>
+                    )}
                   </span>
                   <ChevronRight className="w-4 h-4 text-ink-3 shrink-0" />
                 </button>

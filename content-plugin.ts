@@ -46,7 +46,10 @@ export interface ContentPhoto {
 
 export interface BranchContent {
   phone: string;
+  /** Rent per person per month. Non-AC / standard rent. */
   prices: Partial<Record<'single' | 'double' | 'triple', number>>;
+  /** AC rent, only for room types whose AC rent differs. */
+  acPrices?: Partial<Record<'single' | 'double' | 'triple', number>>;
   mealTimings?: { breakfast: string; lunch: string; dinner: string };
   menu?: { day: (typeof DAYS)[number]; breakfast: string[]; lunch: string[]; dinner: string[] }[];
   /** Owner-edited amenities; absent = the built-in lists. */
@@ -175,6 +178,21 @@ export function loadBranch(branch: ContentBranchId, warn: (m: string) => void = 
   }
   if (Object.keys(prices).length === 0) fail(file, 'At least one price is needed under "prices".');
 
+  let acPrices: BranchContent['acPrices'];
+  if (data['ac-prices']) {
+    const rawAc = data['ac-prices'] as Record<string, unknown>;
+    if (typeof rawAc !== 'object') fail(file, '"ac-prices" should list single-room, double-room and/or triple-room.');
+    acPrices = {};
+    for (const [key, value] of Object.entries(rawAc)) {
+      if (value == null || String(value).trim() === '') continue;
+      const room = ROOM_KEYS[key.trim().toLowerCase() as RoomFolder];
+      if (!room) fail(file, `Unknown room type "${key}" under ac-prices. Use single-room, double-room or triple-room.`);
+      if (prices[room] == null) fail(file, `"${key}" has an AC rent but no normal rent under "prices". Add the normal rent too.`);
+      acPrices[room] = toPrice(file, key, value);
+    }
+    if (Object.keys(acPrices).length === 0) acPrices = undefined;
+  }
+
   let menu: BranchContent['menu'];
   let mealTimings: BranchContent['mealTimings'];
   if (data.menu) {
@@ -215,7 +233,7 @@ export function loadBranch(branch: ContentBranchId, warn: (m: string) => void = 
   const photos = readPhotos(branch, warn);
   if (photos.length === 0) fail(`photos/${branch}`, 'There are no photos for this branch. At least one is needed.');
 
-  return { phone, prices, mealTimings, menu, amenities, photos };
+  return { phone, prices, acPrices, mealTimings, menu, amenities, photos };
 }
 
 function toUrl(file: string, key: string, v: unknown): string | undefined {

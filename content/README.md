@@ -15,6 +15,8 @@ After each change the website updates by itself in about **2 minutes**.
 
 ## Change a price, phone number or the menu
 
+If AC rooms cost more, fill the **AC** box next to the rent in `/admin` → Rent (or add `ac-prices:` in the file). The website then shows both prices.
+
 1. Click the branch file, for example **gowlidoddi.yaml**.
 2. Click the **pencil icon ✏️** (top right of the file).
 3. Change only the text **after the colon**. Prices are plain numbers: `13000`.

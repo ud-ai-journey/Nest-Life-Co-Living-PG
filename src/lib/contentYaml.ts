@@ -14,8 +14,10 @@ export const ROOMS = [
 
 export interface BranchSettings {
   phone: string;
-  /** Rent per room type as typed; empty = not offered. */
+  /** Rent per room type as typed; empty = not offered. This is the non-AC (standard) rent. */
   prices: Record<string, string>;
+  /** AC rent as typed; empty = same as the normal rent. */
+  acPrices: Record<string, string>;
   timings: Record<(typeof MEALS)[number], string>;
   menu: Record<(typeof DAYS)[number], Record<(typeof MEALS)[number], string>>;
 }
@@ -27,7 +29,11 @@ const emptyMenu = () =>
 export function readBranch(text: string): BranchSettings {
   const d = (YAML.parse(text) ?? {}) as Record<string, any>;
   const prices: Record<string, string> = {};
-  for (const r of ROOMS) prices[r.key] = str(d.prices?.[r.key]);
+  const acPrices: Record<string, string> = {};
+  for (const r of ROOMS) {
+    prices[r.key] = str(d.prices?.[r.key]);
+    acPrices[r.key] = str(d['ac-prices']?.[r.key]);
+  }
   const timings = { breakfast: '', lunch: '', dinner: '' };
   for (const m of MEALS) timings[m] = str(d['meal-timings']?.[m]);
   const menu = emptyMenu();
@@ -36,7 +42,7 @@ export function readBranch(text: string): BranchSettings {
     if (!day) continue;
     for (const m of MEALS) menu[day][m] = str(meals?.[m]);
   }
-  return { phone: str(d.phone), prices, timings, menu };
+  return { phone: str(d.phone), prices, acPrices, timings, menu };
 }
 
 export function validateBranch(s: BranchSettings): string | null {
@@ -49,6 +55,12 @@ export function validateBranch(s: BranchSettings): string | null {
     if (!/^\d+$/.test(v) || Number(v) <= 0) return `${r.label} rent should be a number like 13000.`;
   }
   if (!any) return 'Add at least one room rent.';
+  for (const r of ROOMS) {
+    const ac = s.acPrices[r.key].replace(/[₹,\s]/g, '');
+    if (!ac) continue;
+    if (!/^\d+$/.test(ac) || Number(ac) <= 0) return `${r.label} AC rent should be a number like 15000.`;
+    if (!s.prices[r.key].replace(/[₹,\s]/g, '')) return `${r.label}: add the normal (non-AC) rent too, or clear the AC rent.`;
+  }
   return null;
 }
 
@@ -59,7 +71,13 @@ export function applyBranch(text: string, s: BranchSettings): string {
     const v = s.prices[r.key].replace(/[₹,\s]/g, '');
     if (v) doc.setIn(['prices', r.key], Number(v));
     else doc.deleteIn(['prices', r.key]);
+    const ac = s.acPrices[r.key].replace(/[₹,\s]/g, '');
+    if (ac && v) doc.setIn(['ac-prices', r.key], Number(ac));
+    else if (doc.hasIn(['ac-prices', r.key])) doc.deleteIn(['ac-prices', r.key]);
   }
+  // An empty ac-prices block would read as a mistake; remove it.
+  const acMap = doc.get('ac-prices') as YAML.YAMLMap | null | undefined;
+  if (acMap && 'items' in acMap && acMap.items.length === 0) doc.delete('ac-prices');
   const hasMenu = DAYS.some((d) => MEALS.some((m) => s.menu[d][m].trim()));
   if (hasMenu) {
     for (const m of MEALS) doc.setIn(['meal-timings', m], s.timings[m].trim());

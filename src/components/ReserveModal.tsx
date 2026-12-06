@@ -16,6 +16,7 @@ const AC_LABEL: Record<AcPref, string> = { ac: 'AC', 'non-ac': 'Non-AC', either:
 
 export function priceLabel(o: Occupancy): string {
   if (o.price === null) return 'Price on request';
+  if (o.acPrice) return `${formatINR(o.price)} non-AC · ${formatINR(o.acPrice)} AC`;
   return o.priceTo ? `${formatINR(o.price)} – ${formatINR(o.priceTo)}` : formatINR(o.price);
 }
 

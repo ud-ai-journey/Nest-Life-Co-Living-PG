@@ -18,6 +18,8 @@ export interface Occupancy {
   price: number | null;
   /** Optional upper bound, shown as a range in the reserve flow. */
   priceTo?: number;
+  /** AC rent, set only when it differs from `price` (the non-AC rent). */
+  acPrice?: number;
   note?: string;
   photos: Photo[];
   features: string[];
@@ -101,6 +103,11 @@ function photosFor(id: BranchId): Photo[] {
   }));
 }
 
+const acPriceOf = (id: BranchId, room: RoomId) => {
+  const ac = CONTENT[id].acPrices?.[room];
+  return ac != null && ac !== CONTENT[id].prices[room] ? ac : undefined;
+};
+
 function occupanciesFor(id: BranchId): Occupancy[] {
   const all = photosFor(id);
   const raw = CONTENT[id].photos;
@@ -114,6 +121,7 @@ function occupanciesFor(id: BranchId): Occupancy[] {
         beds: meta.beds,
         label: meta.label,
         price: CONTENT[id].prices[room] ?? null,
+        acPrice: acPriceOf(id, room),
         ...ROOM_COPY[id][room],
         // A room with no photos of its own falls back to the branch's first photo.
         photos: own.length ? own : all.slice(0, 1),

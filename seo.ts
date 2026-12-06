@@ -88,12 +88,18 @@ function branchNode(b: BranchInfo, ctx: SeoCtx) {
     })),
     makesOffer: (Object.keys(ROOM_LABEL) as (keyof typeof ROOM_LABEL)[])
       .filter((k) => c.prices[k] != null)
-      .map((k) => ({
+      .flatMap((k) => {
+        const ac = c.acPrices?.[k];
+        const variants: { name: string; price: number }[] = [{ name: ac != null && ac !== c.prices[k] ? `${ROOM_LABEL[k]} room (non-AC)` : `${ROOM_LABEL[k]} room`, price: c.prices[k]! }];
+        if (ac != null && ac !== c.prices[k]) variants.push({ name: `${ROOM_LABEL[k]} room (AC)`, price: ac });
+        return variants.map((v) => ({ k, v }));
+      })
+      .map(({ k, v }) => ({
         '@type': 'Offer',
-        name: `${ROOM_LABEL[k]} room`,
+        name: v.name,
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: c.prices[k],
+          price: v.price,
           priceCurrency: 'INR',
           unitCode: 'MON',
           unitText: 'month',

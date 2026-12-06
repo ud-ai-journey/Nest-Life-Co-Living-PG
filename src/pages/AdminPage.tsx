@@ -626,21 +626,33 @@ function BranchForm({ repo, branch, mode, savedOk, notify }: { repo: Repo; branc
         <Card title="Phone number" hint="Used for the Call and WhatsApp buttons.">
           <input className="mac-field" inputMode="numeric" maxLength={14} value={form.phone} aria-label="Phone number" onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         </Card>
-        <Card title="Monthly rent (₹)" hint="Leave a room empty to hide it from the website.">
+        <Card title="Monthly rent (₹)" hint="Per person. Leave a room empty to hide it from the website. Fill the AC box only if AC costs more; the website then shows both prices.">
           <div className="mac-panel overflow-hidden mac-rows">
+            <div className="grid grid-cols-[1fr_6.5rem_6.5rem] gap-2 px-4 py-2 text-[12px] font-semibold text-ink-3 border-b mac-hairline">
+              <span />
+              <span className="text-right pr-2">Non-AC</span>
+              <span className="text-right pr-2">AC</span>
+            </div>
             {ROOMS.map((r) => (
-              <label key={r.key} className="flex items-center gap-3 px-4 py-2.5">
-                <span className="flex-1 text-[15px]">{r.label}</span>
-                <span className="text-ink-3">₹</span>
+              <div key={r.key} className="grid grid-cols-[1fr_6.5rem_6.5rem] gap-2 items-center px-4 py-2.5">
+                <span className="text-[15px]">{r.label}</span>
                 <input
-                  className="mac-field !w-28 text-right"
+                  className="mac-field text-right"
                   inputMode="numeric"
                   placeholder="—"
                   value={form.prices[r.key]}
-                  aria-label={`${r.label} rent`}
+                  aria-label={`${r.label} non-AC rent`}
                   onChange={(e) => setForm({ ...form, prices: { ...form.prices, [r.key]: e.target.value } })}
                 />
-              </label>
+                <input
+                  className="mac-field text-right"
+                  inputMode="numeric"
+                  placeholder="same"
+                  value={form.acPrices[r.key]}
+                  aria-label={`${r.label} AC rent`}
+                  onChange={(e) => setForm({ ...form, acPrices: { ...form.acPrices, [r.key]: e.target.value } })}
+                />
+              </div>
             ))}
           </div>
         </Card>

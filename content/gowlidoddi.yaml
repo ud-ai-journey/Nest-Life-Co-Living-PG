@@ -9,7 +9,9 @@
 # Number used for the Call and WhatsApp buttons (10 digits).
 phone: 8341035059
 
-# Monthly rent in rupees. Write just the number, e.g. 13000
+# Monthly rent in rupees per person. Write just the number, e.g. 13000
+# "prices" is the normal (non-AC) rent. If AC costs more, add the AC rent under "ac-prices"
+# and the website shows both. Leave a room out of "ac-prices" if AC costs the same.
 # To stop showing a room type, delete its line.
 # To bring one back, add the line again (single-room, double-room or triple-room).
 prices:
