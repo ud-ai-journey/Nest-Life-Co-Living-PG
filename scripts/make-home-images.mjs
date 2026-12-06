@@ -25,6 +25,9 @@ const IMAGES = {
   'room-triple-desk': [GD, 'triple-room/01-Triple-sharing-room-with-study-desk.jpg'],
   'room-double-desk': [GD, 'double-room/03-Double-sharing-room-with-WFH-desk.jpg'],
   'corridor': [GD, 'common-areas/04-Private-room-wing-corridor.jpg'],
+  'dining-fd': [FD, 'common-areas/10-Dining-hall.jpg'],
+  'dining-gd': [GD, 'common-areas/07-Dining-hall.jpg'],
+  'laundry': [FD, 'common-areas/11-Laundry-area.jpg'],
 };
 
 fs.mkdirSync(OUT, { recursive: true });

@@ -16,5 +16,7 @@ Put improved pictures here, named exactly like the slots below (.jpg, .png or .w
 | room-double-desk | Rooms gallery | portrait, 4:5 |
 | room-double-pattern | Rooms gallery | portrait, 4:5 |
 | corridor | Around the space | portrait, 4:5 |
+| dining-fd | "Eat" frame in "Designed around your day" | portrait, 3:4 |
+| laundry | spare (not used yet) | portrait, 3:4 |
 
 Prompts to use: see docs/HOME-IMAGE-PROMPTS.md

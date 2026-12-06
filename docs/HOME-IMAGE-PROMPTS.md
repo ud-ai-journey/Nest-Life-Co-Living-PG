@@ -78,3 +78,24 @@ Source: `content/photos/gowlidoddi/common-areas/04-Private-room-wing-corridor.jp
 Ask for **2–3 variations** in one go and pick the one that looks closest to the real place.
 If a daytime photo of the building from the street can be taken on a bright day with a phone (landscape, from across the road),
 a real photo will always beat a generated one; send that too and I'll use it.
+
+
+---
+
+## Update: straighter hero, plus dining and laundry
+
+### Hero, version 3 (if the building still looks leaning)
+The dusk pictures lean inwards at the top because they were shot looking up. A leaning building reads as cheap. Add this to the
+`hero-wide` and `building` prompts:
+
+> Shot from far away with a long telephoto lens (about 120 mm) at street level so there is no perspective distortion at all: the building edges are perfectly vertical and parallel, the facade is flat-on and symmetrical, like a corrected architectural elevation photograph. Do not tilt or lean the building.
+
+### Dining hall → `dining-fd`
+Source: `content/photos/financial-district/common-areas/10-Dining-hall.jpg` · landscape or portrait 3:4
+
+> Show this exact dining hall brighter and cleaner: even bright light, glossy floor, tidy white tables and red chairs, same layout, same pillars and fridges. Warm, welcoming, premium. Keep everything as in the photo, add nothing.
+
+### Laundry → `laundry`
+Source: `content/photos/financial-district/common-areas/11-Laundry-area.jpg`
+
+> Show this exact laundry area brighter and cleaner, same two washing machines, tiles and sockets, soft even light, straight lines, spotless. Add nothing.

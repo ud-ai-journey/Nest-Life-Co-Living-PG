@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, BadgeCheck, MapPin, Search, Sparkles, Star, UtensilsCrossed, Wifi } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Check, MapPin, Sparkles, Star, UtensilsCrossed, Wifi } from 'lucide-react';
 import { articles } from 'virtual:nestlife-content';
 import { BRANCH_INFO } from '../data/branchInfo';
 import { PROPERTIES, PROPERTY_LIST, formatINR, startingPrice, type BranchId } from '../data/nestlife';
@@ -12,6 +12,7 @@ import { FaqSection } from '../components/FaqSection';
 import { ArticleList } from '../components/ArticleList';
 import { GUIDES } from './GuidePage';
 import { GlyphTile } from '../components/Icons';
+import { HomeSearch } from '../components/home/HomeSearch';
 
 /**
  * Home-page pictures are bright, polished copies of our own photos (scripts/make-home-images.mjs).
@@ -60,10 +61,23 @@ const ROOMS = [
   { img: 'room-double-pattern', label: 'Comfortable bedding', note: 'Fresh linen, cross-ventilation' },
 ];
 
+/** The four parts of a good day, each shown in an arch frame. */
+const DAY = [
+  { img: 'room-double-yellow', tag: 'Rest', title: 'A calm place to switch off', text: 'Your own bed and wardrobe in a bright, clean room that is cleaned every day.' },
+  { img: 'dining-fd', tag: 'Eat', title: 'Meals worth coming home to', text: 'Three home-style meals a day, North and South Indian, in a bright dining hall.' },
+  { img: 'room-double-desk', tag: 'Work', title: 'A desk and a connection you can trust', text: 'Study desks, fast Wi-Fi and power backup for the late calls and early deploys.' },
+  { img: 'lobby', tag: 'Unwind', title: 'Shared space that never feels crowded', text: 'Bright common areas, laundry and a self-cooking kitchen. A game zone at Gowlidoddi.' },
+];
+
+const PROMISES = [
+  { title: 'Close to work', text: 'Both homes are a short walk or ride from Hyderabad’s IT hubs, so your commute stops eating your evening.' },
+  { title: 'Cared for, every day', text: 'Daily housekeeping, 24×7 CCTV and a team on site, so small problems are fixed quickly.' },
+  { title: 'Clear on price', text: 'Zero brokerage. Rent includes meals, Wi-Fi and housekeeping, with no surprises later.' },
+];
+
 export function HomePage() {
   const lowestPrice = Math.min(...PROPERTY_LIST.map(startingPrice));
   const [callbackOpen, setCallbackOpen] = useState(false);
-  const [pick, setPick] = useState('');
   const rating = BRANCH_INFO['financial-district'].rating;
 
   useEffect(() => {
@@ -74,48 +88,42 @@ export function HomePage() {
     if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
   }, []);
 
-  const chosen = LANDMARKS.find((l) => l.label === pick);
-  const go = () => {
-    if (chosen) window.location.href = `/${PROPERTIES[chosen.branch].slug}`;
-  };
-
   return (
     <div className="min-h-screen">
       <SiteHeader current="home" onRequestCallback={() => setCallbackOpen(true)} />
 
       <main>
-        {/* ── Hero: the building at dusk, with the headline laid on the calm sky ── */}
+        {/* ── Hero: the building at dusk, headline on the sky, search straight below ── */}
         <section className="relative isolate overflow-hidden bg-[#0a2342]">
-          <div className="absolute inset-x-0 top-0 h-[430px] sm:h-[500px] lg:inset-0 lg:h-auto">
+          <div className="absolute inset-0">
             <picture>
               <source media="(min-width:640px)" srcSet="/images/home/hero-wide-sm.jpg 1000w, /images/home/hero-wide.jpg 2000w" sizes="100vw" />
               <img
                 src="/images/home/building.jpg"
                 srcSet="/images/home/building-sm.jpg 640w, /images/home/building.jpg 1200w"
                 sizes="100vw"
-                alt="NestLife Financial District building"
+                alt="NestLife Financial District building at dusk with warm lights in the windows"
                 loading="eager"
                 decoding="async"
                 fetchPriority="high"
-                className="absolute inset-0 w-full h-full object-cover object-[50%_30%] sm:object-[100%_50%] scale-[1.28] origin-[50%_80%] sm:scale-100"
+                className="absolute inset-0 w-full h-full object-cover object-[50%_0%] sm:object-[100%_50%]"
               />
             </picture>
           </div>
-          <div aria-hidden="true" className="absolute inset-x-0 top-[250px] sm:top-[290px] h-[210px] bg-gradient-to-t from-[#0a2342] via-[#0a2342]/75 to-transparent lg:hidden" />
-          <div aria-hidden="true" className="absolute inset-0 hidden lg:block bg-gradient-to-r from-[#051a34]/60 via-[#051a34]/10 to-transparent" />
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[280px] bg-gradient-to-b from-[#0a2342]/80 via-[#0a2342]/35 to-transparent sm:hidden" />
+          <div aria-hidden="true" className="absolute inset-0 hidden sm:block bg-gradient-to-r from-[#051a34]/60 via-[#051a34]/10 to-transparent" />
 
-          <div className="relative z-10 max-w-[1120px] mx-auto px-4 lg:px-6 lg:min-h-[640px] pt-[370px] sm:pt-[430px] lg:pt-10 pb-28 sm:pb-32 flex flex-col lg:justify-center text-white">
-            <p className="inline-flex self-start items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md ring-1 ring-white/30 px-3 py-1.5 text-[12.5px] font-semibold">
+          <div className="relative z-10 max-w-[1120px] mx-auto px-4 lg:px-6 h-[560px] sm:h-[540px] lg:h-[600px] pt-9 sm:pt-0 pb-24 flex flex-col sm:justify-center text-white">
+            <p className="inline-flex self-start items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md ring-1 ring-white/25 px-3 py-1.5 text-[12.5px] font-semibold">
               <MapPin className="w-3.5 h-3.5" /> NestLife Co-Living · Hyderabad
             </p>
-            <h1 className="mt-4 text-[40px] sm:text-[58px] lg:text-[68px] font-bold leading-[1.02] tracking-[-0.035em] [text-shadow:0_2px_24px_rgba(0,40,100,0.35)] max-w-[9ch] sm:max-w-none lg:max-w-[9ch]">
-              Live well. Walk to work.
+            <h1 className="mt-4 text-[35px] sm:text-[54px] lg:text-[64px] font-bold leading-[1.04] tracking-[-0.035em] [text-shadow:0_2px_24px_rgba(0,20,60,0.45)] max-w-[12ch] sm:max-w-[13ch]">
+              Where the workday ends, home begins.
             </h1>
-            <p className="hidden sm:block mt-4 text-[17px] sm:text-[19px] leading-relaxed text-white/90 max-w-xl lg:max-w-md [text-shadow:0_1px_12px_rgba(0,40,100,0.35)]">
-              Furnished, professionally managed co-living beside WaveRock, Q-City and Wipro Circle. Three home-cooked meals,
-              fast Wi-Fi and daily housekeeping, from {formatINR(lowestPrice)} a month.
+            <p className="hidden sm:block mt-4 text-[18px] sm:text-[19px] leading-relaxed text-white/90 max-w-md [text-shadow:0_1px_12px_rgba(0,20,60,0.4)]">
+              Furnished co-living minutes from WaveRock, Q-City and Wipro Circle, from {formatINR(lowestPrice)} a month.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="hidden sm:flex mt-6 flex-wrap gap-2.5">
               <a href="#residences" className="mac-btn-primary !h-12 !px-6 !text-[16px]">
                 Explore residences <ArrowRight className="w-4 h-4" />
               </a>
@@ -123,60 +131,65 @@ export function HomePage() {
                 Request a Callback
               </button>
             </div>
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] text-white/90">
-              {rating && (
-                <li className="inline-flex items-center gap-1.5">
-                  <Star className="w-4 h-4 fill-[#ffc83d] text-[#ffc83d]" /> {rating.value} · {rating.count} Google reviews
-                </li>
-              )}
-              {['Zero brokerage', '3 meals a day', 'Men & women'].map((t) => (
-                <li key={t} className="inline-flex items-center gap-1.5">
-                  <BadgeCheck className="w-4 h-4" /> {t}
-                </li>
-              ))}
-            </ul>
           </div>
-          <p className="absolute left-4 lg:left-auto lg:right-4 bottom-16 sm:bottom-[4.5rem] z-10 text-[10.5px] text-white/70">Illustrative image</p>
+          <p className="absolute left-4 lg:left-auto lg:right-4 bottom-[5.5rem] z-10 text-[10.5px] text-white/65">Illustrative image</p>
         </section>
 
-        {/* ── Find a space near your office ─────────────────────── */}
-        <section aria-labelledby="finder-title" className="relative z-10 -mt-12 sm:-mt-14 max-w-[1120px] mx-auto px-4 lg:px-6">
-          <div className="mac-panel !rounded-3xl p-4 sm:p-5 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.25)]">
-            <h2 id="finder-title" className="text-[17px] sm:text-[19px] font-semibold">Find a space near your office</h2>
-            <p className="text-[13px] sm:text-[14px] text-ink-2 dark:text-[#aeaeb2] mt-0.5">Pick where you work. We will show the closest NestLife.</p>
-            <div className="mt-3.5 flex flex-col sm:flex-row gap-2.5">
-              <label className="mac-field flex items-center gap-2.5 flex-1 !h-12">
-                <Search className="w-4 h-4 text-ink-3 shrink-0" />
-                <select
-                  value={pick}
-                  onChange={(e) => setPick(e.target.value)}
-                  aria-label="Where do you work?"
-                  className="flex-1 bg-transparent outline-none min-w-0 text-[15px] appearance-none"
-                >
-                  <option value="">Where do you work?</option>
-                  {PROPERTY_LIST.map((p) => (
-                    <optgroup key={p.id} label={`Near ${p.name.replace('NestLife ', '')}`}>
-                      {LANDMARKS.filter((l) => l.branch === p.id).map((l) => (
-                        <option key={l.label} value={l.label}>{l.label}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
-              <button type="button" onClick={go} disabled={!chosen} className="mac-btn-primary !h-12 sm:!px-7 !text-[15px] disabled:opacity-50">
-                {chosen ? `Show ${PROPERTIES[chosen.branch].locality}` : 'Show spaces'} <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-            {chosen && (
-              <p className="mt-2.5 text-[13px] text-ink-2 dark:text-[#aeaeb2]">
-                {chosen.label} is closest to <b className="text-ink dark:text-white">{PROPERTIES[chosen.branch].name}</b> ({chosen.note}).
-              </p>
-            )}
+        {/* ── Search ───────────────────────────────────────────── */}
+        <section aria-label="Find your NestLife" className="relative z-20 -mt-16 sm:-mt-[4.5rem] max-w-[1120px] mx-auto px-4 lg:px-6">
+          <div className="mac-panel !rounded-3xl p-3 sm:p-4 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.35)]">
+            <HomeSearch />
           </div>
+          <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-[13px] text-ink-2 dark:text-[#aeaeb2]">
+            {rating && (
+              <li className="inline-flex items-center gap-1.5">
+                <Star className="w-4 h-4 fill-[#ff9f0a] text-[#ff9f0a]" /> {rating.value} · {rating.count} Google reviews
+              </li>
+            )}
+            {['Zero brokerage', '3 meals a day', 'Men & women'].map((t) => (
+              <li key={t} className="inline-flex items-center gap-1.5">
+                <BadgeCheck className="w-4 h-4 text-brand dark:text-[#6fd34f]" /> {t}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* ── Philosophy: a good day, in four frames ───────────── */}
+        <section aria-labelledby="day-title" className="max-w-[1120px] mx-auto px-4 lg:px-6 pt-16 sm:pt-24">
+          <p className="text-[13px] font-semibold text-brand dark:text-[#6fd34f]">How we think about home</p>
+          <h2 id="day-title" className="mt-1 text-[30px] sm:text-[46px] font-bold tracking-[-0.03em] leading-[1.05] max-w-2xl">Designed around your day.</h2>
+          <p className="mt-3 text-[16px] sm:text-[18px] text-ink-2 dark:text-[#aeaeb2] max-w-xl">
+            A good home is a handful of small things done right, every single day. We run NestLife around them.
+          </p>
+          <div className="mt-8 sm:mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-3 sm:gap-x-5 gap-y-8">
+            {DAY.map((d, i) => (
+              <figure key={d.tag} className={`m-0 ${i % 2 ? 'lg:mt-14' : ''}`}>
+                <div className="aspect-[3/4] rounded-t-[999px] rounded-b-[22px] overflow-hidden bg-black/5 shadow-[0_20px_44px_-26px_rgba(0,0,0,0.5)] ring-1 ring-black/5">
+                  <HomeImg name={d.img} alt={`${d.tag}: ${d.title}`} sizes="(min-width:1024px) 260px, 50vw" className="w-full h-full object-cover" />
+                </div>
+                <figcaption className="mt-4 px-1">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-brand dark:text-[#6fd34f]">{d.tag}</p>
+                  <p className="mt-1 text-[16px] sm:text-[18px] font-semibold leading-snug">{d.title}</p>
+                  <p className="mt-1.5 text-[13.5px] sm:text-[14.5px] leading-relaxed text-ink-2 dark:text-[#aeaeb2]">{d.text}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <ul className="mt-12 grid sm:grid-cols-3 gap-4 sm:gap-6 border-t mac-hairline pt-8">
+            {PROMISES.map((x) => (
+              <li key={x.title} className="flex gap-3">
+                <span className="mt-0.5 w-6 h-6 rounded-full bg-brand text-white inline-flex items-center justify-center shrink-0"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>
+                <span>
+                  <span className="block text-[16px] font-semibold">{x.title}</span>
+                  <span className="block mt-1 text-[14px] leading-relaxed text-ink-2 dark:text-[#aeaeb2]">{x.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* ── Our spaces ───────────────────────────────────────── */}
-        <section id="residences" aria-labelledby="residences-title" className="scroll-mt-20 max-w-[1120px] mx-auto px-4 lg:px-6 pt-14 sm:pt-20">
+        <section id="residences" aria-labelledby="residences-title" className="scroll-mt-20 max-w-[1120px] mx-auto px-4 lg:px-6 pt-16 sm:pt-24">
           <p className="text-[13px] font-semibold text-brand dark:text-[#6fd34f]">Modern co-living</p>
           <h2 id="residences-title" className="mt-1 text-[28px] sm:text-[40px] font-bold tracking-[-0.03em] leading-tight">Two spaces. One standard.</h2>
           <p className="mt-2 text-[16px] sm:text-[18px] text-ink-2 dark:text-[#aeaeb2] max-w-2xl">
@@ -210,19 +223,20 @@ export function HomePage() {
         </section>
 
         {/* ── Rooms gallery ────────────────────────────────────── */}
-        <section aria-labelledby="rooms-title" className="pt-14 sm:pt-20">
+        <section aria-labelledby="rooms-title" className="pt-16 sm:pt-24">
           <div className="max-w-[1120px] mx-auto px-4 lg:px-6">
             <p className="text-[13px] font-semibold text-brand dark:text-[#6fd34f]">Inside the rooms</p>
-            <h2 id="rooms-title" className="mt-1 text-[28px] sm:text-[40px] font-bold tracking-[-0.03em] leading-tight">Bright, clean and ready to move in.</h2>
+            <h2 id="rooms-title" className="mt-1 text-[30px] sm:text-[46px] font-bold tracking-[-0.03em] leading-[1.05]">Rooms that feel like yours.</h2>
+            <p className="mt-3 text-[16px] sm:text-[18px] text-ink-2 dark:text-[#aeaeb2] max-w-xl">Bright, clean and fully furnished. Swipe to look around.</p>
           </div>
-          <ul className="mt-6 flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar px-4 scroll-px-4 lg:px-[max(1.5rem,calc((100vw_-_1120px)/2_+_1.5rem))] lg:scroll-px-[max(1.5rem,calc((100vw_-_1120px)/2_+_1.5rem))] pb-2">
+          <ul className="mt-7 flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar px-4 scroll-px-4 lg:px-[max(1.5rem,calc((100vw_-_1120px)/2_+_1.5rem))] lg:scroll-px-[max(1.5rem,calc((100vw_-_1120px)/2_+_1.5rem))] pb-2">
             {ROOMS.map((r) => (
-              <li key={r.img} className="snap-start shrink-0 w-[74vw] sm:w-[300px] lg:w-[340px]">
+              <li key={r.img} className="snap-start shrink-0 w-[64vw] sm:w-[260px] lg:w-[290px]">
                 <figure className="m-0">
-                  <div className="aspect-[4/5] rounded-3xl overflow-hidden bg-black/5 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.45)] ring-1 ring-black/5">
-                    <HomeImg name={r.img} alt={r.label} sizes="(min-width:1024px) 340px, (min-width:640px) 300px, 74vw" className="w-full h-full object-cover" />
+                  <div className="aspect-[3/4] rounded-t-[999px] rounded-b-[22px] overflow-hidden bg-black/5 shadow-[0_20px_44px_-26px_rgba(0,0,0,0.5)] ring-1 ring-black/5">
+                    <HomeImg name={r.img} alt={r.label} sizes="(min-width:1024px) 290px, (min-width:640px) 260px, 64vw" className="w-full h-full object-cover" />
                   </div>
-                  <figcaption className="mt-3">
+                  <figcaption className="mt-3.5 px-1">
                     <p className="text-[16px] font-semibold">{r.label}</p>
                     <p className="text-[13.5px] text-ink-2 dark:text-[#aeaeb2]">{r.note}</p>
                   </figcaption>
@@ -233,9 +247,9 @@ export function HomePage() {
         </section>
 
         {/* ── Around the space ─────────────────────────────────── */}
-        <section aria-labelledby="around-title" className="max-w-[1120px] mx-auto px-4 lg:px-6 pt-14 sm:pt-20">
+        <section aria-labelledby="around-title" className="max-w-[1120px] mx-auto px-4 lg:px-6 pt-16 sm:pt-24">
           <p className="text-[13px] font-semibold text-brand dark:text-[#6fd34f]">Around the space</p>
-          <h2 id="around-title" className="mt-1 text-[28px] sm:text-[40px] font-bold tracking-[-0.03em] leading-tight">Walk to work. Come home to comfort.</h2>
+          <h2 id="around-title" className="mt-1 text-[28px] sm:text-[40px] font-bold tracking-[-0.03em] leading-tight">Close to work. Calm at home.</h2>
           <div className="mt-6 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             <figure className="relative col-span-2 aspect-[16/10] lg:aspect-auto lg:row-span-2 lg:min-h-[420px] rounded-3xl overflow-hidden bg-black/5 ring-1 ring-black/5 m-0">
               <HomeImg name="waverock-view" alt="WaveRock business park seen from NestLife Financial District" sizes="(min-width:1024px) 720px, 100vw" className="absolute inset-0 w-full h-full object-cover" />
@@ -270,7 +284,7 @@ export function HomePage() {
         </section>
 
         {/* ── Included ─────────────────────────────────────────── */}
-        <section className="max-w-[1120px] mx-auto px-4 lg:px-6 pt-14 sm:pt-20">
+        <section className="max-w-[1120px] mx-auto px-4 lg:px-6 pt-16 sm:pt-24">
           <h2 className="text-[28px] sm:text-[40px] font-bold tracking-[-0.03em] leading-tight">Included in every stay</h2>
           <ul className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {PERKS.map(({ Icon, color, title, text }) => (
@@ -283,7 +297,7 @@ export function HomePage() {
           </ul>
         </section>
 
-        <section className="max-w-[1120px] mx-auto px-4 lg:px-6 pt-14 sm:pt-20">
+        <section className="max-w-[1120px] mx-auto px-4 lg:px-6 pt-16 sm:pt-24">
           <h2 className="text-[24px] sm:text-[32px] font-bold tracking-[-0.03em]">What our residents say</h2>
           <div className="mt-5"><Feedback /></div>
         </section>
