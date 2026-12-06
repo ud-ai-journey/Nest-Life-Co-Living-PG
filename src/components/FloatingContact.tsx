@@ -17,16 +17,17 @@ function href(mode: Mode, p: Property) {
  * page it goes straight to that branch; on the home page it asks which branch.
  * `raised` lifts it above the phone booking bar.
  */
-export function FloatingContact({ property, raised }: { property?: Property; raised?: boolean }) {
+export function FloatingContact({ property, raised, round }: { property?: Property; raised?: boolean; round?: boolean }) {
   const [picker, setPicker] = useState<Mode | null>(null);
 
-  const item =
-    'w-12 h-12 inline-flex items-center justify-center transition-colors hover:bg-black/[0.05] dark:hover:bg-white/10';
+  const item = round
+    ? 'w-[52px] h-[52px] rounded-full bg-[#5cb94a] hover:bg-[#4fae3f] shadow-[0_10px_24px_-6px_rgba(47,125,30,0.55)] inline-flex items-center justify-center transition-colors'
+    : 'w-12 h-12 inline-flex items-center justify-center transition-colors hover:bg-black/[0.05] dark:hover:bg-white/10';
   const icon = (mode: Mode) =>
     mode === 'call' ? (
-      <Phone className="w-[21px] h-[21px] text-brand dark:text-[#6fd34f]" />
+      <Phone className={`w-[21px] h-[21px] ${round ? 'text-white' : 'text-brand dark:text-[#6fd34f]'}`} />
     ) : (
-      <WhatsAppIcon className="w-[23px] h-[23px] text-[#25D366]" />
+      <WhatsAppIcon className={`w-[24px] h-[24px] ${round ? 'text-white' : 'text-[#25D366]'}`} />
     );
   const label = (mode: Mode) => (mode === 'call' ? 'Call us' : 'Chat on WhatsApp');
 
@@ -59,7 +60,7 @@ export function FloatingContact({ property, raised }: { property?: Property; rai
         </div>
       )}
 
-      <div className="mac-material rounded-2xl overflow-hidden flex flex-col shadow-[0_0_0_0.5px_rgba(0,0,0,0.12),0_8px_24px_-6px_rgba(0,0,0,0.25)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),0_8px_24px_-6px_rgba(0,0,0,0.6)] mac-rows">
+      <div className={round ? 'flex flex-col gap-3' : 'mac-material rounded-2xl overflow-hidden flex flex-col shadow-[0_0_0_0.5px_rgba(0,0,0,0.12),0_8px_24px_-6px_rgba(0,0,0,0.25)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),0_8px_24px_-6px_rgba(0,0,0,0.6)] mac-rows'}>
         {(['whatsapp', 'call'] as Mode[]).map((mode) =>
           property ? (
             <a

@@ -94,30 +94,54 @@ export function HomeSearch() {
     else if (e.key === 'Escape') setOpen(false);
   };
 
+  const submit = () => {
+    const p = results[0];
+    if (p && (q || open)) goto(p.branch);
+    else setOpen(true);
+  };
+
   return (
     <div ref={box} className="relative">
       <label htmlFor={`${id}-in`} className="sr-only">Search your office, area or landmark</label>
-      <div className="relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-brand dark:text-[#6fd34f] pointer-events-none" />
-        <input
-          id={`${id}-in`}
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={`${id}-list`}
-          aria-autocomplete="list"
-          autoComplete="off"
-          value={q}
-          onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(0); }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={onKey}
-          className="w-full h-14 rounded-2xl bg-white dark:bg-[#2c2c2e] pl-12 pr-4 text-[16px] ring-1 ring-black/10 dark:ring-white/15 outline-none focus:ring-2 focus:ring-brand shadow-sm"
-          placeholder={q || open ? 'Search office, area or landmark' : ''}
-        />
-        {!open && !q && (
-          <span aria-hidden="true" className="absolute left-12 top-1/2 -translate-y-1/2 text-[16px] text-ink-3 pointer-events-none flex items-center gap-1.5">
-            Search your <span key={wordIdx} className="font-semibold text-brand dark:text-[#6fd34f] animate-[fadeUp_.45s_ease]">{WORDS[wordIdx]}</span>
-          </span>
-        )}
+      <div className="bg-white dark:bg-[#232528] rounded-xl lg:rounded-2xl shadow-[0_10px_30px_-12px_rgba(21,31,48,0.3)] ring-1 ring-black/[0.06] dark:ring-white/10 px-3.5 lg:px-5 h-[47px] lg:h-20 flex items-center gap-3">
+        <Search className="w-5 h-5 text-ink-3 shrink-0 lg:hidden" strokeWidth={2.2} />
+        <div className="flex-1 min-w-0 lg:flex lg:flex-col lg:justify-center">
+          <span className="hidden lg:block text-[16px] font-medium leading-5 text-ink dark:text-white">Find in and around...</span>
+          <div className="relative">
+            <input
+              id={`${id}-in`}
+              data-home-search
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={`${id}-list`}
+              aria-autocomplete="list"
+              autoComplete="off"
+              value={q}
+              onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(0); }}
+              onFocus={() => setOpen(true)}
+              onKeyDown={onKey}
+              className="w-full bg-transparent outline-none text-[15px] lg:text-[14px] h-[47px] lg:h-6 text-ink dark:text-white"
+              placeholder={q || open ? 'Search office, area or landmark' : ''}
+            />
+            {!open && !q && (
+              <span aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 text-[15px] lg:text-[14px] text-[#999] pointer-events-none flex items-center gap-1.5 whitespace-nowrap">
+                Search your <span key={wordIdx} className="text-[#4fae3f] animate-[fadeUp_.45s_ease]">{WORDS[wordIdx]}</span>
+              </span>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => { setOpen(true); locate(); }}
+          aria-label="Use my current location"
+          title="Use my current location"
+          className="w-9 h-9 lg:w-10 lg:h-10 rounded-full lg:bg-[#e7f4e3] dark:lg:bg-white/10 text-[#4fae3f] inline-flex items-center justify-center shrink-0"
+        >
+          {near.state === 'busy' ? <Loader2 className="w-[22px] h-[22px] animate-spin" /> : <Crosshair className="w-[22px] h-[22px]" strokeWidth={1.8} />}
+        </button>
+        <button type="button" onClick={submit} className="hidden lg:inline-flex items-center justify-center h-10 px-6 rounded-lg bg-[#5cb94a] hover:bg-[#4fae3f] text-white text-[14px] font-medium">
+          Search
+        </button>
       </div>
 
       {open && (
