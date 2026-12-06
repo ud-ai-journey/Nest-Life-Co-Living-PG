@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, BadgeCheck, Footprints, MapPin, Search, Sparkles, Star, UtensilsCrossed, Wifi } from 'lucide-react';
+import { ArrowRight, BadgeCheck, MapPin, Search, Sparkles, Star, UtensilsCrossed, Wifi } from 'lucide-react';
 import { articles } from 'virtual:nestlife-content';
+import { BRANCH_INFO } from '../data/branchInfo';
 import { PROPERTIES, PROPERTY_LIST, formatINR, startingPrice, type BranchId } from '../data/nestlife';
 import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
@@ -63,7 +64,7 @@ export function HomePage() {
   const lowestPrice = Math.min(...PROPERTY_LIST.map(startingPrice));
   const [callbackOpen, setCallbackOpen] = useState(false);
   const [pick, setPick] = useState('');
-  const fd = PROPERTIES['financial-district'];
+  const rating = BRANCH_INFO['financial-district'].rating;
 
   useEffect(() => {
     document.title = 'NestLife Co-Living PG in Hyderabad – Financial District & Gowlidoddi';
@@ -83,66 +84,57 @@ export function HomePage() {
       <SiteHeader current="home" onRequestCallback={() => setCallbackOpen(true)} />
 
       <main>
-        {/* ── Hero ─────────────────────────────────────────────── */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#e8f4e2] via-[#f3f9f0] to-[#f5f5f7] dark:from-[#1b2a18] dark:via-[#171d16] dark:to-[#161617]">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-[#bfe3b2]/50 blur-3xl dark:bg-brand/20" />
-          <div className="relative max-w-[1120px] mx-auto px-4 lg:px-6 pt-6 pb-16 sm:pt-10 lg:pt-14 lg:pb-24 lg:grid lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14">
-            {/* Picture first on phones, on the right on large screens */}
-            <div className="relative lg:order-2">
-              <div className="relative aspect-[5/4] sm:aspect-[16/10] lg:aspect-[4/5] rounded-[28px] lg:rounded-[36px] overflow-hidden shadow-[0_30px_60px_-24px_rgba(20,60,10,0.45)] ring-1 ring-black/5 bg-black/5">
-                <HomeImg
-                  name="building"
-                  alt="NestLife Financial District building, bright and freshly painted"
-                  sizes="(min-width:1024px) 520px, (min-width:640px) 640px, 100vw"
-                  priority
-                  className="absolute inset-0 w-full h-full object-cover object-top"
-                />
-                <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/35 to-transparent" />
-                <span className="absolute left-3 bottom-3 sm:left-4 sm:bottom-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 text-ink text-[13px] font-semibold pl-2.5 pr-3.5 py-2 shadow-lg">
-                  <Footprints className="w-4 h-4 text-brand" /> 6 min walk to WaveRock
-                </span>
-              </div>
-              {fd.ratingText && (
-                <span className="absolute -top-3 right-3 sm:right-6 lg:-left-5 lg:right-auto lg:top-8 inline-flex items-center gap-1.5 rounded-2xl bg-white dark:bg-[#2c2c2e] text-ink dark:text-white shadow-xl px-3.5 py-2.5 text-[13px] font-semibold ring-1 ring-black/5">
-                  <Star className="w-4 h-4 fill-[#ff9f0a] text-[#ff9f0a]" /> {fd.ratingText.replace(' · ', ' · ')}
-                </span>
-              )}
-            </div>
-
-            <div className="mt-6 lg:mt-0 lg:order-1">
-              <p className="inline-flex items-center gap-1.5 rounded-full bg-white/80 dark:bg-white/10 ring-1 ring-black/5 px-3 py-1.5 text-[12.5px] font-semibold text-brand dark:text-[#6fd34f]">
-                <MapPin className="w-3.5 h-3.5" /> Co-living for working professionals · Hyderabad
-              </p>
-              <h1 className="mt-4 text-[38px] sm:text-[56px] lg:text-[64px] font-bold leading-[1.02] tracking-[-0.035em]">
-                Your second home,
-                <br />
-                <span className="text-brand dark:text-[#6fd34f]">minutes from work.</span>
-              </h1>
-              <p className="mt-4 text-[17px] sm:text-[19px] leading-relaxed text-ink-2 dark:text-[#aeaeb2] max-w-xl">
-                Professionally managed co-living near WaveRock, Q-City and Wipro Circle. Furnished rooms, three home-cooked meals,
-                fast Wi-Fi and daily housekeeping, from {formatINR(lowestPrice)} a month.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-2.5">
-                <a href="#residences" className="mac-btn-primary !h-12 !px-6 !text-[16px]">
-                  Explore residences <ArrowRight className="w-4 h-4" />
-                </a>
-                <button type="button" onClick={() => setCallbackOpen(true)} className="mac-btn !h-12 !px-6 !text-[16px]">
-                  Request a Callback
-                </button>
-              </div>
-              <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-ink-2 dark:text-[#aeaeb2]">
-                {['Zero brokerage', '3 meals a day', 'Men & women'].map((t) => (
-                  <li key={t} className="inline-flex items-center gap-1.5">
-                    <BadgeCheck className="w-4 h-4 text-brand dark:text-[#6fd34f]" /> {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
+        {/* ── Hero: one corner of the building under a blue sky, with the headline laid on the sky ── */}
+        <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#1561c4] via-[#3f9bec] to-[#a5d4f8]">
+          <div className="hero-fade absolute inset-y-0 right-0 w-full lg:w-[66%]">
+            <HomeImg
+              name="building"
+              alt="NestLife Financial District building under a clear blue sky"
+              sizes="(min-width:1024px) 66vw, 100vw"
+              priority
+              className="absolute inset-0 w-full h-full object-cover object-[50%_6%] lg:object-[50%_14%]"
+            />
           </div>
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#041d3d]/95 via-[#0a3a73]/70 to-[#0a3a73]/5 lg:hidden" />
+          <div aria-hidden="true" className="absolute inset-0 hidden lg:block bg-gradient-to-r from-[#0b4fa8]/45 via-transparent to-transparent" />
+
+          <div className="relative z-10 max-w-[1120px] mx-auto px-4 lg:px-6 min-h-[620px] sm:min-h-[600px] lg:min-h-[640px] pt-10 pb-28 sm:pb-32 flex flex-col justify-end lg:justify-center text-white">
+            <p className="inline-flex self-start items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-md ring-1 ring-white/30 px-3 py-1.5 text-[12.5px] font-semibold">
+              <MapPin className="w-3.5 h-3.5" /> Co-living for working professionals · Hyderabad
+            </p>
+            <h1 className="mt-4 text-[40px] sm:text-[58px] lg:text-[68px] font-bold leading-[1.02] tracking-[-0.035em] [text-shadow:0_2px_24px_rgba(0,40,100,0.35)] max-w-[11ch] sm:max-w-none lg:max-w-[10ch]">
+              Your second home, minutes from work.
+            </h1>
+            <p className="mt-4 text-[17px] sm:text-[19px] leading-relaxed text-white/90 max-w-xl lg:max-w-md [text-shadow:0_1px_12px_rgba(0,40,100,0.35)]">
+              Professionally managed co-living near WaveRock, Q-City and Wipro Circle. Furnished rooms, three home-cooked meals,
+              fast Wi-Fi and daily housekeeping, from {formatINR(lowestPrice)} a month.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <a href="#residences" className="mac-btn-primary !h-12 !px-6 !text-[16px]">
+                Explore residences <ArrowRight className="w-4 h-4" />
+              </a>
+              <button type="button" onClick={() => setCallbackOpen(true)} className="mac-btn !h-12 !px-6 !text-[16px]">
+                Request a Callback
+              </button>
+            </div>
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] text-white/90">
+              {rating && (
+                <li className="inline-flex items-center gap-1.5">
+                  <Star className="w-4 h-4 fill-[#ffc83d] text-[#ffc83d]" /> {rating.value} · {rating.count} Google reviews
+                </li>
+              )}
+              {['Zero brokerage', '3 meals a day', 'Men & women'].map((t) => (
+                <li key={t} className="inline-flex items-center gap-1.5">
+                  <BadgeCheck className="w-4 h-4" /> {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="absolute left-4 lg:left-auto lg:right-4 bottom-16 sm:bottom-[4.5rem] z-10 text-[10.5px] text-white/70">Illustrative image</p>
         </section>
 
         {/* ── Find a space near your office ─────────────────────── */}
-        <section aria-labelledby="finder-title" className="relative z-10 -mt-10 sm:-mt-12 max-w-[1120px] mx-auto px-4 lg:px-6">
+        <section aria-labelledby="finder-title" className="relative z-10 -mt-12 sm:-mt-14 max-w-[1120px] mx-auto px-4 lg:px-6">
           <div className="mac-panel !rounded-3xl p-4 sm:p-5 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.25)]">
             <h2 id="finder-title" className="text-[17px] sm:text-[19px] font-semibold">Find a space near your office</h2>
             <p className="text-[13px] sm:text-[14px] text-ink-2 dark:text-[#aeaeb2] mt-0.5">Pick where you work. We will show the closest NestLife.</p>

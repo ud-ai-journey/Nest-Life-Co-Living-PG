@@ -422,7 +422,7 @@ export function preloadImages(ctx: SeoCtx, ids: BranchId[], big: boolean): strin
 
 /** The home page's first picture (the building), fetched while the JavaScript loads. */
 export function homeHeroPreload(): string {
-  return `<link rel="preload" as="image" href="/images/home/building-sm.jpg" imagesrcset="/images/home/building-sm.jpg 640w, /images/home/building.jpg 1200w" imagesizes="(min-width:1024px) 520px, (min-width:640px) 640px, 100vw" fetchpriority="high" />`;
+  return `<link rel="preload" as="image" href="/images/home/building-sm.jpg" imagesrcset="/images/home/building-sm.jpg 640w, /images/home/building.jpg 1200w" imagesizes="(min-width:1024px) 66vw, 100vw" fetchpriority="high" />`;
 }
 
 /** Per-page head tags that vary by route: canonical + geo meta. */
