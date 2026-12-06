@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
 import {loadAllContent, loadSite, nestlifeContent} from './content-plugin';
 import {
   ORIGIN,
@@ -42,10 +42,48 @@ function analyticsTag(html: string, id?: string): string {
   return html.replace('</head>', `    ${tag}\n  </head>`);
 }
 
-export default defineConfig(() => {
+/**
+ * Serves /api/ledger while developing (Vercel does this in production), using a local
+ * SQLite file unless Cloudflare D1 keys are in .env.local. Dev password: "nestlife-dev".
+ */
+function ledgerDevApi(mode: string) {
+  return {
+    name: 'ledger-dev-api',
+    apply: 'serve' as const,
+    configureServer(server: import('vite').ViteDevServer) {
+      for (const [k, v] of Object.entries(loadEnv(mode, process.cwd(), ''))) process.env[k] ??= v;
+      process.env.ADMIN_PASSWORD ??= 'nestlife-dev';
+      server.middlewares.use('/api/ledger', async (req, res) => {
+        const chunks: Buffer[] = [];
+        for await (const c of req) chunks.push(c as Buffer);
+        const shim = Object.assign(res, {
+          status(code: number) {
+            res.statusCode = code;
+            return shim;
+          },
+          json(data: unknown) {
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify(data));
+          },
+        });
+        try {
+          const mod = await server.ssrLoadModule('/api/ledger.js');
+          await mod.default(Object.assign(req, { body: Buffer.concat(chunks).toString() }), shim);
+        } catch (e) {
+          console.error(e);
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: 'Dev API crashed — see the terminal.' }));
+        }
+      });
+    },
+  };
+}
+
+export default defineConfig(({mode}) => {
   return {
     plugins: [
       react(),
+      ledgerDevApi(mode),
       tailwindcss(),
       nestlifeContent(),
       // Copies src/assets into dist/ so root-relative URLs like
@@ -147,7 +185,7 @@ export default defineConfig(() => {
           }
           // Owner tools: real files so they load even if the SPA rewrite
           // doesn't apply (plain SPA shell, no SEO content).
-          for (const tool of ['admin', 'qr']) {
+          for (const tool of ['admin', 'qr', 'residents']) {
             const noTrack = base
               .replace(/<script async src="https:\/\/www\.googletagmanager\.com[^>]*><\/script>\s*/, '')
               .replace(/<script>window\.dataLayer[^<]*<\/script>\s*/, '');

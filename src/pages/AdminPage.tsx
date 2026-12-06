@@ -91,6 +91,7 @@ export function AdminPage() {
             <p className="text-[17px] font-bold tracking-tight">NestLife Admin</p>
             <p className="text-[12px] text-ink-2 dark:text-[#aeaeb2]">Update photos, rent and menu</p>
           </div>
+          <a href="/residents" className="text-[13px] font-medium text-brand px-2 whitespace-nowrap">Residents</a>
           {repo && (
             <button type="button" onClick={signOut} className="mac-icon-btn" aria-label="Sign out" title="Sign out">
               <LogOut className="w-[18px] h-[18px]" />

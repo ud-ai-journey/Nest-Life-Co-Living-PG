@@ -1,0 +1,231 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Loader2, Plus } from 'lucide-react';
+import { Modal } from '../Modal';
+import { Field, Chip, RoomTile, muted, type Notify } from './ui';
+import {
+  TYPES, api, inr, suggestAmount, todayISO, typeOf,
+  type Pricing, type Room, type RoomType,
+} from '../../lib/ledger';
+import type { BranchId } from '../../data/branchInfo';
+
+interface GuestForm { name: string; phone: string; aadhaar: string }
+const blank = (): GuestForm => ({ name: '', phone: '', aadhaar: '' });
+const DAY_CHIPS = [1, 2, 3, 7, 15, 30, 60, 90];
+
+export const fmtAadhaar = (v: string) => v.replace(/\D/g, '').slice(0, 12).replace(/(\d{4})(?=\d)/g, '$1 ');
+
+export function CheckInSheet({
+  open, onClose, branch, rooms, pricing, presetRoom, onDone, notify, onAddRooms,
+}: {
+  open: boolean;
+  onClose: () => void;
+  branch: BranchId;
+  rooms: Room[];
+  pricing: Pricing;
+  presetRoom?: Room | null;
+  onDone: () => void;
+  notify: Notify;
+  onAddRooms: () => void;
+}) {
+  const [type, setType] = useState<RoomType>('double');
+  const [count, setCount] = useState(2);
+  const [guests, setGuests] = useState<GuestForm[]>([blank(), blank()]);
+  const [date, setDate] = useState(todayISO());
+  const [days, setDays] = useState(30);
+  const [amount, setAmount] = useState('');
+  const [touched, setTouched] = useState(false);
+  const [roomId, setRoomId] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const cap = TYPES.find((t) => t.id === type)!.cap;
+
+  // Fresh form each time the sheet opens (or opens for a specific room).
+  useEffect(() => {
+    if (!open) return;
+    const t = presetRoom ? typeOf(presetRoom.capacity).id : 'double';
+    const free = presetRoom ? presetRoom.capacity - presetRoom.residents.length : TYPES.find((x) => x.id === t)!.cap;
+    setType(t);
+    setCount(free);
+    setGuests(Array.from({ length: free }, blank));
+    setDate(todayISO());
+    setDays(30);
+    setTouched(false);
+    setRoomId(presetRoom ? presetRoom.id : null);
+  }, [open, presetRoom]);
+
+  const pickType = (t: RoomType) => {
+    const c = TYPES.find((x) => x.id === t)!.cap;
+    setType(t);
+    setCount(c);
+    setGuests((g) => Array.from({ length: c }, (_, i) => g[i] ?? blank()));
+    setRoomId(null);
+  };
+  const pickCount = (n: number) => {
+    setCount(n);
+    setGuests((g) => Array.from({ length: n }, (_, i) => g[i] ?? blank()));
+    setRoomId(null);
+  };
+
+  const suggested = useMemo(() => suggestAmount(pricing, branch, type, Math.max(1, days)), [pricing, branch, type, days]);
+  useEffect(() => {
+    if (!touched) setAmount(suggested ? String(suggested) : '');
+  }, [suggested, touched]);
+
+  const eligible = rooms.filter((r) => r.capacity === cap && r.capacity - r.residents.length >= count);
+  const filled = guests.slice(0, count);
+  const ok =
+    roomId !== null &&
+    Number(amount) > 0 &&
+    days >= 1 &&
+    filled.every((g) => g.name.trim() && g.phone.replace(/\D/g, '').length >= 10 && g.aadhaar.replace(/\D/g, '').length === 12);
+
+  const submit = async () => {
+    setBusy(true);
+    try {
+      const r = await api<{ room: string }>('checkin', {
+        branch,
+        room_id: roomId,
+        check_in: date,
+        days,
+        guests: filled.map((g) => ({ ...g, amount: Number(amount) })),
+      });
+      notify('ok', `Checked in to room ${r.room}.`);
+      onDone();
+      onClose();
+    } catch (e) {
+      notify('error', e instanceof Error ? e.message : 'Could not check in.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const setG = (i: number, patch: Partial<GuestForm>) => setGuests((g) => g.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      wide
+      title="Check in"
+      subtitle="Pick the room type, add the guests, choose the room."
+      footer={
+        <>
+          <p className={`text-[13px] sm:mr-auto self-center ${muted}`}>
+            {ok ? `${count} guest${count > 1 ? 's' : ''} · ${inr(Number(amount))} each` : 'Fill everything to continue'}
+          </p>
+          <button type="button" className="mac-btn-primary !h-11 sm:min-w-40" disabled={!ok || busy} onClick={submit}>
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Check in'}
+          </button>
+        </>
+      }
+    >
+      <div className="space-y-6">
+        <section>
+          <p className="mac-label mb-2">1 · Room type</p>
+          <div className="grid grid-cols-3 gap-2">
+            {TYPES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => pickType(t.id)}
+                aria-pressed={type === t.id}
+                className={`rounded-xl px-3 py-3 text-left transition ${
+                  type === t.id
+                    ? 'bg-brand text-white shadow-md'
+                    : 'bg-white dark:bg-[#2c2c2e] shadow-[0_0_0_0.5px_rgba(0,0,0,0.12)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12)]'
+                }`}
+              >
+                <span className="block text-[15px] font-semibold leading-tight">{t.label}</span>
+                <span className={`block text-[12px] mt-0.5 ${type === t.id ? 'text-white/80' : muted}`}>{t.short}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <div className="flex items-center justify-between mb-2">
+            <p className="mac-label">2 · Guests</p>
+            {cap > 1 && (
+              <div className="mac-segmented" role="group" aria-label="How many people are arriving">
+                {Array.from({ length: cap }, (_, i) => i + 1).map((n) => (
+                  <button key={n} type="button" aria-pressed={count === n} onClick={() => pickCount(n)} className="mac-segment !px-3">
+                    {n}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="space-y-3">
+            {filled.map((g, i) => (
+              <div key={i} className="mac-panel p-3.5 space-y-2.5">
+                {count > 1 && <p className={`text-[12px] font-semibold ${muted}`}>Guest {i + 1}</p>}
+                <input className="mac-field" placeholder="Full name" value={g.name} autoComplete="off" onChange={(e) => setG(i, { name: e.target.value })} aria-label={`Guest ${i + 1} name`} />
+                <div className="grid sm:grid-cols-2 gap-2.5">
+                  <input className="mac-field" placeholder="Mobile number" inputMode="numeric" autoComplete="off" value={g.phone} onChange={(e) => setG(i, { phone: e.target.value.replace(/[^\d+\s]/g, '').slice(0, 14) })} aria-label={`Guest ${i + 1} mobile`} />
+                  <input className="mac-field tabular-nums" placeholder="Aadhaar number" inputMode="numeric" autoComplete="off" value={g.aadhaar} onChange={(e) => setG(i, { aadhaar: fmtAadhaar(e.target.value) })} aria-label={`Guest ${i + 1} Aadhaar`} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <p className="mac-label mb-2">3 · Stay & charge</p>
+          <div className="mac-panel p-3.5 space-y-3.5">
+            <div className="flex flex-wrap gap-1.5">
+              {DAY_CHIPS.map((d) => (
+                <Chip key={d} active={days === d} onClick={() => setDays(d)}>
+                  {d === 1 ? '1 day' : d === 30 ? '1 month' : d === 60 ? '2 months' : d === 90 ? '3 months' : `${d} days`}
+                </Chip>
+              ))}
+            </div>
+            <div className="grid grid-cols-3 gap-2.5">
+              <Field label="Check-in date">
+                <input type="date" className="mac-field" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+              </Field>
+              <Field label="Days">
+                <input className="mac-field tabular-nums" inputMode="numeric" value={days || ''} onChange={(e) => setDays(Math.min(3650, Number(e.target.value.replace(/\D/g, '')) || 0))} />
+              </Field>
+              <Field label="₹ per person">
+                <input className="mac-field tabular-nums" inputMode="numeric" value={amount} onChange={(e) => { setTouched(true); setAmount(e.target.value.replace(/\D/g, '')); }} />
+              </Field>
+            </div>
+            <p className={`text-[12px] ${muted}`}>
+              {touched && suggested ? (
+                <>
+                  Suggested {inr(suggested)} from your rates.{' '}
+                  <button type="button" className="text-brand font-medium" onClick={() => setTouched(false)}>Use it</button>
+                </>
+              ) : suggested ? (
+                `Filled from your ${days < 30 ? 'daily' : 'monthly'} rate. You can change it.`
+              ) : (
+                'No rate set for this room type yet. Type the amount, or set rates in Pricing.'
+              )}
+            </p>
+          </div>
+        </section>
+
+        <section>
+          <p className="mac-label mb-2">4 · Room</p>
+          {eligible.length ? (
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+              {eligible.map((r) => (
+                <RoomTile key={r.id} room={r} freeOnly selected={roomId === r.id} onClick={() => setRoomId(r.id)} />
+              ))}
+            </div>
+          ) : (
+            <div className="mac-panel p-4 text-[14px]">
+              <p className={muted}>
+                No {typeOf(cap).label.toLowerCase()} room has {count} free bed{count > 1 ? 's' : ''}.
+                {rooms.every((r) => r.capacity !== cap) && ' None added yet.'}
+              </p>
+              <button type="button" className="mac-btn mt-3 !h-9" onClick={() => { onClose(); onAddRooms(); }}>
+                <Plus className="w-4 h-4" /> Add rooms
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
+    </Modal>
+  );
+}

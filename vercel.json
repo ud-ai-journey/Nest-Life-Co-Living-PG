@@ -9,7 +9,7 @@
   ],
   "headers": [
     {
-      "source": "/(admin|qr)",
+      "source": "/(admin|qr|residents|invoice/.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

@@ -10,3 +10,4 @@ coverage/
 # Competitor screenshots (reference only, not part of the site)
 competitor-research/
 .claude/
+.data/
