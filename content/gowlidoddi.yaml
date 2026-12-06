@@ -21,7 +21,7 @@ prices:
 meal-timings:
   breakfast: 7:30 – 9:00 AM
   lunch: 12:30 – 2:00 PM
-  dinner: 7:30 – 9:00 PM
+  dinner: 7:30 – 9:30 PM
 
 # Weekly food menu. Separate dishes with commas.
 # Avoid using a colon ( : ) inside a dish name.
