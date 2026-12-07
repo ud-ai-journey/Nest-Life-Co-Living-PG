@@ -14,7 +14,7 @@ phone: 8341905059
 # and the website shows both. Leave a room out of "ac-prices" if AC costs the same.
 # To stop showing a room type, delete its line.
 prices:
-  single-room: 25000
+  single-room: 23000
   double-room: 13000
   triple-room: 10000
 
@@ -53,3 +53,7 @@ amenities:
       label: Lift Access
     - icon: kitchen
       label: Self-Cooking Kitchen
+ac-prices:
+  single-room: 25000
+  double-room: 15000
+  triple-room: 12000
