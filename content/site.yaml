@@ -9,7 +9,7 @@
 
 socials:
   instagram: "https://www.instagram.com/nestlife_coliving/"
-  facebook:
+  facebook: "https://www.facebook.com/share/1NKwB1HqZs/"
   youtube:
   x: "https://x.com/nestlife_hyd"
   whatsapp-channel:
@@ -24,4 +24,4 @@ google:
 # Google Analytics 4 "Measurement ID" (looks like G-AB12CD34EF). Leave empty to switch tracking off.
 # With it on, you can see how many visitors came from the QR code, NFC sticker and Google profile.
 analytics:
-  google-id: G-NSNDW4N7PT
+  google-id: "G-NSNDW4N7PT"
