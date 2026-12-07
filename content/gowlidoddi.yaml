@@ -15,7 +15,7 @@ phone: 8341035059
 # To stop showing a room type, delete its line.
 # To bring one back, add the line again (single-room, double-room or triple-room).
 prices:
-  single-room: 22000
+  single-room: 23000
   double-room: 13000
   triple-room: 10000
 
